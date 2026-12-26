@@ -15,6 +15,16 @@ equal(MurlootDrops, nil)
 equal(Data.load(), true)
 equal(s.loads, 1)
 
+-- Another addon types /murloot from ADDON_LOADED, before the first LoadAddOn has answered: both get the data.
+local inner
+s = support.login({ data = function()
+    support.sample()
+    inner = s.ns.Data.load()
+end })
+equal(s.ns.Data.load(), true)
+equal(inner, true)
+equal(s.ns.Data.names.format, 1)
+
 -- The client may answer a refusal with false or nil. The next try asks the game again.
 for _, refused in ipairs({ { false, "DISABLED" }, { nil, "DISABLED" } }) do
     local options = { answer = refused }

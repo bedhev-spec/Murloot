@@ -9,6 +9,7 @@ local FORMAT = 1 -- of the files, set by tools/datafile.py
 function Data.load()
     if Data.names then return true end
     local loaded, reason = C_AddOns.LoadAddOn("Murloot_Data")
+    if Data.names then return true end -- another addon typed /murloot while the files were loading
     if not loaded then return false, tostring(reason) end
     local names, drops = MurlootNames, MurlootDrops
     MurlootNames, MurlootDrops = nil, nil
