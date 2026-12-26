@@ -28,6 +28,9 @@ equal(names(fr, "œuf"), "Œuf de raptor")
 equal(names(en, "oeuf"), "Raptor Egg <Œuf de raptor>")
 equal(names(en, "d'etoffe"), "Bolt of Linen Cloth <Rouleau d’étoffe de lin>")
 equal(names(fr, "orb"), "Orb of Noh'Orahil") -- no French name
+-- Sorted by the name that is shown.
+equal(names(fr, "oo"), "Etoffe de laine <Wool Cloth>; Old Test Boot; "
+    .. "Patron\194\160: Bottes en cuir fin <Pattern: Fine Leather Boots>; The 'Good' Book")
 -- All words in one language, not one in each.
 equal(names(en, "cloth soie"), "")
 equal(names(en, "linen etoffe"), "")
@@ -74,9 +77,12 @@ equal(results[101].name, "Thing Red 10") -- contains it, dropped, by name
 
 -- Items with the same name keep the order of their ids.
 local twins = support.loaded({ data = function()
-    MurlootNames = { format = 1, items = "\nAAACtwin|||\nAAAFtwin|||\nAAAZtwin|||\n", mobs = "\n" }
+    MurlootNames = { format = 1, items = "\nAAACtwin|||\nAAAFtwin|||\nAAAXpelt of hare|||\nAAAYpelt of pelt|||\nAAAZtwin|||\n",
+        mobs = "\n" }
     MurlootDrops = { format = 1, items = "\n", mobs = "\n" }
-end }).Search.find("twin")
+end })
+equal(names(twins, "pelt of pelt"), "Pelt of Pelt; Pelt of Hare") -- a word typed twice still counts for "equal"
+twins = twins.Search.find("twin")
 equal(twins[1].code .. twins[2].code .. twins[3].code, "AAACAAAFAAAZ")
 
 out("ok")
