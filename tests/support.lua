@@ -1,5 +1,5 @@
 -- A fake client for the specs. Only what the addon may call exists here; anything else is an error.
-local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Drops", "Places",
+local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Drops", "Search", "Places",
     "Commands" } } -- the order of Murloot.toc, checked by modules_test.py
 
 -- Every module but one, with its entries, in one flat table.

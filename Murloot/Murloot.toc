@@ -12,5 +12,6 @@ Lines.lua
 Data.lua
 Names.lua
 Drops.lua
+Search.lua
 Places.lua
 Commands.lua
