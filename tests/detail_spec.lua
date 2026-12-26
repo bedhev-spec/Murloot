@@ -116,6 +116,16 @@ local address
 for _, frame in ipairs(s.frames) do address = frame.kind == "EditBox" and frame or address end
 assert(address:IsVisible() and address.focused and address.highlighted and not link:IsVisible() and support.find("Ctrl+C to copy"))
 equal(address:GetText(), "https://www.wowhead.com/forever/item=2589")
+for _, locale in ipairs({ "enUS", "frFR" }) do
+    open("linen", { locale = locale })
+    support.find(s.ns.Text.link):click()
+    local _, hint = support.find(s.ns.Text.copy)
+    assert(select(2, hint:span(1)) <= side():span(1) + 73 + 345 + .01, "the hint is wider than the sheet")
+end
+open("linen", nil, "Linen Cloth")
+link = support.find("Wowhead link")
+link:click()
+for _, frame in ipairs(s.frames) do address = frame.kind == "EditBox" and frame or address end
 address:typed("x")
 equal(address:GetText(), "https://www.wowhead.com/forever/item=2589")
 assert(address.highlighted)

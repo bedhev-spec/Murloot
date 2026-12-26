@@ -3,6 +3,7 @@ local _, ns = ...
 local Text, Theme, KeyFocus = ns.Text, ns.Theme, ns.KeyFocus
 local WowheadLink = {}
 ns.WowheadLink = WowheadLink
+local WIDTH = 345 -- of the sheet above
 local link, field, box, address
 
 local function select()
@@ -18,7 +19,7 @@ end
 
 function WowheadLink.create(parent)
     local line = CreateFrame("Frame", nil, parent)
-    line:SetSize(345, 26)
+    line:SetSize(WIDTH, 26)
     link = CreateFrame("Button", nil, line)
     link:SetPoint("LEFT")
     local label = Theme.label(link, 13, "caption")
@@ -34,7 +35,6 @@ function WowheadLink.create(parent)
 
     field = CreateFrame("Frame", nil, line)
     field:SetPoint("LEFT")
-    field:SetSize(262, 24)
     Theme.box(field, "field", "line")
     box = CreateFrame("EditBox", nil, field)
     box:SetPoint("TOPLEFT", 6, 0)
@@ -47,6 +47,7 @@ function WowheadLink.create(parent)
     local copy = Theme.label(field, 11, "muted")
     copy:SetPoint("LEFT", field, "RIGHT", 8, 0)
     copy:SetText(Text.copy)
+    field:SetSize(WIDTH - 8 - copy:GetStringWidth(), 24)
     link:SetScript("OnClick", function()
         link:Hide()
         field:Show()
