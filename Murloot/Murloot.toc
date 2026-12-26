@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: Murloot
+## Version: 0.1.0
+## Notes: Type an item name in English or French and see where it drops best.
+## Notes-frFR: Tapez un nom d'objet en français ou en anglais et voyez où l'obtenir.
+## IconTexture: Interface\AddOns\Murloot\Media\Icon
+## X-License: GPL-3.0
+Text.lua
+Data.lua
+Commands.lua

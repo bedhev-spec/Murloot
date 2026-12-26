@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Murloot Data
+## Version: 0.1.0
+## Notes: Item names and drops for Murloot. Loaded only when Murloot needs them.
+## Notes-frFR: Noms d'objets et butins pour Murloot. Chargés seulement quand Murloot en a besoin.
+## IconTexture: Interface\AddOns\Murloot\Media\Icon
+## Dependencies: Murloot
+## LoadOnDemand: 1

@@ -1,0 +1,7 @@
+{
+  "name": "murloot-tests",
+  "private": true,
+  "devDependencies": {
+    "fengari-node-cli": "0.1.0"
+  }
+}
