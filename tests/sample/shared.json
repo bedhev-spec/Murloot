@@ -4,11 +4,11 @@
   "license": "CC-BY-SA-4.0",
   "submissions": 3,
   "imports": [
-    {"id": "sample", "name": "Sample source", "url": "https://example.com/sample", "copyright": "Copyright (c) Sample", "license": "MIT", "notice": "First line\nSecond line"}
+    {"id": "sample", "name": "Sample source", "url": "https://example.com/sample", "copyright": "Copyright (c) Sample", "license": "MIT", "notice": "First line\r\nSecond line"}
   ],
   "mobs": {
     "589": {
-      "name": "Defias Pillager", "minLevel": 14, "maxLevel": 15, "maps": {"1436": 90, "1429": 2},
+      "name": "Defias Pillager", "minLevel": 14, "maxLevel": 15, "maps": {"1436": 90, "1440": 2},
       "buckets": {
         "1": {"kills": 300, "lootable": 280, "opened": 212, "items": {"2589": {"drops": 60, "qty": 90}, "873": {"drops": 1, "qty": 1}}},
         "5": {"kills": 100, "lootable": 92, "opened": 100, "items": {"2589": {"drops": 34, "qty": 34}}}
