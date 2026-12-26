@@ -2,6 +2,7 @@
 After a wanted change of the format: python tests/names_test.py --write, then read the difference."""
 
 from pathlib import Path
+import re
 import sys
 from tempfile import TemporaryDirectory
 
@@ -20,7 +21,8 @@ TEXTS = {
             [itemKeys.name] = "Orb of Noh'Orahil",
         },''', '''
 [17] = {'Test Item',{},{}},
-[18] = {'Old |Boot',{},{}},
+[18] = {'Old Test |Boot',{},{}},
+[19] = {'Old Key',{},{}},
 [873] = {'Staff of Jordan',{1,2},{}},
 [2406] = {'Pattern: Fine Leather Boots',{},{}},
 [2581] = {'Heavy Linen Bandage',{},{}},
@@ -57,7 +59,7 @@ TEXTS = {
 [40] = {'Kobold Miner',120,137,6,7,0,{[12]={{61.1,49.6},{61.5,47.5}}},{},12,nil,nil,26,nil,nil,0},
 [54] = {'Corina Steele',500,500,10,10,0,{[12]={{41.5,65.9}}},{},12,nil,nil,12,'A',nil,0},
 [68] = {'Stormwind, City {Guard}',3000,3000,55,55,0,{[1519]={{1.0,2.0}}},{},1519,nil,nil,11,'A',nil,0},
-[116] = {'Defias Bandit',176,198,8,9,0,{[12]={{24.4,75.2}}},{},12,nil,nil,17,nil,nil,0},
+[116] = {'Defias Bandit',176,198,7,10,0,{[12]={{24.4,75.2}}},{},12,nil,nil,17,nil,nil,0},
 [589] = {'Defias Pillager',263,285,14,15,0,{[40]={{29.2,51.0},{28.8,49.5}}},{},40,nil,nil,17,nil,nil,0},
 '''],
     'mobsFr': ['''[40] = {"Mineur kobold",nil},
@@ -75,7 +77,8 @@ assert text == SAMPLE.read_text(encoding='utf-8'), 'The result changed. See the 
 
 items, mobs = datafile.rows(text, 'items'), datafile.rows(text, 'mobs')
 assert items == {
-    18: "old boot|||",  # a developer's word, but a mob dropped it; Test Item is left out
+    18: "old test boot|||",  # a developer's word, but a mob dropped it; Test Item is left out
+    19: 'old key|||',
     873: 'staff of jordan|baton de jordan||Bâton de Jordan',
     2406: 'pattern: fine leather boots|patron : bottes en cuir fin||Patron\u00a0: Bottes en cuir fin',
     2581: 'heavy linen bandage|bandage epais en lin||Bandage épais en lin',
@@ -95,7 +98,7 @@ assert mobs == {
     7: 'Half Level||||12',
     40: 'Kobold Miner|Mineur kobold|6|7|12',
     68: 'Stormwind, City {Guard}||55|55|1519',  # friendly, but looted; its name holds the signs of a table
-    116: 'Defias Bandit||8|9|12',  # the same name in French
+    116: 'Defias Bandit||7|10|12',  # the same name in French
     589: 'Defias Pillager|Pilleur défias|14|15|40',
     250003: 'Looted Newcomer',  # nothing known but its name
 }, mobs
@@ -105,10 +108,16 @@ assert [datafile.levels(*pair) for pair in ((1, 2), (5, 5), (0, 5), (5, 0), (6, 
 # Codes sort like numbers, and nothing that could end the Lua text gets through.
 assert [datafile.code(key) for key in (1, 26, 589, 456975)] == ['AAAB', 'AABA', 'AAWR', 'ZZZZ']
 assert all(datafile.number(datafile.code(key)) == key for key in (1, 25, 26, 2589, 291005, 456975))
-for refused in ({0: 'x'}, {26 ** 4: 'x'}, {1: 'a\nb'}, {1: 'a\rb'}, {1: 'a]]b'}, {1: 'x' * 600}):
+for refused in ({0: 'x'}, {26 ** 4: 'x'}, {1: 'a\nb'}, {1: 'a\rb'}, {1: 'a]]b'}, {1: 'a[[b'}):
     try:
-        datafile.block(refused, 512)
+        datafile.block(refused)
     except ValueError:
         continue
     raise AssertionError(f'Accepted {refused}')
+
+# The committed names were made by these tools, and the game puts back the capitals that names.py left out.
+made = (ROOT / 'Murloot_Data/Names.lua').read_text(encoding='utf-8')
+assert f'\n    format = {datafile.FORMAT},\n' in made and names.COMMIT in made.split('MurlootNames')[0]
+small = re.search(r'local small = \{(.*?)\}', (ROOT / 'Murloot/Names.lua').read_text(encoding='utf-8'), re.S)[1]
+assert set(re.findall(r'\w+(?="?\]? = true)', small)) == names.SMALL
 print('Names: sample as expected')

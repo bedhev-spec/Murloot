@@ -20,13 +20,12 @@ FILES = {  # a later file wins
     'itemsFr': ['l10n/Forever/traces/lookupItems/frFR.lua', 'l10n/Forever/lookupItems/frFR.lua'],
     'mobsFr': ['l10n/Forever/traces/lookupNpcs/frFR.lua', 'l10n/Forever/lookupNpcs/frFR.lua'],
 }
-LONGEST = 512  # bytes in an item line: how far back Murloot/Search.lua looks for its start
 OUTPUT = Path(__file__).resolve().parents[1] / 'Murloot_Data/Names.lua'
 
 STRING = r"(\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*')"
 NAME = re.compile(r'\[(\d+)\]\s*=\s*(?:\{\s*(?:--[^\n]*\s*)*(?:\[\w+\.name\]\s*=\s*)?)?' + STRING)
 # Items made for the developers. One that a mob really dropped stays.
-UNUSED = re.compile(r'\btest\b|deprecated|unused|^monster -|\[ph\]|^old\b|^\(?dnd\)?|\bqa\b|\bnpc equip', re.I)
+UNUSED = re.compile(r'\btest\b|deprecated|unused|^monster -|\[ph\]|^\(?dnd\)?|\bqa\b|\bnpc equip', re.I)
 # English words that stay small inside a name. The same list is in Murloot/Names.lua.
 SMALL = {'of', 'the', 'and', 'to', 'in', 'a', 'for', 'with', 'from', 'on'}
 # Signs without a plain letter inside. The same list is in Murloot/Fold.lua.
@@ -91,7 +90,7 @@ def build(texts, looted, dropped):
         if key in looted or hostile:  # the others are friendly to a faction and were never looted
             other = mob_fr.get(key, '')
             mobs[key] = f'{name}|{"" if other == name else other}|{low or ""}|{high or ""}|{area or ""}'.rstrip('|')
-    return {'items': datafile.block(items, LONGEST), 'mobs': datafile.block(mobs)}
+    return {'items': datafile.block(items), 'mobs': datafile.block(mobs)}
 
 
 def download(path):

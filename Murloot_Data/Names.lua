@@ -495,6 +495,7 @@ ACGQskullsplitter tusk|defense de skullsplitter||Défense de Skullsplitter
 ACGUhandful of oats|poignee d'avoine||Poignée d'avoine
 ACGVjade|jade||
 ACGYshrunken head|tete reduite||Tête réduite
+ACHDold blanchy's feed pouch|sac de nourriture de la vieille blanchy||Sac de nourriture de la Vieille Blanchy
 ACHFgnarled hermit's staff|baton noueux de l'ermite||Bâton noueux de l'Ermite
 ACHNshield of the faith|bouclier de la foi||Bouclier de la Foi
 ACHXbuckler of the seas|targe des mers||Targe des Mers
@@ -836,11 +837,13 @@ ADFDbook from sven's farm|livre de la ferme de sven||Livre de la ferme de Sven
 ADFEsarah's ring|anneau de sarah||Anneau de Sarah
 ADFFshadowblade|lame des tenebres||Lame des ténèbres
 ADFGgut ripper|dechiqueteuse||Déchiqueteuse
+ADFHold blanchy's blanket|couverture de la vieille blanchy||Couverture de la Vieille Blanchy
 ADFIforeman's leggings|jambieres de contremaitre||Jambières de contremaître
 ADFJforeman's gloves|gants de contremaitre||Gants de contremaître
 ADFKforeman's boots|bottes de contremaitre||Bottes de contremaître
 ADFLbuzzer blade|lame sifflante||
 ADFOrustic belt|ceinture rustique||
+ADFPold leather belt|vieille ceinture en cuir||
 ADFRshadowhide battle axe|hache de guerre sombrepoil||
 ADGCoutfitter belt|ceinture de tailleur||
 ADGDa stack of letters|un tas de lettres||
@@ -1061,6 +1064,7 @@ ADSIworn shortbow|vieil arc court||
 ADSJpolished shortbow|arc court poli||
 ADSKhornwood recurve bow|arc courbe en bois de corne||
 ADSLlaminated recurve bow|arc courbe composite||
+ADSMold blunderbuss|vieux tromblon||
 ADSNornate blunderbuss|tromblon orne||Tromblon orné
 ADSOsolid blunderbuss|tromblon solide||
 ADSPhunter's boomstick|espingole de chasseur||
@@ -2954,6 +2958,7 @@ AHILsquealer's belt|ceinture du hurleur||
 AHIMstormstout|stormstout||
 AHINtrogg ale|tete de trogg||Tête de Trogg
 AHIOnomadic belt|ceinture de nomade||
+AHIRold moneybag|vieille bourse||
 AHISsun-beaten cloak|cape delavee||Cape délavée
 AHIUflash pellet|bille d'eclair||Bille d'éclair
 AHIVdreamwatcher staff|baton du gardien des reves||Bâton du gardien des rêves
@@ -3862,6 +3867,7 @@ AJIFold skull|vieux crane||Vieux crâne
 AJIGbloody bat fang|croc sanglant de chauve-souris||
 AJIHsickly looking fish|poisson maladif||
 AJIIhusk fragment|fragment de peau||
+AJIJold teamster's skull|crane du vieux teamster||Crâne du vieux Teamster
 AJIKdelicate insect wing|aile d'insecte delicate||Aile d'insecte délicate
 AJILraw slitherskin mackerel|maquereau ombre cru||Maquereau ombré cru
 AJIMdamp diary page (day 4)|page de journal humide (jour 4)|Damp Diary Page (Day 4)|Page de journal humide (Jour 4)
@@ -4008,6 +4014,7 @@ AJODheavy silk bandage|bandage epais en soie||Bandage épais en soie
 AJOEanti-venom|anti-venin|Anti-Venom|
 AJOFstrong anti-venom|serum anti-venin superieur|Strong Anti-Venom|Sérum anti-venin supérieur
 AJOGmanual: strong anti-venom|manuel : serum anti-venin superieur|Manual: Strong Anti-Venom|Manuel : Sérum anti-venin supérieur
+AJOHold wagonwheel|vieille roue||
 AJOIacidic slime|gelee acide||Gelée acide
 AJOJrusted engineering parts|mecanismes rouilles||Mécanismes rouillés
 AJOKoil covered fish|poisson huileux||
@@ -14737,6 +14744,7 @@ LWAHtop-left map piece|morceau superieur gauche de carte|Top-Left Map Piece|Morc
 LWAKbottom-right map piece|morceau inferieur droit de carte|Bottom-Right Map Piece|Morceau inférieur droit de carte
 LWALbottom-left map piece|morceau inferieur gauche de carte|Bottom-Left Map Piece|Morceau inférieur gauche de carte
 LWAMdun morogh treasure map|carte au tresor de dun morogh||Carte au trésor de Dun Morogh
+LWAOold guard retaliator|revancharde de vieux garde||
 LWAPacolyte's knapsack|fourre-tout d'acolyte||Fourre-tout d’acolyte
 LWAQacolyte's note|note d'acolyte||Note d’acolyte
 LWHCaccount bank tab bag (dnt)||Account Bank Tab Bag (DNT)|
@@ -15779,6 +15787,8 @@ MPQUresolute epiphany|epiphanie resolue||Épiphanie résolue
 MPQVrune of vengeance|rune de vengeance||
 MPQWrune of riptide|rune de remous||
 MPQXshadowtooth bag|sac crocs-d'ombre||Sac crocs-d’ombre
+MPRDold key|vieille cle||Vieille clé
+MPREold toolbox|solide boite a repas||Solide boîte à repas
 MPRFrune of the felguard|rune du gangregarde||
 MPRQrune of the knight|rune du chevalier||
 MPRRrune of the protector|rune du protecteur||
@@ -22567,6 +22577,7 @@ PYWUweevil k. neevil|||
 PYWXcrystal infused scale|ecaille impregnee de cristaux||Écaille imprégnée de cristaux
 PYYOrelic of the fang|relique du croc||Relique du Croc
 PYYQmudsoaked scrap|||
+PYYRold leather jacket|||
 PZAEcerulean prideclaw|||
 PZBBsmall sack of gems|||
 PZCMrage of the storm|||
@@ -23504,6 +23515,7 @@ QKABgreater healing potion|||
 QKACrough sharpening stone|||
 QKADlesser wizard oil|||
 QKAEelemental sharpening stone|||
+QKAQold key|||
 QKIBadventurer's tent|||
 QKIWrecipe: draught of water walking|recette : breuvage de marche sur l'eau||Recette : breuvage de marche sur l’eau
 QKNWblue firework|||

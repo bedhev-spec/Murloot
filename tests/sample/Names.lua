@@ -3,7 +3,8 @@ MurlootNames = {
     format = 1,
     items = [[
 
-AAASold boot|||
+AAASold test boot|||
+AAATold key|||
 ABHPstaff of jordan|baton de jordan||Bâton de Jordan
 ADOOpattern: fine leather boots|patron : bottes en cuir fin||Patron : Bottes en cuir fin
 ADVHheavy linen bandage|bandage epais en lin||Bandage épais en lin
@@ -24,7 +25,7 @@ AAAGKobold Vermin||1|2|12
 AAAHHalf Level||||12
 AABOKobold Miner|Mineur kobold|6|7|12
 AACQStormwind, City {Guard}||55|55|1519
-AAEMDefias Bandit||8|9|12
+AAEMDefias Bandit||7|10|12
 AAWRDefias Pillager|Pilleur défias|14|15|40
 OFVNLooted Newcomer
 ]],

@@ -16,7 +16,7 @@ equal(names(en, "linen"), "Linen Cloth; Bolt of Linen Cloth; Heavy Linen Bandage
 equal(names(en, "cloth"), "Linen Cloth; Wool Cloth; Bolt of Linen Cloth; Silk Cloth")
 equal(names(en, "bolt of linen cloth"), "Bolt of Linen Cloth")
 -- Any order, any case, spaces and accents do not matter.
-for _, typed in ipairs({ "cloth linen bolt", "  BOLT   cloth ", "Bólt clôth" }) do equal(names(en, typed), "Bolt of Linen Cloth") end
+for _, typed in ipairs({ "cloth linen bolt", "  BOLT   cloth ", "Bólt clôth", "cloth bolt cloth cloth" }) do equal(names(en, typed), "Bolt of Linen Cloth") end
 -- The other language is shown only when it is the one that matches.
 equal(names(en, "etoffe"), "Linen Cloth <Étoffe de lin>; Wool Cloth <Etoffe de laine>; Silk Cloth <Étoffe de soie>; "
     .. "Bolt of Linen Cloth <Rouleau d’étoffe de lin>")
@@ -42,8 +42,8 @@ for _, typed in ipairs({ "||", "%a%a", "..", "AAAS", "[a-z]", "li.en", "\n\n" })
 end
 equal(names(en, "lin|en"), names(en, "lin en"))
 for _, typed in ipairs({ "", " ", "a", " a ", "é", "|", "a|" }) do equal(en.Search.find(typed), nil) end
--- Short words are fine once two letters are typed. The Old Boot has a recorded drop.
-equal(names(en, "l b"), "Old Boot; Bolt of Linen Cloth; Heavy Linen Bandage; Orb of Noh'Orahil; Pattern: Fine Leather Boots; "
+-- Short words are fine once two letters are typed. The Old Test Boot has a recorded drop.
+equal(names(en, "l b"), "Old Test Boot; Bolt of Linen Cloth; Heavy Linen Bandage; Orb of Noh'Orahil; Pattern: Fine Leather Boots; "
     .. "Thunderfury, Blessed Blade of the Windseeker")
 
 -- An item link finds that item, also when only the link knows its name.
@@ -71,5 +71,12 @@ equal(results[2].name, "Red Thing 602") -- starts with it, dropped
 equal(results[50].name, "Red Thing 700")
 equal(results[51].name, "Red Thing 601") -- starts with it, not dropped
 equal(results[101].name, "Thing Red 10") -- contains it, dropped, by name
+
+-- Items with the same name keep the order of their ids.
+local twins = support.loaded({ data = function()
+    MurlootNames = { format = 1, items = "\nAAACtwin|||\nAAAFtwin|||\nAAAZtwin|||\n", mobs = "\n" }
+    MurlootDrops = { format = 1, items = "\n", mobs = "\n" }
+end }).Search.find("twin")
+equal(twins[1].code .. twins[2].code .. twins[3].code, "AAACAAAFAAAZ")
 
 out("ok")

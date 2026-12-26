@@ -31,11 +31,11 @@ def levels(low, high):
     return (low, high) if 0 < low <= high else (0, 0)
 
 
-def block(rows, longest=None):
-    """{id: text} as a Lua long text that starts and ends with a line break. longest: bytes in a line."""
+def block(rows):
+    """{id: text} as a Lua long text that starts and ends with a line break."""
     lines = [code(key) + text for key, text in sorted(rows.items())]
     for line in lines:
-        if re.search(r'[\x00-\x1f\x7f]|\]\]', line) or longest and len(line.encode('utf-8')) >= longest:
+        if re.search(r'[\x00-\x1f\x7f]|\[\[|\]\]', line):  # Lua 5.1 refuses both pairs inside a long text
             raise ValueError(f'Unsafe text {line!r}')
     # Lua drops the line break right after the brackets.
     return '[[\n\n' + ''.join(line + '\n' for line in lines) + ']]'
