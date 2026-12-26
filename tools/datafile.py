@@ -1,6 +1,7 @@
 """The form of the data files the game reads: one long text of sorted lines, each starting with the item or mob id as
 four capital letters. One text takes far less memory than a table, and the game can find a line in it by halving."""
 
+import os
 from pathlib import Path
 import re
 from string import ascii_uppercase
@@ -47,8 +48,16 @@ def rows(text, name):
     return {number(line[:4]): line[4:] for line in lines if line}
 
 
+def save(path, text):
+    """Replaces the file in one go: a stop in the middle leaves the old one, and nobody ever reads half of the new one."""
+    path = Path(path)
+    part = path.with_name(f'{path.name}.{os.getpid()}.part')
+    part.write_bytes(text.encode('utf-8'))
+    os.replace(part, path)
+
+
 def write(path, comment, variable, fields):
     """fields: name -> Lua value. One statement for the whole file: an error in it leaves nothing half defined."""
     body = ''.join(f'    {name} = {value},\n' for name, value in {'format': FORMAT, **fields}.items())
     head = ''.join(f'-- {line}\n' for line in comment)
-    Path(path).write_bytes(f'{head}{variable} = {{\n{body}}}\n'.encode('utf-8'))
+    save(path, f'{head}{variable} = {{\n{body}}}\n')

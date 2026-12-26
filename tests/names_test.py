@@ -115,6 +115,22 @@ for refused in ({0: 'x'}, {26 ** 4: 'x'}, {1: 'a\nb'}, {1: 'a\rb'}, {1: 'a]]b'},
         continue
     raise AssertionError(f'Accepted {refused}')
 
+# A write that stops leaves the old file.
+with TemporaryDirectory(prefix='murloot-save-') as folder:
+    path, replace = Path(folder) / 'Names.lua', datafile.os.replace
+    datafile.save(path, 'old')
+    datafile.os.replace = lambda *_: 1 / 0
+    for text in ('new', 'not \ud800 text'):
+        try:
+            datafile.save(path, text)
+        except (ZeroDivisionError, UnicodeError):
+            assert path.read_text(encoding='utf-8') == 'old'
+        else:
+            raise AssertionError('The write was not stopped')
+    datafile.os.replace = replace
+    datafile.save(path, 'new')
+    assert path.read_text(encoding='utf-8') == 'new'
+
 # The committed names were made by these tools, and the game puts back the capitals that names.py left out.
 made = (ROOT / 'Murloot_Data/Names.lua').read_text(encoding='utf-8')
 assert f'\n    format = {datafile.FORMAT},\n' in made and names.COMMIT in made.split('MurlootNames')[0]

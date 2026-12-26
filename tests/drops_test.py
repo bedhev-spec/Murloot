@@ -28,6 +28,13 @@ with TemporaryDirectory(prefix='murloot-drops-') as folder:
     notice = (folder / 'LICENSE-DATA').read_bytes().decode('utf-8')  # line breaks as they are
     few = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--source', str(SAMPLE / 'shared.json'),
                           '--folder', str(folder / 'missing')], capture_output=True, text=True)
+with TemporaryDirectory(prefix='murloot-drops-') as folder:
+    folder = Path(folder)
+    shutil.copy(SAMPLE / 'Names.lua', folder)
+    (folder / 'bad.json').write_text((SAMPLE / 'shared.json').read_text(encoding='utf-8').replace('First line', '\\ud800'), encoding='utf-8')
+    bad = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--source', str(folder / 'bad.json'),
+                          '--folder', str(folder), '--least', '6'], capture_output=True)
+    assert bad.returncode and not (folder / 'Drops.lua').exists()  # never the data without its notice
 assert few.returncode == 1 and 'Only 6 looted mobs' in few.stderr, few.stderr  # half a source is refused before anything
 assert text == (SAMPLE / 'Drops.lua').read_text(encoding='utf-8'), 'The result changed. See the top of this file.'
 
