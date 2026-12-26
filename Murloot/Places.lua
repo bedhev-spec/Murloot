@@ -17,7 +17,10 @@ end
 
 -- mob: from Drops.mob. Drop Tables gives a map; for the other mobs, and for those in a dungeon, QuestieDB gives a game area.
 function Places.name(mob)
-    local info = mob.map and not areas[mob.area] and C_Map.GetMapInfo(mob.map)
-    local name = info and info.name or mob.area and C_Map.GetAreaInfo(mob.area)
+    local area = mob.area and C_Map.GetAreaInfo(mob.area)
+    if area == "" then area = nil end
+    if area and areas[mob.area] then return area end
+    local info = mob.map and C_Map.GetMapInfo(mob.map)
+    local name = info and info.name or area
     return name ~= "" and name or nil
 end

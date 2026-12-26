@@ -43,7 +43,9 @@ function WowheadLink.create(parent)
     box:SetScript("OnTextChanged", function(_, typed)
         if typed then select() end -- the address cannot be changed
     end)
-    KeyFocus.attach(box, field, function() end)
+    KeyFocus.attach(box, field, function(on)
+        if on then select() else box:HighlightText(0, 0) end
+    end)
     local copy = Theme.label(field, 11, "muted")
     copy:SetPoint("LEFT", field, "RIGHT", 8, 0)
     copy:SetText(Text.copy)

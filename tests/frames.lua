@@ -258,7 +258,7 @@ function editBox:SetText(text)
     self.text = text
     changed(self, false)
 end
-function editBox:HighlightText() self.highlighted = true end
+function editBox:HighlightText(from, to) self.highlighted = from == nil or from ~= to end
 function editBox:SetFocus()
     assert(self:IsVisible(), "focus on a hidden field")
     self.focused = true

@@ -132,6 +132,11 @@ assert(address.highlighted)
 s.answer(2589, 1)
 s.wait(0)
 assert(address.focused and address:IsVisible())
+-- A click elsewhere gives the keys back, a click in the address selects it again.
+s.press(nil)
+assert(not address.focused and not address.highlighted and address:IsVisible())
+address:SetFocus()
+assert(address.highlighted)
 for _, frame in ipairs(s.frames) do
     if frame.kind == "Button" and frame.result and frame.result.name == "Heavy Linen Bandage" then frame:click() end
 end

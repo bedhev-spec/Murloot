@@ -66,6 +66,7 @@ equal(Places.name({ map = 1433 }), nil) -- the game has no name for it
 equal(Places.name({ map = 5, area = 12 }), "Elwynn Forest") -- a map the game does not know
 equal(Places.name({ area = 7 }), nil)
 equal(Places.name({ map = 1436, area = 1581 }), "The Deadmines") -- a dungeon goes before the land around it
+equal(Places.name({ map = 1436, area = 718 }), "Westfall") -- the game has no name for this dungeon
 equal(Places.name({}), nil)
 equal(Places.inDungeon({ map = 213 }), true)
 equal(Places.inDungeon({ map = 1413, area = 718 }), true) -- shown on the map of the land outside
