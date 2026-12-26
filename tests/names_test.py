@@ -120,11 +120,12 @@ with TemporaryDirectory(prefix='murloot-save-') as folder:
     path, replace = Path(folder) / 'Names.lua', datafile.os.replace
     datafile.save(path, 'old')
     datafile.os.replace = lambda *_: 1 / 0
-    for text in ('new', 'not \ud800 text'):
+    for save in (lambda: datafile.save(path, 'new'), lambda: datafile.save(path, 'not \ud800 text'),
+                 lambda: datafile.write(path, (), 'New', {})):
         try:
-            datafile.save(path, text)
+            save()
         except (ZeroDivisionError, UnicodeError):
-            assert path.read_text(encoding='utf-8') == 'old'
+            assert path.read_text(encoding='utf-8') == 'old' and len(list(path.parent.iterdir())) == 1  # and no rest
         else:
             raise AssertionError('The write was not stopped')
     datafile.os.replace = replace

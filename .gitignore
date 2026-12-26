@@ -47,3 +47,4 @@ __pycache__/
 # Made by tools/drops.py, new every day
 /Murloot_Data/Drops.lua
 /Murloot_Data/LICENSE-DATA
+/Murloot_Data/*.part

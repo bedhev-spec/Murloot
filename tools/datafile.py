@@ -52,8 +52,11 @@ def save(path, text):
     """Replaces the file in one go: a stop in the middle leaves the old one, and nobody ever reads half of the new one."""
     path = Path(path)
     part = path.with_name(f'{path.name}.{os.getpid()}.part')
-    part.write_bytes(text.encode('utf-8'))
-    os.replace(part, path)
+    try:
+        part.write_bytes(text.encode('utf-8'))
+        os.replace(part, path)
+    finally:
+        part.unlink(missing_ok=True)
 
 
 def write(path, comment, variable, fields):
