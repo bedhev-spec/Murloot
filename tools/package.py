@@ -13,10 +13,10 @@ FIELDS = {'Interface', 'Title', 'Version', 'Notes', 'Notes-frFR', 'IconTexture'}
 # would load the data at login.
 ADDONS = {
     'Murloot': (FIELDS | {'X-License'}, ('LICENSE', 'Media/Icon.tga', 'Media/Minimap.tga')),
-    'Murloot_Data': (FIELDS | {'Dependencies', 'LoadOnDemand'}, ()),
+    'Murloot_Data': (FIELDS | {'Dependencies', 'LoadOnDemand'}, ('LICENSE-DATA',)),
 }
-# Bytes of Lua that the game may read at every login. Bigger things belong in Murloot_Data.
-LOGIN_LIMIT = 200_000
+# Bytes of Lua. Murloot loads at every login, so bigger things belong in Murloot_Data. Raise neither without approval.
+LIMITS = {'Murloot': 200_000, 'Murloot_Data': 3_000_000}
 
 
 def collect(name, version):
@@ -54,8 +54,8 @@ def collect(name, version):
         raise ValueError(f'Unexpected file {min(unexpected).relative_to(ROOT)}')
 
     size = sum(path.stat().st_size for path in code)
-    if 'LoadOnDemand' not in fields and size > LOGIN_LIMIT:
-        raise ValueError(f'{name} loads {size} bytes of Lua at login, the limit is {LOGIN_LIMIT}')
+    if size > LIMITS[name]:
+        raise ValueError(f'{name} has {size} bytes of Lua, the limit is {LIMITS[name]}')
     contents = {toc: ('\n'.join(lines) + '\n').encode('utf-8')}
     return [(path, contents.get(path) or path.read_bytes()) for path in files]
 

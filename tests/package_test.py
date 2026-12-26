@@ -10,8 +10,26 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 ADDONS = 'Murloot', 'Murloot_Data'
-expected = {path.relative_to(ROOT).as_posix(): path.read_bytes()
-            for name in ADDONS for path in (ROOT / name).rglob('*') if path.is_file()}
+MADE = 'Drops.lua', 'LICENSE-DATA'  # made by tools/drops.py and never committed: a small sample stands in for them
+
+
+def source(root):
+    """A copy of what package.py reads, to change at will."""
+    for folder in (*ADDONS, 'tools'):
+        shutil.copytree(ROOT / folder, root / folder, ignore=shutil.ignore_patterns('__pycache__'))
+    for name in MADE:
+        (root / 'Murloot_Data' / name).unlink(missing_ok=True)
+    shutil.copy(ROOT / 'tests/sample/Drops.lua', root / 'Murloot_Data')
+    (root / 'Murloot_Data/LICENSE-DATA').write_text('Sample notice', encoding='utf-8')
+    return root
+
+
+ignored = (ROOT / '.gitignore').read_text(encoding='utf-8').splitlines()
+assert all(f'/Murloot_Data/{name}' in ignored for name in MADE)
+with TemporaryDirectory(prefix='murloot-package-') as folder:
+    root = source(Path(folder))
+    expected = {path.relative_to(root).as_posix(): path.read_bytes()
+                for name in ADDONS for path in (root / name).rglob('*') if path.is_file()}
 tocs = {f'{name}/{name}.toc': expected[f'{name}/{name}.toc'].decode('utf-8').splitlines() for name in ADDONS}
 main, data = tocs.values()
 for lines in (main, data):
@@ -19,6 +37,7 @@ for lines in (main, data):
     assert r'## IconTexture: Interface\AddOns\Murloot\Media\Icon' in lines
 assert '## Title: Murloot' in main
 assert '## LoadOnDemand: 1' in data and '## Dependencies: Murloot' in data
+assert [line for line in data if line and not line.startswith('#')] == ['Names.lua', 'Drops.lua']
 assert expected['Murloot/LICENSE'] == (ROOT / 'LICENSE').read_bytes()
 assert b'GNU GENERAL PUBLIC LICENSE' in expected['Murloot/LICENSE']
 
@@ -39,8 +58,9 @@ def versioned(lines, version):
 
 
 with TemporaryDirectory(prefix='murloot-package-') as output:
+    whole = source(Path(output) / 'whole')
     for tag in ('v1.0.0-rc.1', 'v1.0.0'):
-        built = package(ROOT, tag, '--output', output)
+        built = package(whole, tag, '--output', output)
         assert built.returncode == 0, built.stderr
         version = tag.removeprefix('v')
         with ZipFile(Path(output) / f'Murloot-{version}.zip') as archive:
@@ -50,17 +70,18 @@ with TemporaryDirectory(prefix='murloot-package-') as output:
                 if name in tocs:
                     contents = versioned(tocs[name], version)
                 assert archive.read(name) == contents, name
-    again = package(ROOT, 'v1.0.0', '--output', output)
+    again = package(whole, 'v1.0.0', '--output', output)
     assert again.returncode != 0 and 'exists' in again.stderr
 
     for tag in ('v1.0.0-rc.0', '1.0.0', 'v1.0'):
-        invalid = package(ROOT, tag, '--output', output)
+        invalid = package(whole, tag, '--output', output)
         assert invalid.returncode != 0 and 'Expected vMAJOR' in invalid.stderr, tag
 
     # What the builder must refuse, each in a fresh copy.
     MAIN, DATA = tocs
     other_code = sum(len(expected[f'Murloot/{line}']) for line in main if line.endswith('.lua') and line != 'Text.lua')
     full = '-' * (200_000 - other_code)  # with the other files, exactly the limit at login
+    full_data = '-' * (3_000_000 - len(expected['Murloot_Data/Names.lua']))
     for reason, name, text in (
             ('Unexpected file', 'Murloot/Stray.lua', ''),
             ('Unexpected file', 'Murloot/Media/Stray.png', ''),
@@ -77,10 +98,11 @@ with TemporaryDirectory(prefix='murloot-package-') as output:
             ('Expected regular file', 'Murloot/LICENSE', None),
             ('Expected regular file', 'Murloot/Media/Icon.tga', None),
             ('Expected regular file', 'Murloot/Media/Minimap.tga', None),
-            ('bytes of Lua at login', 'Murloot/Text.lua', full + '-')):
-        copy = Path(output) / 'copy'
-        for folder in (*ADDONS, 'tools'):
-            shutil.copytree(ROOT / folder, copy / folder)
+            ('Expected regular file', 'Murloot_Data/Drops.lua', None),
+            ('Expected regular file', 'Murloot_Data/LICENSE-DATA', None),
+            ('the limit is 200000', 'Murloot/Text.lua', full + '-'),
+            ('the limit is 3000000', 'Murloot_Data/Drops.lua', full_data + '-')):
+        copy = source(Path(output) / 'copy')
         (copy / name).unlink(missing_ok=True)
         if text is not None:
             (copy / name).write_text(text, encoding='utf-8')
@@ -89,13 +111,10 @@ with TemporaryDirectory(prefix='murloot-package-') as output:
         assert not (copy / 'dist').exists(), reason
         shutil.rmtree(copy)
 
-    # The limit itself is fine at login, and bigger files are fine where they load on demand.
-    copy = Path(output) / 'copy'
-    for folder in (*ADDONS, 'tools'):
-        shutil.copytree(ROOT / folder, copy / folder)
-    (copy / DATA).write_text('\n'.join(data + ['Big.lua']), encoding='utf-8')
-    (copy / 'Murloot_Data/Big.lua').write_text('-' * 200_001, encoding='utf-8')
+    # The limits themselves are fine.
+    copy = source(Path(output) / 'copy')
     (copy / 'Murloot/Text.lua').write_text(full, encoding='utf-8')
+    (copy / 'Murloot_Data/Drops.lua').write_text(full_data, encoding='utf-8')
     built = package(copy, 'v1.0.0')
     assert built.returncode == 0, built.stderr
 
