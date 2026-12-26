@@ -76,10 +76,11 @@ equal(candle.quest, true); equal(candle.open, true); equal(#candle.codes, 3)
 mob = Drops.at(candle, 1)
 near(mob.chance, 12 / 19); equal(mob.opened, 19); equal(mob.weak, true); equal(mob.map, nil); equal(mob.area, 12)
 mob = Drops.at(candle, 2)
-near(mob.chance, 2 / 3); equal(mob.weak, true)
+near(mob.chance, 2 / 3); equal(mob.weak, true); equal(mob.rough, true); equal(Drops.at(candle, 1).rough, nil)
 mob = Drops.at(candle, 3)
 equal(mob.chance, nil); equal(mob.opened, 0); equal(mob.name, "Defias Pillager")
 near(Drops.mob(code(589), 10, 20).chance, .5) -- its share of kills with loot is of other corpses
+equal(Drops.mob(code(589), 10, 40).weak, false); equal(Drops.mob(code(589), 10, 40, true).weak, true)
 equal(Drops.at(Drops.item(code(2592)), 1).opened, 412)
 equal(Drops.item(code(2589)).quest, false); equal(Drops.item(code(2589)).corpses, nil)
 -- Another item keeps only what was recorded, and a quest item can have no other source.

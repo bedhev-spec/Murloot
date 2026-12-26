@@ -222,6 +222,7 @@ local function press(on)
 end
 function frame:enter()
     assert(self:IsVisible())
+    assert(self.kind == "Button" or self.enablemouse or self.setmousemotionenabled, "the mouse goes through this frame")
     self.hovered = true
     if self.scripts.OnEnter then self.scripts.OnEnter(self) end
 end

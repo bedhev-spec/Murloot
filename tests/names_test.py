@@ -215,6 +215,8 @@ assert names.mob_line(8, 'Late Level', '', (20, 21, 1, 0, True), {}, ('Other', 4
 assert names.mob_line(8, 'Late Level', '', None, {'rank': 3}, ('', 0)) == 'Late Level'
 _, more = names.build(TEXTS, {40}, set(), {40000: {'npcDrops': {300000}}}, set(), set(), {300000: ('Server Mob', 1), 300001: ('Not Named', 0)})
 assert re.findall(r'[A-Z]{4}q?x?(?:%s)' % datafile.code(300000), more['items']) == [datafile.code(40000) + datafile.code(300000)]
+assert '\n' + datafile.code(8) + 'Late Level|' in names.build(TEXTS, {8}, set(), {}, set(), set(), {8: ('Other', 4)})[0]['mobs']
+assert not any('generated' in path for path in names.FILES['sources'])  # made from the pages of a website: never a source
 made_mobs = names.build(TEXTS, {40}, set(), {40000: {'npcDrops': {300000}}}, set(), set(), {300000: ('Server Mob', 1), 300001: ('Not Named', 0)})[0]['mobs']
 assert f'{datafile.code(300000)}Server Mob|||||1\n' in made_mobs and 'Not Named' not in made_mobs
 

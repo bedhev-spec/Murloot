@@ -80,7 +80,7 @@ function Format.tally(mob)
     if not mob.chance then
         return mob.opened == 0 and Text.nobody or Text.never:format(Format.count(mob.opened, Text.corpseOne, Text.corpses))
     end
-    return (mob.weak and Text.weak or Text.tally):format(Format.count(mob.drops, Text.dropOne, Text.drops),
+    return (mob.rough and Text.rough or mob.weak and Text.weak or Text.tally):format(Format.count(mob.drops, Text.dropOne, Text.drops),
         Format.count(mob.opened, Text.corpseOne, Text.corpses))
 end
 function Format.worldTally(world)

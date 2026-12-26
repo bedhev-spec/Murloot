@@ -1,26 +1,32 @@
 """Check tools/eglink.py on the files of tests/sample/data and on small counts."""
 
 import copy
+from http.client import HTTPException
 import json
 from pathlib import Path
 import shutil
+import socket
 import sys
 from tempfile import TemporaryDirectory
+import threading
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / 'tests/sample'
 sys.path.insert(0, str(ROOT / 'tools'))
 import droptables  # noqa: E402
 import eglink  # noqa: E402
+import web  # noqa: E402
 
 files = eglink.read(('loot', 'quests.enUS'), SAMPLE)
 assert [len(part['sources']) for part in files['loot']] == [2, 5]  # build 9 before build 10, and nothing of the beta
-assert files['quests.enUS'][0]['quests'].keys() == {'60', '62'}  # the fullest one, not the newest
+assert [len(part['quests']) for part in files['quests.enUS']] == [2, 1]
 needed, rewards = eglink.quests(files['quests.enUS'])
 assert needed == {772: {60}, 19: {62}} and rewards == {2581, 2589}
+assert eglink.quests([{'quests': {'1': {'itemDrops': [{'itemId': 5}]}, '2': {'itemDrops': [{'itemId': 5}]}}},
+                      {'quests': {'2': {'rewards': {'items': [{'itemId': 6}]}}}}]) == ({5: {1}}, {6})  # the newest answer wins
 # Quest 60 asks for the item: 12 drops on 15 looted corpses of it. 4 of the 20 dead mobs had nothing, so they stand for 19 corpses.
 # The other mob was only looted in a group, and the game did not say for which quest.
-assert eglink.drops(files['loot'], needed, {772}) == {772: (True, {40: (12, 19), 6: (2, 3)})}
+assert eglink.drops(files['loot'], needed, {2589}) == {772: (True, {40: (12, 19, False), 6: (2, 3, True)})}
 assert droptables.quest_items(SAMPLE) == {19, 772, 40000}
 
 # Every kind of source, and the list of the game server.
@@ -34,7 +40,7 @@ assert found == {
     2581: {'objectDrops': {900000}, 'questRewards': {0}}, 2996: {'fishing': {1429}}, 19: {'itemDrops': {2406}},
 }, found  # skinning is no drop
 assert eglink.mobs([{'creatures': {'1': {'name': 'Old', 'classification': 1}, '2': {'name': 'Boar', 'classification': 6}}},
-                    {'creatures': {'1': {'name': 'New'}, '3': {'classification': 4}}}]) == {1: ('New', 0), 2: ('Boar', 0), 3: ('', 4)}
+                    {'creatures': {'1': {'name': 'N|ew[[ '}, '3': {'classification': 4}}}]) == {1: ('New', 0), 2: ('Boar', 0), 3: ('', 4)}
 
 
 def counted(sources, kills=None, needed=None, only=False):
@@ -50,35 +56,35 @@ def counted(sources, kills=None, needed=None, only=False):
                 entry.update(zip(('deaths', 'empty', 'unknown'), counts))
             else:
                 entry.update(windows=counts[0], items={'9': {'drops': counts[1], **({'quest': True} if '|quest' in key or only else {})}} if counts[1] else {})
-    return eglink.drops([part], {9: needed or set()}, {9}).get(9)
+    return eglink.drops([part], {9: needed or set()}, set()).get(9)
 
 
 # No quest needed: all corpses count, with and without a quest of the player.
-assert counted({'': (10, 4)}, {'': (20, 10, 0)}) == (False, {1: (4, 20)})
-assert counted({'': (10, 4)}, {'': (20, 5, 10)}) == (False, {1: (4, 20)})  # the game said nothing about 10 of them
-assert counted({'': (10, 4)}) == (False, {1: (4, 10)})
-assert counted({'': (3, 1)}, {'': (2, 2, 0)}) == (False, {1: (1, 5)})  # looted, though all seemed empty
+assert counted({'': (10, 4)}, {'': (20, 10, 0)}) == (False, {1: (4, 20, False)})
+assert counted({'': (10, 4)}, {'': (20, 5, 10)}) == (False, {1: (4, 20, False)})  # the game said nothing about 10 of them
+assert counted({'': (10, 4)}) == (False, {1: (4, 10, False)})
+assert counted({'': (3, 1)}, {'': (2, 2, 0)}) == (False, {1: (1, 5, False)})  # looted, though all seemed empty
 # On a quest: the mob without the quest says nothing, nor does another quest.
-assert counted({'': (50, 0), '|quest': (30, 6), '|quest/7': (10, 6), '|quest/8': (30, 6)}, needed={7}) == (True, {1: (6, 10)})
-assert counted({'|quest': (30, 6), '|quest/7': (10, 6), '|quest/8': (20, 6)}, needed={7, 8}) == (True, {1: (6, 20)})
-assert counted({'|quest': (30, 6), '|quest/7': (10, 0), '|quest/8': (20, 6)}, needed={7}) == (True, {1: (6, 30)})
-assert counted({'': (6, 3), '|quest': (4, 0)}, only=True) == (True, {1: (3, 6)})  # the game did not say that it was of a quest
+assert counted({'': (50, 0), '|quest': (30, 6), '|quest/7': (10, 6), '|quest/8': (30, 6)}, needed={7}) == (True, {1: (6, 10, False)})
+assert counted({'|quest': (30, 6), '|quest/7': (10, 6), '|quest/8': (20, 6)}, needed={7, 8}) == (True, {1: (6, 20, False)})
+assert counted({'|quest': (30, 6), '|quest/7': (10, 0), '|quest/8': (20, 6)}, needed={7}) == (True, {1: (6, 30, True)})
+assert counted({'': (6, 3), '|quest': (4, 0)}, only=True) == (True, {1: (3, 6, True)})  # the game did not say that it was of a quest
 # In a group: only when nobody found it alone, with the empty corpses of those who were alone when there are enough.
-assert counted({'|quest': (10, 1), '|quest|group': (10, 9)}) == (True, {1: (1, 10)})
-assert counted({'|quest': (10, 0), '|quest|group': (10, 9)}, {'|quest': (20, 10, 0), '|quest|group': (99, 98, 0)}) == (True, {1: (9, 20)})
-assert counted({'|quest|group': (10, 9)}, {'|quest': (9, 5, 0)}) == (True, {1: (9, 10)})
-assert counted({'|quest|group/7': (10, 9), '|quest|group': (30, 9)}, {'|quest': (40, 30, 0), '|quest/7': (20, 10, 0)}, {7}) == (True, {1: (9, 20)})
-assert counted({'|quest|group/7': (10, 9), '|quest|group': (30, 9)}, {'|quest': (40, 30, 0), '|quest/7': (9, 0, 0)}, {7}) == (True, {1: (9, 40)})
-assert counted({'|group': (10, 9)}, {'': (5, 0, 0), '|quest': (5, 5, 0)}) == (False, {1: (9, 20)})
-assert counted({'|group': (10, 9)}, {'|quest': (40, 30, 0)}, only=True) == (True, {1: (9, 10)})
-assert counted({'': (2, 5)}) == (False, {1: (2, 2)})  # never more drops than corpses
-assert counted({'': (2, 0)}) is None
-assert counted({'': (10, 4), '|luremaster:2': (90, 90), '|spell:921': (90, 90)}) == (False, {1: (4, 10)})  # a talent gives more
-assert counted({'': (50, 1), '|quest': (4, 2)}, only=True) == (True, {1: (2, 4)})
+assert counted({'|quest': (10, 1), '|quest|group': (10, 9)}) == (True, {1: (1, 10, True)})
+assert counted({'|quest': (10, 0), '|quest|group': (10, 9)}, {'|quest': (20, 10, 0), '|quest|group': (99, 98, 0)}) == (True, {1: (9, 20, True)})
+assert counted({'|quest|group': (10, 9)}, {'|quest': (9, 5, 0)}) == (True, {1: (9, 10, True)})
+assert counted({'|quest|group/7': (10, 9), '|quest|group': (30, 9)}, {'|quest': (40, 30, 0), '|quest/7': (20, 10, 0)}, {7}) == (True, {1: (9, 20, True)})
+assert counted({'|quest|group/7': (10, 9), '|quest|group': (30, 9)}, {'|quest': (40, 30, 0), '|quest/7': (9, 0, 0)}, {7}) == (True, {1: (9, 40, True)})
+assert counted({'|group': (10, 9)}, {'': (5, 0, 0), '|quest': (5, 5, 0)}) == (False, {1: (9, 20, True)})
+assert counted({'|group': (10, 9)}, {'|quest': (40, 30, 0)}, only=True) == (True, {1: (9, 10, True)})
+assert counted({'': (2, 5)}) == (False, {1: (2, 2, False)})  # never more drops than corpses
+assert counted({'': (2, 0)}) is None and counted({'': (0, 1)}) is None  # a drop without a corpse gives no chance
+assert counted({'': (10, 4), '|luremaster:2': (90, 90), '|spell:921': (90, 90)}) == (False, {1: (4, 10, False)})  # a talent gives more
+assert counted({'': (50, 1), '|quest': (4, 2)}, only=True) == (True, {1: (2, 4, True)})
 
 for least in 1, 2:
     try:
-        assert len(eglink.drops(files['loot'], needed, {772}, least)) == least == 1
+        assert len(eglink.drops(files['loot'], needed, {2589}, least)) == least == 1
     except ValueError:
         assert least == 2
 
@@ -93,7 +99,7 @@ for change in (lambda part: part['sources']['npc:40|quest'].update(windows='12')
     part = copy.deepcopy(good)
     change(part)
     try:
-        eglink.drops([part], needed, {772})
+        eglink.drops([part], needed, set())
     except (ValueError, KeyError):
         continue
     raise AssertionError('Accepted damaged data')
@@ -115,4 +121,22 @@ with TemporaryDirectory(prefix='murloot-eglink-') as folder:
         except ValueError:
             continue
         raise AssertionError('Accepted another license or no data')
+
+
+def cut(server):
+    """Promises 100 letters and sends 50."""
+    client, _ = server.accept()
+    with client:
+        client.recv(9999)
+        client.sendall(b'HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n' + b'x' * 50)
+
+
+with socket.create_server(('127.0.0.1', 0)) as server:
+    threading.Thread(target=cut, args=(server,), daemon=True).start()
+    try:
+        web.text(f'http://127.0.0.1:{server.getsockname()[1]}/')
+    except HTTPException:
+        pass
+    else:
+        raise AssertionError('Accepted a download that was cut short')
 print('EG Link: sample as expected')

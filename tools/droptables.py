@@ -1,5 +1,7 @@
 """Read the public counts of Forever Drop Tables. The file is outside data: only expected fields and numbers pass."""
 
+import re
+
 import datafile
 import web
 
@@ -17,6 +19,11 @@ def whole(value, least=0, most=10 ** 8):
 
 def identity(text):
     return whole(int(text), 1, 26 ** 4 - 1)
+
+
+def plain(name):
+    """A name without the signs that mean something in the data files."""
+    return re.sub(r'[|\[\]\x00-\x1f\x7f]', '', str(name or ''))[:60].strip()
 
 
 def read(saved=None):

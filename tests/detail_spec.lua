@@ -131,7 +131,7 @@ assert(support.find("No drop recorded yet, so the chance is unknown."))
 assert(not support.find("No recorded drop", side()) and not support.find("Where it comes from") and not support.find("Looted"))
 -- No mob: the other ways.
 open("raptor egg")
-assert(support.find("Where it comes from") and support.find("Chest, plant or vein · Quest reward · Inside another item · Quest item"))
+assert(support.find("Where it comes from") and support.find("Chest, plant or vein · Quest reward · From another item · Quest item"))
 assert(not support.find("Chance unknown") and not support.find("Looted"))
 local without = bars()
 open("linen")
@@ -150,7 +150,7 @@ local OLDER = "Some of this comes from older data and may be outdated."
 local function tips()
     local found = 0
     for _, frame in ipairs(s.frames) do
-        if frame:IsVisible() and frame.enter and not frame.result and not frame.group and not (frame.parent and frame.parent.result) then
+        if frame:IsVisible() and frame.setmousemotionenabled and not frame.result and not frame.group and not (frame.parent and frame.parent.result) then
             GameTooltip.text = nil
             frame:enter()
             if GameTooltip.text and GameTooltip.text:find(OLDER, 1, true) then found = found + 1 end
@@ -270,7 +270,7 @@ local KINDS = { "Linen Cloth", "Staff of Jordan", "Large Candle", "Old Key", "Pa
 local function look()
     local seen = support.texts(side())
     for _, frame in ipairs(s.frames) do
-        if frame:IsVisible() and frame.enter and not frame.result and not frame.group and not (frame.parent and frame.parent.result) then
+        if frame:IsVisible() and frame.setmousemotionenabled and not frame.result and not frame.group and not (frame.parent and frame.parent.result) then
             GameTooltip.text = nil
             frame:enter()
             if GameTooltip.text then seen[#seen + 1] = "tip: " .. GameTooltip.text end

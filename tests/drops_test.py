@@ -47,8 +47,8 @@ for needed in (droptables.CREDIT, eglink.CREDIT, 'creativecommons.org/licenses/b
 PILLAGER, MINER, BANDIT, GUARD, UNKNOWN, UNNAMED = map(datafile.code, (589, 40, 116, 68, 250000, 250001))
 assert datafile.rows(text, 'items') == {
     18: f'{GUARD}1',
-    # A quest item, counted by EG Link on its own corpses. The surest mob comes first.
-    772: f'q{MINER}12/19{datafile.code(6)}2/3',
+    # A quest item, counted by EG Link on its own corpses. The surest mob comes first, the other was looted in a group.
+    772: f'q{MINER}12/19{datafile.code(6)}2/3r',
     # Three mobs in three zones, one drop each: a world drop. The kills of all mobs of levels 6 to 15 count,
     # 312 / 0.93 + 412 + 500 with the share of kills that had loot; the guard of level 55 does not.
     # Nor does the drop of the mob without a level.
@@ -95,11 +95,11 @@ assert abs(drops.lowest(49, 113) - .320) < .001 and abs(drops.lowest(1, 1) - .13
 assert [drops.lucky(*counts) for counts in ((2, 29), (3, 29), (2, 30))] == [True, False, False]
 
 
-def made(names, quest_drops=None, **mobs):
+def made(names, others=None, **mobs):
     """The lines of Drops.lua for these mobs; each is (opened, share, low, high, map, {item: drops})."""
     fields = ('opened', 'share', 'low', 'high', 'map', 'items')
     mobs = {int(key[1:]): {'name': '', **dict(zip(fields, mob))} for key, mob in mobs.items()}
-    text = '\n'.join(f'    {name} = {value},' for name, value in drops.build(mobs, names, quest_drops).items())
+    text = '\n'.join(f'    {name} = {value},' for name, value in drops.build(mobs, names, others).items())
     return {field: {key: re.sub('[A-Z]{4}', lambda code: f'<{datafile.number(code[0])}>', line)
                     for key, line in datafile.rows(text, field).items()} for field in ('items', 'mobs')}
 
@@ -109,9 +109,9 @@ NAMES = '    mobs = [[\n\n' + ''.join(f'{datafile.code(key)}{line}\n' for key, l
 # Sure before high: 50 of 100 beats 6 of 10. Kills without loot count: 70 of 100 on half of them is 35%.
 found = made(NAMES, m1=(10, 1, 0, 0, 0, {9: 6}), m2=(100, 1, 0, 0, 0, {9: 50}), m3=(100, .5, 0, 0, 0, {9: 70}))
 assert found['items'] == {9: '<2>50<3>70<1>6'}, found
-# Quest items have corpses of their own: the surest mob first, and nothing in place of what Forever Drop Tables counted.
-found = made(NAMES, {9: (True, {1: (5, 5)}), 10: (False, {1: (1, 1), 2: (4, 40), 3: (9, 40)}), 11: (True, {2: (2, 4)})}, m1=(10, 1, 0, 0, 0, {9: 6}))
-assert found['items'] == {9: '<1>6', 10: '<3>9/40<2>4/40<1>1/1', 11: 'q<2>2/4'}, found
+# Items that only EG Link counted have corpses of their own: the surest mob first.
+found = made(NAMES, {10: (False, {1: (1, 1, False), 2: (4, 40, False), 3: (9, 40, True)}), 11: (True, {2: (2, 4, True)})}, m1=(10, 1, 0, 0, 0, {9: 6}))
+assert found['items'] == {9: '<1>6', 10: '<3>9/40r<2>4/40<1>1/1', 11: 'q<2>2/4r'}, found
 # Never more drops than corpses. A share too small to write is not 0: nothing can be divided by it.
 found = made(NAMES, m1=(10, 0, 0, 0, 0, {9: 30}))
 assert found == {'items': {9: '<1>10'}, 'mobs': {1: '10|1'}}, found
