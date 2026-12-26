@@ -1,4 +1,4 @@
-"""Check tools/drops.py on the counts of tests/sample/shared.json. Its result, tests/sample/Drops.lua, is what the Lua
+"""Check tools/drops.py on the counts of tests/sample/data. Its result, tests/sample/Drops.lua, is what the Lua
 specs read. After a wanted change of the format: python tests/drops_test.py --write, then read the difference."""
 
 import copy
@@ -20,19 +20,20 @@ import droptables  # noqa: E402
 with TemporaryDirectory(prefix='murloot-drops-') as folder:
     folder = Path(folder)
     shutil.copy(SAMPLE / 'Names.lua', folder)
-    subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--source', str(SAMPLE / 'shared.json'),
+    subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--saved', str(SAMPLE),
                     '--folder', str(folder), '--least', '6'], check=True, stdout=subprocess.DEVNULL)
     if '--write' in sys.argv:
         shutil.copy(folder / 'Drops.lua', SAMPLE)
     text = (folder / 'Drops.lua').read_text(encoding='utf-8')
     notice = (folder / 'LICENSE-DATA').read_bytes().decode('utf-8')  # line breaks as they are
-    few = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--source', str(SAMPLE / 'shared.json'),
+    few = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--saved', str(SAMPLE),
                           '--folder', str(folder / 'missing')], capture_output=True, text=True)
 with TemporaryDirectory(prefix='murloot-drops-') as folder:
     folder = Path(folder)
     shutil.copy(SAMPLE / 'Names.lua', folder)
-    (folder / 'bad.json').write_text((SAMPLE / 'shared.json').read_text(encoding='utf-8').replace('First line', '\\ud800'), encoding='utf-8')
-    bad = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--source', str(folder / 'bad.json'),
+    shutil.copytree(SAMPLE / 'data', folder / 'data')
+    (folder / 'data/shared.json').write_text((SAMPLE / 'data/shared.json').read_text(encoding='utf-8').replace('First line', '\\ud800'), encoding='utf-8')
+    bad = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--saved', str(folder),
                           '--folder', str(folder), '--least', '6'], capture_output=True)
     assert bad.returncode and not (folder / 'Drops.lua').exists()  # never the data without its notice
 assert few.returncode == 1 and 'Only 6 looted mobs in the source, expected at least 3000' in few.stderr, few.stderr  # half a source is refused before anything
@@ -116,7 +117,7 @@ found = made(NAMES, m1=(1000, 1, 0, 0, 0, {9: 1}), m2=(1000, 1, 0, 0, 1436, {9: 
 assert found['items'] == {9: '<1>1<2>1<3>1'}, found
 
 # The source is outside data. Whatever looks wrong stops the build.
-good = json.loads((SAMPLE / 'shared.json').read_text(encoding='utf-8'))
+good = json.loads((SAMPLE / 'data/shared.json').read_text(encoding='utf-8'))
 assert len(droptables.mobs(good)) == 6  # the Kobold Vermin was never looted
 odd = copy.deepcopy(good)
 odd['mobs']['40'].update(minLevel=7, maxLevel=6)
@@ -146,10 +147,11 @@ for change in (
         lambda source, bucket: source['mobs']['40'].update(maxLevel=1000),
         lambda source, bucket: source['mobs']['40'].update(maps={'-1': 3})):
     with TemporaryDirectory(prefix='murloot-drops-') as folder:
-        path = Path(folder) / 'shared.json'
+        path = Path(folder) / 'data/shared.json'
+        path.parent.mkdir()
         path.write_text(json.dumps(damaged(change)), encoding='utf-8')
         try:
-            droptables.mobs(droptables.read(path))
+            droptables.mobs(droptables.read(Path(folder)))
         except (ValueError, KeyError, TypeError):
             continue
     raise AssertionError('Accepted damaged data')

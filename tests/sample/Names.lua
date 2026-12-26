@@ -1,10 +1,11 @@
 -- Sample made by tests/names_test.py.
 MurlootNames = {
-    format = 1,
+    format = 2,
     items = [[
 
 AAASold test boot|||
 AAATold key|||
+ABDSlarge candle|grande bougie||
 ABHPstaff of jordan|baton de jordan||Bâton de Jordan
 ADOOpattern: fine leather boots|patron : bottes en cuir fin||Patron : Bottes en cuir fin
 ADVHheavy linen bandage|bandage epais en lin||Bandage épais en lin

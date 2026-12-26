@@ -3,7 +3,7 @@
 -- Items: code, [world drop: lowest level-highest level/drops/kills;] then per mob, best first: its code and its drops.
 -- Mobs: code, looted corpses|kills with loot per 10,000|lowest level|highest level|map|name if Names.lua has none.
 MurlootDrops = {
-    format = 1,
+    format = 2,
     day = "2026-12-26",
     items = [[
 

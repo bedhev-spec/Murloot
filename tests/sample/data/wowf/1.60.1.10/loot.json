@@ -1,0 +1,68 @@
+{
+ "sources": {
+  "npc:40|quest": {
+   "windows": 6,
+   "items": {
+    "772": {
+     "drops": 4,
+     "quest": true
+    }
+   },
+   "quests": {
+    "60": {
+     "windows": 6,
+     "items": {
+      "772": {
+       "drops": 4
+      }
+     }
+    }
+   }
+  },
+  "npc:40|spell:8613": {
+   "windows": 2,
+   "items": {
+    "772": {
+     "drops": 2
+    }
+   }
+  },
+  "object:900000|spell:1": {
+   "windows": 5,
+   "items": {
+    "2581": {
+     "drops": 1
+    }
+   }
+  },
+  "fishing:1429": {
+   "windows": 2,
+   "items": {
+    "2996": {
+     "drops": 1
+    }
+   }
+  },
+  "item:2406": {
+   "windows": 1,
+   "items": {
+    "19": {
+     "drops": 1
+    }
+   }
+  }
+ },
+ "kills": {
+  "npc:40|quest": {
+   "deaths": 9,
+   "empty": 2,
+   "quests": {
+    "60": {
+     "deaths": 9,
+     "empty": 2,
+     "unknown": 1
+    }
+   }
+  }
+ }
+}

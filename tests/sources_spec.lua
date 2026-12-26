@@ -30,6 +30,12 @@ equal(item(1), " | questItem | - | 20 to 30")
 equal(item(2), " | object | object | 5 to 9") -- many mobs: the chest says more
 equal(item(3), " | reward | reward | 5 to 9")
 equal(item(4), "589 | reward | reward | -") -- the quest always gives it
+ns.Data.sources.items = "\nAAABfAAWR\nAAACfx\nAAADqx20-30\nAAAEx5-9\n"
+equal(item(1), "589 | fished | - | -")
+equal(item(2), " | fished | fished | -") -- the sign of older data is no way
+equal(item(3), " | questItem | - | 20 to 30")
+equal(item(4), " |  | - | 5 to 9")
+for id, older in ipairs({ false, true, true, true }) do equal(Sources.item(Lines.code(id)).older or false, older) end
 
 -- The real file: every line is understood, and every mob in it has a line in Names.lua.
 local real = support.loaded({ data = function()
@@ -39,11 +45,13 @@ local real = support.loaded({ data = function()
 end })
 local count, checked = 0, {}
 for code, line in real.Data.sources.items:gmatch("\n(%u%u%u%u)([^\n]*)") do
-    local letters, many, mobs = line:match("^([vrocq]*)([%d-]*)(%u*)$")
+    local letters, many, mobs = line:match("^([vofrcqx]*)([%d-]*)(%u*)$")
     assert(letters and #mobs % 4 == 0 and (many == "" or mobs == "" and many:match("^%d+%-%d+$")), line)
     if count % 40 == 0 then
         local found = real.Sources.item(code)
-        equal(#found.ways, #letters)
+        equal(#found.ways, #(letters:gsub("x", "")))
+        equal(found.older or false, letters:find("x") ~= nil)
+        equal(found.corpses ~= nil, letters:find("q") ~= nil)
         equal(#found.codes, #mobs / 4)
         equal(found.world ~= nil, many ~= "")
         for _, mob in ipairs(found.codes) do

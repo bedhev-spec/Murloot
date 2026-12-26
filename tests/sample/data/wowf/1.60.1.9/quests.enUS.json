@@ -1,0 +1,39 @@
+{
+ "quests": {
+  "60": {
+   "objectives": [
+    {
+     "type": "item",
+     "objectId": 772,
+     "amount": 8
+    },
+    {
+     "type": "monster",
+     "objectId": 40
+    }
+   ],
+   "rewards": {
+    "items": [
+     {
+      "itemId": 2581,
+      "count": 1
+     }
+    ],
+    "choices": [
+     {
+      "itemId": 2589,
+      "count": 1
+     }
+    ]
+   }
+  },
+  "62": {
+   "itemDrops": [
+    {
+     "itemId": 19,
+     "count": 1
+    }
+   ]
+  }
+ }
+}

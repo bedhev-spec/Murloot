@@ -106,11 +106,11 @@ Forever Drop Tables includes data from these sources:''']
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, help='a saved copy of the counts, instead of the internet')
+    parser.add_argument('--saved', type=Path, help='a folder with saved copies of the counts, instead of the internet')
     parser.add_argument('--folder', type=Path, default=FOLDER, help='where Names.lua is and the files go')
     parser.add_argument('--least', type=int, default=3000, help='fewer looted mobs than this stop the build')
     args = parser.parse_args()
-    source = droptables.read(args.source)
+    source = droptables.read(args.saved)
     mobs = droptables.mobs(source)
     if len(mobs) < args.least:
         parser.exit(1, f'Only {len(mobs)} looted mobs in the source, expected at least {args.least}\n')

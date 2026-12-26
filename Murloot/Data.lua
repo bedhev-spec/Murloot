@@ -2,7 +2,7 @@
 local _, ns = ...
 local Data = {}
 ns.Data = Data
-local FORMAT = 1 -- of the files, set by tools/datafile.py
+local FORMAT = 2 -- of the files, set by tools/datafile.py
 
 -- True once Data.names, Data.sources and Data.drops are there. Otherwise false and the game's reason, or no reason when the files
 -- themselves are damaged or do not fit this version. Nothing tries again by itself, but the player can.

@@ -1,15 +1,16 @@
 -- Sample made by tests/names_test.py.
 MurlootSources = {
-    format = 1,
+    format = 2,
     items = [[
 
 AAATqAABOAAWRAAYT
-ADOO1-15
-AFLTorcq
-AKMFvAAAJ
+ABDSqAAAGAABOAAWR
+ADOOx1-15
+AFLTorcqx
+AKMFvxAAAJ
 BCDNr
 CHEMq
-CHENv
-CHEOoAAAJAACCOFVNAAEMOFVK
+CHENvx
+CHEOoxAAAJAACCOFVNAAEMOFVK
 ]],
 }

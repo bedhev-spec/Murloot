@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 from string import ascii_uppercase
 
-FORMAT = 1  # Murloot/Data.lua refuses another number: raise both when the form of a line changes
+FORMAT = 2  # Murloot/Data.lua refuses another number: raise both when the form of a line changes
 
 
 def code(number):
