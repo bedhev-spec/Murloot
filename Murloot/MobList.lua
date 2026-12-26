@@ -6,7 +6,7 @@ local Theme, Tip, ScrollList, MobSwitches = ns.Theme, ns.Tip, ns.ScrollList, ns.
 local MobList = { LEAST = 183 }
 ns.MobList = MobList
 local WIDTH, CHANCE, LOOTED = 387, 317, 387 -- of a row; right sides of its two numbers
-local item, places, area, columns, list, heading, note, message
+local item, places, area, columns, list, heading, note, message, told
 local ranks = { rareElite = "silver", rare = "silver", elite = "gold", boss = "gold" }
 
 -- "Rare elite · Level 59 · Blackrock Spire". No rank for a normal mob, nor for an elite one: its dragon says it.
@@ -35,15 +35,16 @@ local function build(row)
     rule:SetPoint("BOTTOMRIGHT")
     rule:SetHeight(1)
     row:SetMouseMotionEnabled(true)
-    Tip.attach(row, function() return Tip.whole(row.name, row.detail) end)
-    local chance = Tip.area(row, function() return Format.tally(row.mob) end)
+    local function unknown() return not row.mob.chance and item end
+    Tip.attach(row, function() return Format.warned(unknown(), Tip.whole(row.name, row.detail)) end)
+    local chance = Tip.area(row, function() return Format.warned(unknown(), Format.tally(row.mob)) end)
     chance:SetPoint("LEFT", CHANCE - 66, 0)
     chance:SetSize(66, 38)
 end
 
 local function paint(row, index)
     local place = places and places[index] or index
-    local mob = Drops.mob(item.codes[place], item.drops[place])
+    local mob = Drops.at(item, place)
     local metal = ranks[mob.rank]
     row.gold:SetShown(metal == "gold")
     row.silver:SetShown(metal == "silver")
@@ -51,7 +52,7 @@ local function paint(row, index)
     row.detail:SetText(detail(mob))
     row.chance:SetText(Format.chance(mob))
     row.chance:SetTextColor(Theme.rgb(mob.weak and "muted" or "text"))
-    row.looted:SetText(Format.number(mob.opened))
+    row.looted:SetText(item.corpses and not mob.chance and "" or Format.number(mob.opened))
     row.mob = mob
 end
 
@@ -91,13 +92,15 @@ function MobList.show(shown)
     list.setShown(mobs)
     message:SetPoint("TOPLEFT", 10, mobs and -90 or -58)
     if not mobs then
-        local told = item and item.world -- by DropKind
-        heading:SetText(told and "" or item and Text.from or Text.noDrop)
+        local boxed = item and item.world -- told by DropKind
+        told:SetShown(not boxed)
+        heading:SetText(boxed and "" or item and Text.from or Text.noDrop)
         note:SetText("")
-        message:SetText(told and "" or item and Format.ways(item) or Text.noDropHelp)
+        message:SetText(boxed and "" or item and Format.ways(item) or Text.noDropHelp)
         return
     end
-    heading:SetText(item.unknown and Format.count(#item.codes, Text.mayOne, Text.may) or
+    told:Hide()
+    heading:SetText((item.unknown or item.open) and Format.count(#item.codes, Text.mayOne, Text.may) or
         item.world and Text.recorded:format(Format.number(#item.codes)) or Format.count(#item.codes, Text.byOne, Text.by))
     MobSwitches.show(item)
     draw()
@@ -113,6 +116,9 @@ function MobList.create(parent)
     message:SetWidth(367)
     message:SetWordWrap(true)
     message:SetSpacing(6)
+    told = Tip.area(area, function() return Format.warned(item) end) -- over the ways
+    told:SetPoint("TOPLEFT", 0, -10)
+    told:SetSize(WIDTH, 80)
 
     columns = CreateFrame("Frame", nil, area)
     columns:SetPoint("TOPLEFT", 0, -40)

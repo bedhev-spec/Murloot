@@ -81,16 +81,50 @@ equal(tip(found[2]), nil)
 s, found = open("wool")
 equal(tip(found[1]), "3 drops on 412 looted corpses.")
 s, found = open("old key")
-equal(tip(found[1]), "Chance unknown. No drop recorded on 412 looted corpses.")
+equal(tip(found[1]), "Chance unknown. Nobody has recorded this drop yet.") -- the corpses say nothing about a quest item
 s, found = open("fine leather")
-equal(tip(found[1]), "These mobs can drop it, but nobody has recorded it yet.")
-s, found = open("heart")
+local OLDER = "Some of this comes from older data and may be outdated."
+equal(tip(found[1]), "No drop recorded yet, so the chance is unknown.\n" .. OLDER)
+found[1]:enter() -- its name is cut
+equal(GameTooltip.text, "Pattern: Fine Leather Boots\nMany mobs\nMobs of level 1 to 15\n" .. OLDER)
+s, found = open("butcher", { data = function()
+    support.sample()
+    MurlootSources.items = "\nCHEOxAAWR\n"
+end })
+equal(tip(found[1]), "Chance unknown. No drop recorded on 312 looted corpses.\n" .. OLDER)
+s, found = open("heart", { locale = "frFR" })
+equal(tip(found[1]), "Une partie de ces informations est ancienne et n'est peut-être plus à jour.")
+found[1]:enter()
+equal(GameTooltip.text, "Une partie de ces informations est ancienne et n'est peut-être plus à jour.") -- anywhere on the row
+s, found = open("thunderfury") -- all of it was seen on Forever
 equal(tip(found[1]), nil)
+s, found = open("candle") -- a quest item with counts of its own
+equal(text(found[1]), "Large Candle | Kobold Miner | Elwynn Forest | 63.2% ? | +2")
+equal(tip(found[1]), "Little data: 12 drops on 19 looted corpses. The real chance can be very different.")
 s, found = open("baton", { locale = "frFR" })
 equal(tip(found[1]), "3 obtenus sur environ 1" .. SPACE .. "247 monstres tués de ces niveaux.")
 s, found = open("old test")
 equal(text(found[1]), "Old Test Boot | Stormwind, City {Guard} | 100% ?") -- a single mob: no number of others
 equal(tip(found[1]), "Little data: 1 drop on 1 looted corpse. The real chance can be very different.")
+
+-- A row used again for another item keeps nothing of the one before, not even under the mouse.
+local KINDS = { "linen cloth", "baton", "old key", "fine leather", "raptor", "heart", "thunderfury", "candle", "bolt" }
+local fresh = {}
+for _, typed in ipairs(KINDS) do
+    s, found = open(typed)
+    fresh[typed] = text(found[1]) .. " / " .. tostring(tip(found[1])) .. " / " .. found[1].best.color[1] .. " / " .. found[1].chance.color[1]
+end
+for _, before in ipairs(KINDS) do
+    for _, typed in ipairs(KINDS) do
+        for _, now in ipairs({ before, typed }) do
+            SlashCmdList.MURLOOT(now)
+            s.wait(.2)
+        end
+        local row = rows(s)[1]
+        equal(text(row) .. " / " .. tostring(tip(row)) .. " / " .. row.best.color[1] .. " / " .. row.chance.color[1], fresh[typed])
+    end
+end
+s, found = open("old test")
 
 -- A row with a cut text shows all of its texts under the mouse.
 local cut = found[1]

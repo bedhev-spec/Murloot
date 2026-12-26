@@ -4,15 +4,21 @@ local Data, Lines, Names, Sources = ns.Data, ns.Lines, ns.Names, ns.Sources
 local Drops = {}
 ns.Drops = Drops
 
--- The recorded drops of an item, or nil. codes and drops have one entry per mob, best first.
+-- The recorded drops of an item, or nil. codes and drops have one entry per mob, best first. A quest item also has corpses, those
+-- its drops were counted on, and quest = true when it drops only on its quest.
 -- A world drop also has world = { low, high, drops, kills, chance }, for all mobs of these levels.
 function Drops.item(code)
     local line = Lines.get(Data.drops.items, code)
     if not line then return nil end
-    local item = { codes = {}, drops = {} }
+    local item = { codes = {}, drops = {}, quest = line:find("^q") ~= nil }
     local low, high, total, kills, list = line:match("^(%d+)-(%d+)/(%d+)/(%d+);(.*)$")
-    for mob, drops in (list or line):gmatch("(%u+)(%d+)") do
-        item.codes[#item.codes + 1], item.drops[#item.drops + 1] = mob, tonumber(drops)
+    for mob, drops, corpses in (list or line):gmatch("(%u+)(%d+)/?(%d*)") do
+        local place = #item.codes + 1
+        item.codes[place], item.drops[place] = mob, tonumber(drops)
+        if corpses ~= "" then
+            item.corpses = item.corpses or {}
+            item.corpses[place] = tonumber(corpses)
+        end
     end
     if low then
         total, kills = tonumber(total), tonumber(kills)
@@ -21,22 +27,46 @@ function Drops.item(code)
     return item
 end
 
+-- Adds the mobs of a quest item that nobody has counted yet, without a chance.
+local function complete(item, source)
+    local counted = {}
+    for _, code in ipairs(item.codes) do counted[code] = true end
+    for _, code in ipairs(source.codes) do
+        if not counted[code] then
+            item.codes[#item.codes + 1] = code
+            item.open, item.older = true, source.older
+        end
+    end
+end
+
 -- The same for a result of Search.find, or what Sources.item knows, or false. Read once and kept with the result.
+-- open = true: some of its mobs have no chance yet.
 function Drops.of(result)
-    if result.item == nil then result.item = Drops.item(result.code) or Sources.item(result.code) or false end
+    if result.item == nil then
+        local item, source = Drops.item(result.code), Sources.item(result.code)
+        if item and source and item.corpses then complete(item, source) end
+        result.item = item or source or false
+    end
     return result.item
+end
+
+-- The mob at this place of an item.
+function Drops.at(item, place)
+    return Drops.mob(item.codes[place], item.drops[place], item.corpses and (item.corpses[place] or 0))
 end
 
 -- One mob of that list: drops, opened (looted corpses), chance, weak (too few corpses or drops to trust it),
 -- and name, low, high, map, area and rank where known. Without drops, for a mob of Sources, there is no chance.
-function Drops.mob(code, drops)
+-- corpses: those of the item itself, empty ones too, instead of all recorded ones.
+function Drops.mob(code, drops, corpses)
     local opened, share, low, high, map, name =
         (Lines.get(Data.drops.mobs, code) or "0"):match("^(%d+)|?(%d*)|?(%d*)|?(%d*)|?(%d*)|?(.*)$")
     local known, knownLow, knownHigh, area, rank = Names.mob(code)
-    opened = tonumber(opened)
+    opened = corpses or tonumber(opened)
+    if corpses then share = nil end
     return {
         drops = drops, opened = opened, weak = not drops or opened < 30 or drops < 3,
-        chance = drops and (tonumber(share) or 10000) / 10000 * drops / opened,
+        chance = drops and (tonumber(share or "") or 10000) / 10000 * drops / opened,
         name = known or name ~= "" and name or nil,
         low = tonumber(low) or knownLow, high = tonumber(high) or knownHigh, map = tonumber(map), area = area,
         rank = rank,

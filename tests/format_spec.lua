@@ -52,6 +52,14 @@ equal(en.tally(mob), "94 drops on 1,312 looted corpses.")
 mob.weak, mob.drops, mob.opened = true, 1, 1
 equal(en.chance(mob), "7.2% ?")
 equal(fr.tally(mob), "Peu de données : 1 obtenu sur 1 corps fouillé. La vraie chance peut être très différente.")
+mob.chance, mob.opened = nil, 1
+equal(en.tally(mob), "Chance unknown. No drop recorded on 1 looted corpse.")
+mob.opened = 0
+equal(fr.tally(mob), "Chance inconnue. Personne n'a encore relevé ce butin.")
+equal(en.warned(false, "a"), "a")
+equal(en.warned({}, nil), nil)
+equal(en.warned({ older = true }, nil), "Some of this comes from older data and may be outdated.")
+equal(en.warned({ older = true }, "a"), "a\nSome of this comes from older data and may be outdated.")
 equal(en.worldTally({ drops = 1, kills = 2045 }), "1 drop on about 2,045 kills of mobs of these levels.")
 
 local fold = support.login().ns.Fold.text

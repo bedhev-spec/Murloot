@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import datafile  # noqa: E402
 import drops  # noqa: E402
 import droptables  # noqa: E402
+import eglink  # noqa: E402
 
 with TemporaryDirectory(prefix='murloot-drops-') as folder:
     folder = Path(folder)
@@ -40,12 +41,14 @@ assert few.returncode == 1 and 'Only 6 looted mobs in the source, expected at le
 assert text == (SAMPLE / 'Drops.lua').read_text(encoding='utf-8'), 'The result changed. See the top of this file.'
 
 assert '\n    day = "2026-12-26",\n' in text
-for needed in (droptables.CREDIT, 'creativecommons.org/licenses/by-sa/4.0', 'Copyright (c) Sample\nMIT\nFirst line\nSecond line'):
+for needed in (droptables.CREDIT, eglink.CREDIT, 'creativecommons.org/licenses/by/4.0/', 'creativecommons.org/licenses/by-sa/4.0', 'Copyright (c) Sample\nMIT\nFirst line\nSecond line'):
     assert needed in notice, needed
 
 PILLAGER, MINER, BANDIT, GUARD, UNKNOWN, UNNAMED = map(datafile.code, (589, 40, 116, 68, 250000, 250001))
 assert datafile.rows(text, 'items') == {
     18: f'{GUARD}1',
+    # A quest item, counted by EG Link on its own corpses. The surest mob comes first.
+    772: f'q{MINER}12/19{datafile.code(6)}2/3',
     # Three mobs in three zones, one drop each: a world drop. The kills of all mobs of levels 6 to 15 count,
     # 312 / 0.93 + 412 + 500 with the share of kills that had loot; the guard of level 55 does not.
     # Nor does the drop of the mob without a level.

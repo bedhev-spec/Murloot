@@ -69,9 +69,17 @@ function Format.ways(item)
     return table.concat(parts, " · ")
 end
 
+-- A text under the mouse, with a warning when a part of what is known of the item comes from older data. text can be nil.
+function Format.warned(item, text)
+    if not (item and item.older) then return text end
+    return (text and text .. "\n" or "") .. Text.older
+end
+
 -- The counts behind a chance, for the text under the mouse.
 function Format.tally(mob)
-    if not mob.chance then return Text.never:format(Format.count(mob.opened, Text.corpseOne, Text.corpses)) end
+    if not mob.chance then
+        return mob.opened == 0 and Text.nobody or Text.never:format(Format.count(mob.opened, Text.corpseOne, Text.corpses))
+    end
     return (mob.weak and Text.weak or Text.tally):format(Format.count(mob.drops, Text.dropOne, Text.drops),
         Format.count(mob.opened, Text.corpseOne, Text.corpses))
 end

@@ -97,9 +97,9 @@ saved.hidden = { rare = true, dungeon = true }
 open("wool", { saved = saved })
 equal(mobs(), "")
 assert(note("1 hidden"))
-assert(note("The only mob that drops it is hidden (Rare).\nTick the box above to see it."))
+assert(note("The only mob listed is hidden (Rare).\nTick the box above to see it."))
 switch("elite"):click()
-assert(note("The only mob that drops it is hidden (Elite, Rare).\nTick the boxes above to see it."))
+assert(note("The only mob listed is hidden (Elite, Rare).\nTick the boxes above to see it."))
 switch("elite"):click()
 switch("rare"):click()
 equal(mobs(), "Stormwind, City {Guard}")
@@ -112,7 +112,7 @@ open("old test", { saved = { hidden = { elite = true } }, locale = "frFR", data 
     six()
     MurlootDrops.items = "\nAAASAAAJ90OFVO50\n"
 end })
-assert(note("Les 2 monstres qui le donnent sont cachés (Élite).\nCochez la case ci-dessus pour les voir."))
+assert(note("Les 2 monstres de la liste sont cachés (Élite).\nCochez la case ci-dessus pour les voir."))
 
 -- A world drop has no best mob to miss.
 open("baton", { saved = { hidden = { elite = true } }, data = support.sample })
