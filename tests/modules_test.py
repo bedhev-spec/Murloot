@@ -14,7 +14,7 @@ def problems(files):
     found, loaded = [], set()
     for name, text in files:
         module = name.removesuffix('.lua')
-        code = re.sub(r'"(?:\\.|[^"\\\n])*"|--.*', lambda part: '""' if part[0][0] == '"' else '', text)
+        code = re.sub(r"""(["'])(?:\\.|(?!\1)[^\\\n])*\1|--.*""", lambda part: '""' if part[1] else '', text)
         for used in sorted(set(re.findall(r'\bns\.(\w+)', code)) - {module} - loaded):
             found.append(f'{name} uses or defines ns.{used}, which no earlier file provides')
         if re.search(r'\bns\s*\[', code):
@@ -30,6 +30,8 @@ assert not problems([('A.lua', 'ns.A = {}\n'), ('B.lua', 'ns.B = ns.A -- ns.C la
 for case in ([('A.lua', 'ns.A = ns.B\n'), ('B.lua', 'ns.B = {}\n')],
              [('A.lua', 'ns.A = {}\nns.Other = {}\n')],
              [('A.lua', 'print("--" .. ns.B)\n')],
+             [('A.lua', "print('--' .. ns.B)\n")],
+             [('A.lua', "print('\"' .. ns.B .. '\"')\n")],
              [('A.lua', 'print(ns["B"])\n')],
              [('A.lua', 'local x\n' * (LONGEST + 1))]):
     assert len(problems(case)) == 1, case
