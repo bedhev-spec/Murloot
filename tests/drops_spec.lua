@@ -35,7 +35,7 @@ local mob = Drops.mob(unknown.codes[1], unknown.drops[1])
 equal(mob.name, nil); equal(mob.high, nil); equal(mob.map, nil); equal(mob.area, nil)
 
 local staff = Drops.item(code(873))
-equal(#staff.codes, 3)
+equal(#staff.codes, 4) -- one has no level, so its drop is not in the numbers of the world drop
 equal(staff.world.low, 6); equal(staff.world.high, 15)
 equal(staff.world.drops, 3); equal(staff.world.kills, 1247)
 near(staff.world.chance, 3 / 1247)

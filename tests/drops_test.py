@@ -21,11 +21,14 @@ with TemporaryDirectory(prefix='murloot-drops-') as folder:
     folder = Path(folder)
     shutil.copy(SAMPLE / 'Names.lua', folder)
     subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--source', str(SAMPLE / 'shared.json'),
-                    '--folder', str(folder)], check=True, stdout=subprocess.DEVNULL)
+                    '--folder', str(folder), '--least', '6'], check=True, stdout=subprocess.DEVNULL)
     if '--write' in sys.argv:
         shutil.copy(folder / 'Drops.lua', SAMPLE)
     text = (folder / 'Drops.lua').read_text(encoding='utf-8')
     notice = (folder / 'LICENSE-DATA').read_bytes().decode('utf-8')  # line breaks as they are
+    few = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--source', str(SAMPLE / 'shared.json'),
+                          '--folder', str(folder / 'missing')], capture_output=True, text=True)
+assert few.returncode == 1 and 'Only 6 looted mobs' in few.stderr, few.stderr  # half a source is refused before anything
 assert text == (SAMPLE / 'Drops.lua').read_text(encoding='utf-8'), 'The result changed. See the top of this file.'
 
 assert '\n    day = "2026-12-26",\n' in text
@@ -37,7 +40,8 @@ assert datafile.rows(text, 'items') == {
     18: f'{GUARD}1',
     # Three mobs in three zones, one drop each: a world drop. The kills of all mobs of levels 6 to 15 count,
     # 312 / 0.93 + 412 + 500 with the share of kills that had loot; the guard of level 55 does not.
-    873: f'6-15/1247;{PILLAGER}1{MINER}1{BANDIT}1',
+    # Nor does the drop of the mob without a level.
+    873: f'6-15/3/1247;{PILLAGER}1{MINER}1{BANDIT}1{UNNAMED}1',
     # One drop on one corpse is 100%, and still comes last.
     2592: f'{MINER}3{GUARD}1',
     # 10 of 10 is surer than 94 of 312. Both group sizes of the Pillager count together.
@@ -56,18 +60,18 @@ assert datafile.rows(text, 'mobs') == {
 # World drops: what must not be one.
 MOBS = {key: {'opened': 1000, 'share': 1} for key in range(1, 7)}
 PLACE = {1: (10, 12, 1429), 2: (11, 13, 1436), 3: (20, 22, 1433), 4: (21, 22, 1433), 5: (0, 0, 0), 6: (60, 60, 1450)}
-assert drops.world([(1, 1), (2, 1), (3, 1)], MOBS, PLACE) == (10, 22, 4000)
+assert drops.world([(1, 1), (2, 1), (3, 1)], MOBS, PLACE) == (10, 22, 3, 4000)
 MOBS[7], PLACE[7] = {'opened': 1000, 'share': 1}, (8, 9, 1440)
 MOBS[8], PLACE[8] = {'opened': 1000, 'share': 1}, (0, 0, 1440)
-assert drops.world([(1, 1), (2, 1), (3, 1)], MOBS, PLACE) == (10, 22, 4000)  # not the kills of lower or unknown levels
+assert drops.world([(1, 1), (2, 1), (3, 1)], MOBS, PLACE) == (10, 22, 3, 4000)  # not the kills of lower or unknown levels
 MOBS[9], PLACE[9], MOBS[10], PLACE[10] = MOBS[8], (0, 0, 1441), MOBS[8], (0, 0, 1442)
 assert drops.world([(8, 1), (9, 1), (10, 1)], MOBS, PLACE) is None  # no level at all
-assert drops.world([(8, 1), (1, 1), (3, 1)], MOBS, PLACE) == (10, 22, 4000)  # one mob without a level is fine
+assert drops.world([(8, 1), (1, 1), (3, 1)], MOBS, PLACE) == (10, 22, 2, 4000)  # one mob without a level: not its drops
 assert drops.world([(1, 1), (3, 1), (4, 1)], MOBS, PLACE) is None  # two zones
 assert drops.world([(1, 1), (2, 1), (5, 1)], MOBS, PLACE) is None  # a zone nobody knows does not count
 MORE = {key: {'opened': 1000, 'share': 1} for key in range(11, 34)}  # mobs of these levels that never gave it
 MORE_PLACE = {key: (15, 16, 1440) for key in MORE}
-assert drops.world([(1, 1), (2, 1), (3, 5)], MOBS | MORE, PLACE | MORE_PLACE) == (10, 22, 27000)
+assert drops.world([(1, 1), (2, 1), (3, 5)], MOBS | MORE, PLACE | MORE_PLACE) == (10, 22, 7, 27000)
 assert drops.world([(1, 1), (2, 1), (3, 60)], MOBS | MORE, PLACE | MORE_PLACE) is None  # one mob stands out
 assert drops.world([(1, 30), (2, 30), (3, 30)], MOBS, PLACE) is None  # over 2% of kills
 MOBS[3]['opened'] = 1
@@ -96,7 +100,7 @@ found = made(NAMES, m1=(10, 0, 0, 0, 0, {9: 30}))
 assert found == {'items': {9: '<1>10'}, 'mobs': {1: '10|1'}}, found
 # The level where it was killed counts before the one in Names.lua.
 found = made(NAMES, m1=(1000, 1, 7, 8, 0, {9: 1}), m2=(1000, 1, 0, 0, 0, {9: 1}), m3=(1000, 1, 0, 0, 0, {9: 1}))
-assert found['items'][9].startswith('5-8/3000;'), found
+assert found['items'][9].startswith('5-8/3/3000;'), found
 # Westfall is one zone, as game area 40 or as map 1436.
 found = made(NAMES, m1=(1000, 1, 0, 0, 0, {9: 1}), m2=(1000, 1, 0, 0, 1436, {9: 1}), m3=(1000, 1, 0, 0, 0, {9: 1}))
 assert found['items'] == {9: '<1>1<2>1<3>1'}, found

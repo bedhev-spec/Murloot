@@ -31,6 +31,7 @@ chat("enUS", "baton", {
     "  Defias Pillager, 0.3% ? (1 of 312 corpses), level 14-15, Westfall",
     "  Kobold Miner, 0.2% ? (1 of 412 corpses), level 6-7, Elwynn Forest",
     "  Defias Bandit, 0.2% ? (1 of 500 corpses), level 8-9",
+    "  Unknown mob, 33.3% ? (1 of 3 corpses)",
 })
 chat("frFR", "jordan", {
     "Murloot, objets trouvés : 1",
@@ -38,9 +39,11 @@ chat("frFR", "jordan", {
     "  Pilleur défias, 0,3" .. SPACE .. "% ? (1 sur 312 corps), niveau 14-15, Westfall",
     "  Mineur kobold, 0,2" .. SPACE .. "% ? (1 sur 412 corps), niveau 6-7, Elwynn Forest",
     "  Defias Bandit, 0,2" .. SPACE .. "% ? (1 sur 500 corps), niveau 8-9",
+    "  Monstre inconnu, 33,3" .. SPACE .. "% ? (1 sur 3 corps)",
 })
 chat("enUS", "|Hitem:250100::|h[New Thing]|h", { -- only one mob, and nobody knows its name
     "Murloot, items found: 1", "New Thing: Unknown mob, 100% ? (3 of 3 corpses)", "  Unknown mob, 100% ? (3 of 3 corpses)" })
+chat("enUS", "silk", { "Murloot, items found: 1", "Silk Cloth: No recorded drop" })
 chat("enUS", "a", { "Murloot: type at least 2 letters." })
 chat("frFR", "xyz", { "Murloot : aucun objet ne porte ce nom." })
 

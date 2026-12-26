@@ -5,20 +5,18 @@ local Drops = {}
 ns.Drops = Drops
 
 -- The recorded drops of an item, or nil. codes and drops have one entry per mob, best first.
--- A world drop also has world = { low, high, kills, drops, chance }, for mobs of these levels.
+-- A world drop also has world = { low, high, drops, kills, chance }, for all mobs of these levels.
 function Drops.item(code)
     local line = Lines.get(Data.drops.items, code)
     if not line then return nil end
-    local item, total = { codes = {}, drops = {} }, 0
-    local low, high, kills, list = line:match("^(%d+)-(%d+)/(%d+);(.*)$")
+    local item = { codes = {}, drops = {} }
+    local low, high, total, kills, list = line:match("^(%d+)-(%d+)/(%d+)/(%d+);(.*)$")
     for mob, drops in (list or line):gmatch("(%u+)(%d+)") do
-        drops = tonumber(drops)
-        total = total + drops
-        item.codes[#item.codes + 1], item.drops[#item.drops + 1] = mob, drops
+        item.codes[#item.codes + 1], item.drops[#item.drops + 1] = mob, tonumber(drops)
     end
     if low then
-        kills = tonumber(kills)
-        item.world = { low = tonumber(low), high = tonumber(high), kills = kills, drops = total, chance = total / kills }
+        total, kills = tonumber(total), tonumber(kills)
+        item.world = { low = tonumber(low), high = tonumber(high), drops = total, kills = kills, chance = total / kills }
     end
     return item
 end

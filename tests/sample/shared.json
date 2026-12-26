@@ -32,14 +32,14 @@
       }
     },
     "250000": {
-      "name": "New |Mob]]",
+      "name": "New |[[Mob]]",
       "buckets": {
         "1": {"kills": 10, "lootable": 10, "opened": 10, "items": {"2589": {"drops": 10, "qty": 10}}}
       }
     },
     "250001": {
       "buckets": {
-        "1": {"kills": 3, "lootable": 3, "opened": 3, "items": {"250100": {"drops": 3, "qty": 3}}}
+        "1": {"kills": 3, "lootable": 3, "opened": 3, "items": {"250100": {"drops": 3, "qty": 3}, "873": {"drops": 1, "qty": 1}}}
       }
     },
     "6": {
