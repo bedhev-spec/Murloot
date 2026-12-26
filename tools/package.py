@@ -8,32 +8,42 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 TAG = re.compile(r'v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-rc\.[1-9][0-9]*)?)')
-# Folder -> files outside the TOC. Every other file is an error.
-ADDONS = {'Murloot': ('LICENSE', 'Media/*.tga'), 'Murloot_Data': ()}
+FIELDS = {'Interface', 'Title', 'Version', 'Notes', 'Notes-frFR', 'IconTexture'}
+# Folder -> its exact TOC fields, and its files outside the TOC. Anything else is an error: a field such as LoadWith
+# would load the data at login.
+ADDONS = {
+    'Murloot': (FIELDS | {'X-License'}, ('LICENSE', 'Media/Icon.tga', 'Media/Minimap.tga')),
+    'Murloot_Data': (FIELDS | {'Dependencies', 'LoadOnDemand'}, ()),
+}
 # Bytes of Lua that the game may read at every login. Bigger things belong in Murloot_Data.
 LOGIN_LIMIT = 200_000
 
 
 def collect(name, version):
     """The (path, contents) of one addon folder, or ValueError when something in it is not expected."""
+    fields, others = ADDONS[name]
     folder = ROOT / name
     toc = folder / f'{name}.toc'
     if any(path.is_symlink() for path in (folder, *folder.rglob('*'))):
         raise ValueError(f'{name}/ must hold ordinary files only')
     lines = toc.read_text(encoding='utf-8').splitlines()
-    versions = [index for index, line in enumerate(lines) if line.startswith('## Version:')]
-    if len(versions) != 1:
-        raise ValueError(f'{toc.name} must have exactly one Version field')
-    lines[versions[0]] = f'## Version: {version}'
-
-    code = []
-    for entry in filter(None, map(str.strip, lines)):
-        if entry.startswith('#'):
+    code, found = [], []
+    for index, entry in enumerate(map(str.strip, lines)):
+        field = re.match(r'##\s*([^:]+?)\s*:', entry)
+        if field:
+            found.append(field[1])
+            if field[1] == 'Version':
+                lines[index] = f'## Version: {version}'
+        if not entry or entry.startswith('#'):
             continue
         if not re.fullmatch(r'[A-Za-z][A-Za-z0-9]*\.lua', entry):
             raise ValueError(f'Invalid TOC entry {entry!r}')
         code.append(folder / entry)
-    files = [toc, *code, *(path for pattern in ADDONS[name] for path in sorted(folder.glob(pattern)))]
+    if sorted(found) != sorted(fields):
+        raise ValueError(f'{toc.name} must have exactly the fields {", ".join(sorted(fields))}')
+    if 'LoadOnDemand' in fields and '## LoadOnDemand: 1' not in lines:
+        raise ValueError(f'{toc.name} must load on demand')
+    files = [toc, *code, *(folder / other for other in others)]
     if len(set(files)) != len(files):
         raise ValueError(f'Duplicate file in {toc.name}')
     for path in files:
@@ -43,11 +53,8 @@ def collect(name, version):
     if unexpected:
         raise ValueError(f'Unexpected file {min(unexpected).relative_to(ROOT)}')
 
-    on_demand = '## LoadOnDemand: 1' in lines
-    if on_demand != (name == 'Murloot_Data'):
-        raise ValueError(f'Only Murloot_Data loads on demand, see {toc.name}')
     size = sum(path.stat().st_size for path in code)
-    if not on_demand and size > LOGIN_LIMIT:
+    if 'LoadOnDemand' not in fields and size > LOGIN_LIMIT:
         raise ValueError(f'{name} loads {size} bytes of Lua at login, the limit is {LOGIN_LIMIT}')
     contents = {toc: ('\n'.join(lines) + '\n').encode('utf-8')}
     return [(path, contents.get(path) or path.read_bytes()) for path in files]

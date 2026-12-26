@@ -45,6 +45,7 @@ with TemporaryDirectory(prefix='murloot-package-') as output:
         version = tag.removeprefix('v')
         with ZipFile(Path(output) / f'Murloot-{version}.zip') as archive:
             assert sorted(archive.namelist()) == sorted(expected)
+            assert {entry.date_time for entry in archive.infolist()} == {(1980, 1, 1, 0, 0, 0)}
             for name, contents in expected.items():
                 if name in tocs:
                     contents = versioned(tocs[name], version)
@@ -58,33 +59,52 @@ with TemporaryDirectory(prefix='murloot-package-') as output:
 
     # What the builder must refuse, each in a fresh copy.
     MAIN, DATA = tocs
-    big = '-' * 200_001
+    other_code = sum(len(expected[f'Murloot/{line}']) for line in main if line.endswith('.lua') and line != 'Text.lua')
+    full = '-' * (200_000 - other_code)  # with the other files, exactly the limit at login
     for reason, name, text in (
             ('Unexpected file', 'Murloot/Stray.lua', ''),
             ('Unexpected file', 'Murloot/Media/Stray.png', ''),
             ('Unexpected file', 'Murloot_Data/Stray.lua', ''),
             ('Duplicate file', MAIN, '\n'.join(main + ['Text.lua'])),
-            ('exactly one Version', MAIN, '\n'.join(main + ['## Version: 2'])),
-            ('exactly one Version', DATA, '\n'.join(line for line in data if 'Version' not in line)),
+            ('exactly the fields', MAIN, '\n'.join(main + ['## Version: 2'])),
+            ('exactly the fields', DATA, '\n'.join(line for line in data if 'Version' not in line)),
+            ('exactly the fields', MAIN, '\n'.join(main + ['## Dependencies: Murloot_Data'])),
+            ('exactly the fields', MAIN, '\n'.join(main + ['##LoadOnDemand:1'])),
+            ('exactly the fields', DATA, '\n'.join(data + ['## LoadWith: Murloot'])),
+            ('must load on demand', DATA, '\n'.join(data).replace('LoadOnDemand: 1', 'LoadOnDemand: 0')),
             ('Invalid TOC entry', MAIN, '\n'.join(main + ['Sub/Text.lua'])),
             ('Expected regular file', MAIN, '\n'.join(main + ['Missing.lua'])),
-            ('Only Murloot_Data loads on demand', MAIN, '\n'.join(main + ['## LoadOnDemand: 1'])),
-            ('Only Murloot_Data loads on demand', DATA, '\n'.join(line for line in data if 'LoadOnDemand' not in line)),
-            ('bytes of Lua at login', 'Murloot/Text.lua', big)):
+            ('Expected regular file', 'Murloot/LICENSE', None),
+            ('Expected regular file', 'Murloot/Media/Icon.tga', None),
+            ('Expected regular file', 'Murloot/Media/Minimap.tga', None),
+            ('bytes of Lua at login', 'Murloot/Text.lua', full + '-')):
         copy = Path(output) / 'copy'
         for folder in (*ADDONS, 'tools'):
             shutil.copytree(ROOT / folder, copy / folder)
-        (copy / name).write_text(text, encoding='utf-8')
+        (copy / name).unlink(missing_ok=True)
+        if text is not None:
+            (copy / name).write_text(text, encoding='utf-8')
         refused = package(copy, 'v1.0.0')
         assert refused.returncode != 0 and reason in refused.stderr, (reason, name, refused.stderr)
         assert not (copy / 'dist').exists(), reason
         shutil.rmtree(copy)
 
-    # Big data is fine where it loads on demand.
+    # The limit itself is fine at login, and bigger files are fine where they load on demand.
     copy = Path(output) / 'copy'
     for folder in (*ADDONS, 'tools'):
         shutil.copytree(ROOT / folder, copy / folder)
     (copy / DATA).write_text('\n'.join(data + ['Big.lua']), encoding='utf-8')
-    (copy / 'Murloot_Data/Big.lua').write_text(big, encoding='utf-8')
-    assert package(copy, 'v1.0.0').returncode == 0
+    (copy / 'Murloot_Data/Big.lua').write_text('-' * 200_001, encoding='utf-8')
+    (copy / 'Murloot/Text.lua').write_text(full, encoding='utf-8')
+    built = package(copy, 'v1.0.0')
+    assert built.returncode == 0, built.stderr
+
+    # Windows only makes links for developers; the automatic checks run on Linux.
+    try:
+        (copy / 'Murloot/Link.lua').symlink_to(copy / 'Murloot/Text.lua')
+    except OSError:
+        print('Symlink check skipped: this computer cannot make one')
+    else:
+        refused = package(copy, 'v1.0.1')
+        assert refused.returncode != 0 and 'ordinary files only' in refused.stderr
 print(f'Murloot RC and production ZIPs: {len(expected)} exact entries each')
