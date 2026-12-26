@@ -34,9 +34,13 @@ equal(en.small(.0204), "2.0%")
 equal(en.small(.00238), "0.24%")
 equal(fr.small(.000489), "0,05" .. SPACE .. "%")
 equal(en.small(.00001), "<0.01%")
+equal(en.small(.01), "1.0%")
+equal(en.small(.0001), "0.01%")
 
 equal(en.day("2026-12-26"), "26 December 2026")
 equal(fr.day("2027-01-05"), "5 janvier 2027")
+equal(fr.day("2027-01-01"), "1er janvier 2027")
+equal(en.day("2027-01-01"), "1 January 2027")
 
 equal(en.count(0, "1 mob", "%s mobs"), "0 mobs")
 equal(en.count(1, "1 mob", "%s mobs"), "1 mob")

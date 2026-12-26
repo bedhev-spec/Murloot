@@ -47,7 +47,7 @@ function Format.day(date)
     local year, month, day = date:match("^(%d+)-(%d+)-(%d+)$")
     local names = Text.months:gmatch("%S+")
     for _ = 2, tonumber(month) do names() end
-    return tonumber(day) .. " " .. names() .. " " .. year
+    return (french and day == "01" and "1er" or tonumber(day)) .. " " .. names() .. " " .. year
 end
 
 -- "1 drop" or "12 drops", from the two texts for one and for more.

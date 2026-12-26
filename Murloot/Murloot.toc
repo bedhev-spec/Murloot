@@ -23,6 +23,7 @@ Theme.lua
 Tip.lua
 ScrollList.lua
 Window.lua
+KeyFocus.lua
 FieldArt.lua
 SearchBox.lua
 ResultList.lua

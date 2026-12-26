@@ -47,6 +47,15 @@ equal(line.color[2], .82)
 _, line = support.find("Trade Goods")
 equal(line.color[1], 0)
 assert(select(2, line:span(1)) <= select(2, sheet:span(1)) - 11 + .01)
+local _, left = support.find("Cloth")
+assert(select(2, left:span(1)) <= line:span(1), "the left text runs under the right one")
+local scroll = line.parent.parent
+equal(scroll.child.height, 17 + 4 * 14 - 14 + 4 * 5) -- four lines, and nothing for the empty ones
+assert(scroll:GetHeight() >= scroll.child.height)
+equal(scroll.enablemousewheel, true)
+s.event("TOOLTIP_DATA_UPDATE", 1)
+s.wait(0)
+equal(scroll.child.height, 17 + 4 * 14 - 14 + 4 * 5) -- also when it is read again
 
 -- The mobs, best first: dragon, name, what is known of it, chance and corpses.
 assert(support.find("Dropped by 3 mobs") and support.find("surest first"))
@@ -54,6 +63,8 @@ equal(mob(mobs()[1]), "- | New Mob | Rank unknown | 100% ? | 10")
 equal(mob(mobs()[2]), "gold | Defias Pillager | Level 14-15 · Westfall | 28.0% | 312")
 equal(mob(mobs()[3]), "- | Kobold Miner | Level 6-7 · Elwynn Forest | 9.7% | 412")
 equal(#mobs(), 3)
+equal(mobs()[1].chance.color[1], 188 / 255) -- little data
+equal(mobs()[2].chance.color[1], 1)
 
 -- The counts are under the mouse, and so is a name too long for its row.
 local second = mobs()[2]
@@ -78,6 +89,9 @@ open("wool")
 equal(#support.texts(support.find("Wool Cloth", side()).parent.parent), 1)
 assert(support.find("Dropped by 2 mobs"))
 equal(mob(mobs()[2]), "silver | Stormwind, City {Guard} | Rare elite · Level 55 | 100% ? | 1")
+
+open("wool", { sheet = function() return { dataInstanceID = 1, lines = {} } end })
+equal(#support.texts(support.find("Wool Cloth", side()).parent.parent), 1)
 
 -- One mob; none; a world drop.
 open("old test")
@@ -117,6 +131,42 @@ equal(address:GetText(), "https://www.wowhead.com/forever/item=2581")
 address:press("Escape")
 assert(not MurlootWindow:IsShown())
 
+-- Each kind of item after another: nothing of the one before stays. One data set holds all three.
+local function three()
+    support.sample()
+    MurlootNames.items = "\nABHPcloth staff|||\nADVPcloth linen|||\nADVScloth none|||\n"
+    MurlootDrops.items = "\nABHP6-15/3/1247;AAWR1AABO1AAEM1\nADVPAAWR94AABO40\n"
+end
+open("cloth", { data = three }, "Cloth Staff")
+local function choose(name)
+    for _, frame in ipairs(s.frames) do
+        if frame.kind == "Button" and frame.result and frame:IsVisible() and frame.result.name == name then return frame:click() end
+    end
+end
+local function state()
+    local help = support.find(s.ns.Text.noDropHelp) ~= nil
+    return table.concat({ support.find("World drop", side()) and "world" or "-", support.find("Looted") and "columns" or "-", #mobs(),
+        help and "help" or "-" }, " ")
+end
+equal(state(), "world columns 3 -")
+choose("Cloth None")
+equal(state(), "- - 0 help")
+local _, help = support.find(s.ns.Text.noDropHelp)
+local _, helpTop = help:span(2)
+local _, headTop = support.find("No recorded drop", side()):span(2)
+equal(headTop - helpTop, 58) -- close under the title: there are no columns between
+choose("Cloth Linen")
+equal(state(), "- columns 2 -")
+for _, frame in ipairs(s.frames) do
+    if frame.group == "elite" then
+        frame:enter()
+        assert(GameTooltip.text:find("This item: 1 of 2.", 1, true), GameTooltip.text)
+        frame:leave()
+    end
+end
+choose("Cloth Staff")
+equal(state(), "world columns 3 -")
+
 -- However long the sheet, nothing overlaps, the sheet scrolls and three mobs stay in view.
 for _, typed in ipairs({ "linen cloth", "baton" }) do
     for _, count in ipairs({ 1, 8, 60 }) do
@@ -146,11 +196,17 @@ for _, typed in ipairs({ "linen cloth", "baton" }) do
     end
 end
 -- The sheet keeps its place when the game has news.
-local scroll
 for _, frame in ipairs(s.frames) do scroll = frame.kind == "ScrollFrame" and frame or scroll end
 scroll.offset = 100
 s.event("TOOLTIP_DATA_UPDATE", 1)
 s.wait(0)
 equal(scroll.offset, 100)
+-- Another item starts at the top.
+SlashCmdList.MURLOOT("linen")
+s.wait(.2)
+for _, frame in ipairs(s.frames) do
+    if frame.kind == "Button" and frame.result and frame:IsVisible() then frame:click() break end
+end
+equal(scroll.offset, 0)
 
 out("ok")

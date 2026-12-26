@@ -38,7 +38,7 @@ function region:SetPoint(point, a, b, c, d)
     assert(sides[point] and sides[targetPoint] and type(x) == "number" and type(y) == "number", "wrong SetPoint")
     self.points[point] = { target = target, side = sides[targetPoint], x = x, y = y }
 end
-function region:ClearAllPoints() self.points = {} end
+function region:ClearAllPoints() self.points, self.center = {}, nil end
 function region:SetAllPoints(target)
     self.points = {}
     self:SetPoint("TOPLEFT", target or self.parent, "TOPLEFT")
@@ -57,17 +57,20 @@ local function ends(self, axis, size)
     end
     if found[0] and found[1] then return found[0], found[1] end
     assert(size, "a " .. self.kind .. " has no size")
-    if found[0] then return found[0], found[0] + size end
-    if found[1] then return found[1] - size, found[1] end
-    assert(found[.5], "a " .. self.kind .. " has no place")
-    return found[.5] - size / 2, found[.5] + size / 2
+    local low = found[0] or found[1] and found[1] - size or found[.5] and found[.5] - size / 2
+    assert(low, "a " .. self.kind .. " has no place")
+    assert(not found[.5] or math.abs(low + size / 2 - found[.5]) < .01, "two points of a frame do not agree")
+    return low, low + size
 end
 -- axis 1: from the left, 2: from the bottom. In the units of the window; the scale only matters to the window itself.
 function region:span(axis) return ends(self, axis, self:size(axis)) end
 function region:size(axis) return axis == 1 and self.width or axis == 2 and self.height or nil end
-function region:SetSize(width, height) self.width, self.height = width, height end
-function region:SetWidth(width) self.width = width end
-function region:SetHeight(height) self.height = height end
+function region:SetWidth(width) self.width = assert(width >= 0 and width) end
+function region:SetHeight(height) self.height = assert(height >= 0 and height) end
+function region:SetSize(width, height)
+    self:SetWidth(width)
+    self:SetHeight(height)
+end
 -- Two opposite sides decide a size; without them it is the one that was set.
 local function extent(self, axis)
     local both = {}
@@ -101,7 +104,10 @@ function region:SetShown(shown)
 end
 function region:Show() self:SetShown(true) end
 function region:Hide() self:SetShown(false) end
-function region:SetAlpha(alpha) self.alpha = alpha end
+function region:SetAlpha(alpha)
+    assert(alpha >= 0 and alpha <= 1)
+    self.alpha = alpha
+end
 
 -- Textures and texts -------------------------------------------------------------------------------------------------
 function texture:SetTexture(file) self.file = file end
@@ -168,13 +174,15 @@ function frame:CreateFontString(name, layer)
     return made
 end
 function frame:SetScript(name, run)
-    assert(frames.scripts[name], "unknown script " .. name)
+    local kind = frames.scripts[name]
+    assert(kind == "any" or kind == self.kind, "no script " .. name .. " on a " .. self.kind)
     self.scripts[name] = run
 end
 function frame:RegisterEvent(name)
     assert(frames.events[name], "unknown event " .. name)
     self.events[name] = true
 end
+function frame:UnregisterEvent(name) self.events[name] = nil end
 function frame:SetFrameLevel(level) self.frameLevel = level end
 function frame:GetFrameLevel() return self.frameLevel or 1 end
 function frame:SetScale(scale) self.scale = scale end
@@ -186,10 +194,32 @@ function frame:GetCenter()
     return (left + right) / 2, (bottom + top) / 2
 end
 for _, name in ipairs({ "SetFrameStrata", "SetToplevel", "SetMovable", "SetClampedToScreen", "EnableMouse", "RegisterForDrag",
-    "StartMoving", "StopMovingOrSizing", "SetUserPlaced", "Raise", "SetMouseClickEnabled", "SetMouseMotionEnabled" }) do
+    "SetUserPlaced", "Raise", "SetMouseClickEnabled", "SetMouseMotionEnabled", "EnableMouseWheel" }) do
     frame[name] = function(self, value) self[name:lower()] = value == nil or value end
 end
--- What the player does with the mouse.
+function frame:StartMoving()
+    assert(self.setmovable, "the frame cannot move")
+    self.moves, self.setuserplaced = true, true -- the game also takes the place for its own file
+end
+function frame:StopMovingOrSizing() self.moves = false end
+function frame:IsMouseOver()
+    local under = session.mouse
+    while under and under ~= self do under = under.parent end
+    return under ~= nil
+end
+-- What the player does with the mouse. Moving gives the frame another anchor.
+function frame:drag(x, y)
+    assert(self.enablemouse and self.registerfordrag == "LeftButton", "the frame cannot be dragged")
+    self.scripts.OnDragStart(self)
+    assert(self.moves)
+    self:ClearAllPoints()
+    self:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x - self.width / 2, y + self.height / 2)
+    self.center = { x, y }
+end
+local function press(on)
+    session.mouse = on
+    session.event("GLOBAL_MOUSE_DOWN", "LeftButton")
+end
 function frame:enter()
     assert(self:IsVisible())
     self.hovered = true
@@ -201,6 +231,7 @@ function frame:leave()
 end
 function button:click()
     assert(self:IsVisible(), "click on a hidden button")
+    press(self)
     self.scripts.OnClick(self)
 end
 for _, name in ipairs({ "SetNormalAtlas", "SetPushedAtlas", "SetHighlightAtlas" }) do
@@ -246,47 +277,60 @@ end
 function editBox:press(key) self.scripts["On" .. key .. "Pressed"](self) end
 
 function scrollFrame:SetScrollChild(child)
-    self.child = child
+    self.child, self.offset = child, 0
     child:SetPoint("TOPLEFT", self, "TOPLEFT")
 end
 function scrollFrame:SetVerticalScroll(offset) self.offset = offset end
-function frame:SetHideIfUnscrollable(hide) self.hides = hide end
+function frame:SetHideIfUnscrollable(hide)
+    assert(self.template == "MinimalScrollBar")
+    self.hides = hide
+end
 
--- The game's scrolling list: rows come from a pool, and each is started when it gets a line. ----------------------------
-local function arrange(box)
-    local view, wanted, fresh = box.view, {}, {}
-    if not view then return end
+-- The game's scrolling list: rows come from a pool. Every row on screen starts again when the first or the last line on
+-- screen changes, and at each new provider. A list can also follow its size while it is hidden.
+local function arrange(box, again)
+    local view, wanted = box.view, {}
+    if not box.count then return end -- no lines yet
     local first = box.first or 1
-    for index = first, math.min(box.count or 0, first - 1 + math.ceil(box:GetHeight() / view.extent)) do wanted[index] = true end
+    local last = math.min(box.count or 0, first - 1 + math.ceil(box:GetHeight() / view.extent))
+    again = again or first ~= box.from or last ~= box.to
+    box.from, box.to = first, last
     for index, row in pairs(box.rows) do
-        if not wanted[index] then
+        if index < first or index > last then
             box.rows[index] = nil
             row:Hide()
             row:ClearAllPoints()
             box.pool[#box.pool + 1] = row
         end
     end
-    for index in pairs(wanted) do
-        local row = box.rows[index]
-        if not row then
-            row = table.remove(box.pool) or CreateFrame(view.kind, nil, box)
-            box.rows[index], fresh[#fresh + 1] = row, index
-        end
+    for index = first, last do
+        local row = box.rows[index] or table.remove(box.pool) or CreateFrame(view.kind, nil, box)
+        box.rows[index] = row
         row:SetPoint("TOPLEFT", 0, -(index - first) * view.extent)
         row:SetPoint("TOPRIGHT", 0, -(index - first) * view.extent)
         row:SetHeight(view.extent)
         row:Show()
     end
-    table.sort(fresh)
     box.busy = true
-    for _, index in ipairs(fresh) do view.start(box.rows[index], index) end
+    for index = first, again and last or 0 do view.start(box.rows[index], index) end
     box.busy = false
 end
+-- The game draws the new lines at the old place, and only then goes to the top.
 function scrollBox:SetDataProvider(provider)
     assert(not self.busy, "the list changes while its rows are drawn")
-    self.count = 0
+    local screen = math.floor(self:GetHeight() / self.view.extent)
+    self.count, self.first = provider.count, math.max(1, math.min(self.first or 1, provider.count + 1 - screen))
+    arrange(self, true)
+    self.first = 1
     arrange(self)
-    self.count, self.first = provider.count, 1
+end
+function scrollBox:FlushDataProvider()
+    assert(not self.busy, "the list changes while its rows are drawn")
+    self.count, self.first = 0, 1
+    arrange(self)
+end
+function scrollBox:SetShown(shown)
+    region.SetShown(self, shown)
     arrange(self)
 end
 function scrollBox:ForEachFrame(run)
@@ -303,9 +347,12 @@ function scrollBox:scrollTo(first)
 end
 
 -- The client ---------------------------------------------------------------------------------------------------------
-frames.scripts, frames.events, frames.atlases = {}, { ITEM_DATA_LOAD_RESULT = true, TOOLTIP_DATA_UPDATE = true }, {}
-for name in ([[OnShow OnHide OnEnter OnLeave OnClick OnEvent OnDragStart OnDragStop OnTextChanged OnEnterPressed OnEscapePressed
-    OnEditFocusGained OnEditFocusLost]]):gmatch("%S+") do frames.scripts[name] = true end
+frames.events = { ITEM_DATA_LOAD_RESULT = true, TOOLTIP_DATA_UPDATE = true, GLOBAL_MOUSE_DOWN = true }
+frames.scripts, frames.atlases = { OnClick = "Button" }, {} -- the only kind of frame that has the script, or "any"
+for name in ("OnShow OnHide OnEnter OnLeave OnEvent OnDragStart OnDragStop"):gmatch("%S+") do frames.scripts[name] = "any" end
+for name in ("OnTextChanged OnEnterPressed OnEscapePressed OnEditFocusGained OnEditFocusLost"):gmatch("%S+") do
+    frames.scripts[name] = "EditBox"
+end
 -- Seen in the client, or used by its own search fields.
 for name in ([[common-search-border-left common-search-border-middle common-search-border-right common-search-magnifyingglass
     common-search-clearbutton RedButton-Exit RedButton-exit-pressed RedButton-Highlight Legacy-Tree-Frame-divider-Vertical
@@ -397,9 +444,10 @@ function frames.install(new)
         end
         session.now = math.max(session.now, stop)
         for _, made in ipairs(session.frames) do
-            if made.template == "WowScrollBoxList" and made:IsVisible() then arrange(made) end
+            if made.template == "WowScrollBoxList" then arrange(made) end
         end
     end
+    session.press = press -- the mouse on a frame, or on the game world
     function session.event(name, ...)
         for _, made in ipairs(session.frames) do
             if made.events[name] then made.scripts.OnEvent(made, name, ...) end

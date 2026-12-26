@@ -44,7 +44,9 @@ local function build(row)
     row.chance:SetPoint("RIGHT", row, "LEFT", CHANCE + 66, 0)
     row.others = Theme.label(row, 14, "caption", "RIGHT")
     row.others:SetPoint("RIGHT", row, "LEFT", OTHERS + 54, 0)
-    local area = Tip.area(row, function() return row.tally end)
+    local area = Tip.area(row, function()
+        return row.world and Format.worldTally(row.world) or row.mob and Format.tally(row.mob) or nil
+    end)
     area:SetPoint("LEFT", CHANCE, 0)
     area:SetSize(66, 46)
     row:SetScript("OnClick", function() choose(row.result) end)
@@ -52,7 +54,7 @@ end
 
 local function paint(row, index)
     local result = found[index]
-    row.result, row.tally = result, nil
+    row.result = result
     row.plate:SetShown(result.code ~= selected)
     row.chosen:SetShown(result.code == selected)
     row.setName(result.name, result.other)
@@ -60,16 +62,17 @@ local function paint(row, index)
 
     local item = Drops.of(result)
     local world = item and item.world
+    local mob = item and not world and Drops.mob(item.codes[1], item.drops[1])
+    row.world, row.mob = world, mob -- for the text under the mouse
     local chance, others = "", ""
     row.best:SetTextColor(Theme.rgb(world and "title" or item and "body" or "faint"))
     row.chance:SetTextColor(Theme.rgb("text"))
     if world then
         row.setBest(Text.world, Format.mobLevels(world.low, world.high))
-        chance, row.tally = Format.small(world.chance), Format.worldTally(world)
-    elseif item then
-        local mob = Drops.mob(item.codes[1], item.drops[1])
+        chance = Format.small(world.chance)
+    elseif mob then
         row.setBest(mob.name or Text.unnamed, Places.name(mob))
-        chance, row.tally = Format.chance(mob), Format.tally(mob)
+        chance = Format.chance(mob)
         if mob.weak then row.chance:SetTextColor(Theme.rgb("muted")) end
         if #item.codes > 1 then others = "+" .. Format.number(#item.codes - 1) end
     else

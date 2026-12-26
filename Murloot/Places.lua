@@ -3,13 +3,6 @@ local _, ns = ...
 local Places = {}
 ns.Places = Places
 
--- mob: from Drops.mob. Drop Tables gives a map; for the other mobs QuestieDB gives a game area.
-function Places.name(mob)
-    local info = mob.map and C_Map.GetMapInfo(mob.map)
-    local name = info and info.name or mob.area and C_Map.GetAreaInfo(mob.area)
-    return name ~= "" and name or nil
-end
-
 local maps = { [213] = true, [279] = true } -- Ragefire Chasm, Wailing Caverns
 local areas = {}
 for area in ([[
@@ -20,4 +13,11 @@ for area in ([[
 -- Dungeons and raids of the game. Some of their mobs have the map of the land outside, so the area counts too.
 function Places.inDungeon(mob)
     return maps[mob.map] or areas[mob.area] or false
+end
+
+-- mob: from Drops.mob. Drop Tables gives a map; for the other mobs, and for those in a dungeon, QuestieDB gives a game area.
+function Places.name(mob)
+    local info = mob.map and not areas[mob.area] and C_Map.GetMapInfo(mob.map)
+    local name = info and info.name or mob.area and C_Map.GetAreaInfo(mob.area)
+    return name ~= "" and name or nil
 end

@@ -128,7 +128,7 @@ local function silk()
         line[id] = code .. "50"
     end
     MurlootDrops.mobs = "\n" .. table.concat(mobsText, "\n") .. "\n"
-    MurlootDrops.items = "\nAGJQ" .. table.concat(line) .. "\n"
+    MurlootDrops.items = "\nADVP" .. line[1] .. "\nAGJQ" .. table.concat(line) .. "\n"
 end
 open("silk", { data = silk })
 assert(note("Dropped by 718 mobs") and reads < 20)
@@ -140,5 +140,30 @@ assert(reads < 20)
 flip("dungeon")
 assert(reads < 20)
 assert(#s.frames <= made + 1)
+-- The next item has no drop, the one after it a single mob: the list keeps nothing of the long one, although it can change
+-- its size with the sheet above it, also while it is hidden.
+open("cloth", { data = silk })
+local function click(name)
+    for _, frame in ipairs(s.frames) do
+        if frame.kind == "Button" and frame.result and frame:IsVisible() and frame.result.name == name then return frame:click() end
+    end
+    error("no row " .. name)
+end
+click("Silk Cloth")
+for _, frame in ipairs(s.frames) do
+    if frame.template == "WowScrollBoxList" and frame.count == 718 then frame:scrollTo(300) end
+end
+local long = {}
+for place = 1, 12 do long[place] = { leftText = "line " .. place } end
+s.sheets[2996] = { dataInstanceID = 1, lines = long }
+click("Bolt of Linen Cloth")
+s.wait(0)
+equal(mobs(), "")
+click("Linen Cloth")
+s.wait(0)
+equal(mobs(), "Unknown mob")
+click("Silk Cloth")
+click("Linen Cloth") -- without a frame between them
+equal(mobs(), "Unknown mob")
 
 out("ok")

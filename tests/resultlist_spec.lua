@@ -64,7 +64,21 @@ equal(tip(found[1]), "3 drops on 412 looted corpses.")
 s, found = open("baton", { locale = "frFR" })
 equal(tip(found[1]), "3 obtenus sur environ 1" .. SPACE .. "247 monstres tués de ces niveaux.")
 s, found = open("old test")
+equal(text(found[1]), "Old Test Boot | Stormwind, City {Guard} | 100% ?") -- a single mob: no number of others
 equal(tip(found[1]), "Little data: 1 drop on 1 looted corpse. The real chance can be very different.")
+
+-- A row used again keeps nothing of the item before: no text under the mouse, no color.
+s, found = open("old test")
+equal(found[1].chance.color[1], 188 / 255) -- little data
+local same = found[1]
+SlashCmdList.MURLOOT("wool")
+s.wait(.2)
+found = rows(s)
+assert(found[1] == same and same.chance.color[1] == 1)
+SlashCmdList.MURLOOT("silk")
+s.wait(.2)
+found = rows(s)
+assert(found[1] == same and tip(same) == nil)
 
 -- Nothing found, too little typed: words instead of rows, and no column names.
 s = open("zzz")
@@ -123,6 +137,16 @@ for _, typed in ipairs({ "cloth 1", "cloth 0", "zzz", "cloth" }) do
     s.wait(.2)
 end
 equal(rows(s)[1].result.name, "Cloth 0001") -- back at the top
+-- A new list after a scrolled one is drawn once, at the top: no item is asked for that never comes on screen.
+s, found = open("cloth", { data = many })
+found[1].parent:scrollTo(120)
+local before = #s.asked
+for _, frame in ipairs(s.frames) do box = frame.kind == "EditBox" and frame.parent.width == 470 and frame or box end
+box:SetFocus()
+box:typed("cloth 09")
+s.wait(.2)
+equal(#s.asked, before + 12)
+made = #s.frames
 assert(#s.frames <= made + 2, "rows are made for the screen only")
 
 out("ok")

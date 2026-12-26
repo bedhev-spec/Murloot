@@ -26,8 +26,12 @@ function ScrollList.create(parent, kind, height, place, build, paint)
     ScrollUtil.InitScrollBoxListWithScrollBar(box, bar, view)
 
     local list = {}
-    -- The caller changes its data first: this paints the first rows at once.
-    function list.show(count) box:SetDataProvider(CreateIndexRangeDataProvider(count)) end
+    -- The caller changes its data first: this paints the first rows at once. Emptied before, because the game would paint
+    -- the new lines at the old place too.
+    function list.show(count)
+        box:FlushDataProvider()
+        box:SetDataProvider(CreateIndexRangeDataProvider(count))
+    end
     -- Paints the rows on screen again, without moving the list.
     function list.repaint()
         box:ForEachFrame(function(row, index) paint(row, index) end) -- a returned value would stop it

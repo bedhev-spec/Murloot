@@ -1,6 +1,6 @@
 -- The field for the item name, and the number of items found. Searches once the player stops typing.
 local _, ns = ...
-local Text, FieldArt, Theme, Window = ns.Text, ns.FieldArt, ns.Theme, ns.Window
+local Text, FieldArt, Theme, KeyFocus = ns.Text, ns.FieldArt, ns.Theme, ns.KeyFocus
 local SearchBox = {}
 ns.SearchBox = SearchBox
 local PAUSE = .1 -- seconds after the last key
@@ -15,14 +15,15 @@ end
 -- Searches the text of the field, unless that was the last search. again: the same text gives something else now.
 function SearchBox.refresh(again)
     stop()
+    if again then searched = nil end -- kept for later when the field is hidden
     local text = box:GetText()
-    if not box:IsVisible() or text == searched and not again then return end
+    if not box:IsVisible() or text == searched then return end
     searched = text
     search(text)
 end
 
 function SearchBox.type(text) box:SetText(text) end
-function SearchBox.focus() box:SetFocus() end
+function SearchBox.focus() if box:IsVisible() then box:SetFocus() end end
 function SearchBox.showCount(text) count:SetText(text) end
 
 local function icon(parent, atlas)
@@ -44,7 +45,6 @@ function SearchBox.create(parent, onSearch)
     box = CreateFrame("EditBox", nil, field)
     box:SetPoint("LEFT", 35, 0)
     box:SetSize(405, 26)
-    box:SetAutoFocus(false)
     Theme.font(box, 16, "text")
     local hint = Theme.label(box, 16, "faint")
     hint:SetPoint("LEFT")
@@ -74,9 +74,7 @@ function SearchBox.create(parent, onSearch)
     box:SetScript("OnShow", function() SearchBox.refresh() end)
     box:SetScript("OnHide", stop)
     box:SetScript("OnEnterPressed", box.ClearFocus)
-    box:SetScript("OnEscapePressed", Window.close)
-    box:SetScript("OnEditFocusGained", function() light(true) end)
-    box:SetScript("OnEditFocusLost", function() light(false) end)
+    KeyFocus.attach(box, field, light)
 
     count = Theme.label(parent, 14, "caption")
     count:SetPoint("LEFT", field, "RIGHT", 16, 0)

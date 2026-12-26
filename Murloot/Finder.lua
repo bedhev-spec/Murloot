@@ -6,6 +6,7 @@ local SearchBox, ResultList, Detail = ns.SearchBox, ns.ResultList, ns.Detail
 local Finder = {}
 ns.Finder = Finder
 local window, foot, failure, chosen
+local dated = false -- the line at the bottom is written
 local sheetChanged = false
 
 local function choose(result)
@@ -34,10 +35,11 @@ end
 
 -- Paints again what the game has just answered for, once per frame at most.
 local redraw = Soon.once(function()
-    if not window:IsShown() then return end -- opening it paints everything
+    if not window:IsVisible() then return end -- opening it paints everything
+    local stale = sheetChanged
+    sheetChanged = false -- before reading the sheet: the game can have more to say during that
     ResultList.repaint()
-    if sheetChanged then Detail.refresh() end
-    sheetChanged = false
+    if stale then Detail.refresh() end
 end)
 
 local function build()
@@ -55,6 +57,7 @@ local function build()
     foot = Theme.label(bottom, 12, "muted")
     foot:SetPoint("LEFT", 20, -1)
     Items.listen(function(id)
+        if not window:IsVisible() then return end
         sheetChanged = sheetChanged or id == Detail.id()
         redraw()
     end)
@@ -72,7 +75,10 @@ function Finder.open(typed)
     if not window then build() end
     local before = failure
     failure = load()
-    if not failure then foot:SetText(Text.foot:format(Format.day(Data.drops.day), Format.number(Data.mobs()))) end
+    if not failure and not dated then
+        dated = true
+        foot:SetText(Text.foot:format(Format.day(Data.drops.day), Format.number(Data.mobs())))
+    end
     if typed:find("%S") then SearchBox.type(typed) end
     window:Show()
     window:Raise()

@@ -38,7 +38,7 @@ local function build(row)
     Tip.attach(row, function() -- a name or a zone too long for the row
         if row.name:IsTruncated() or row.detail:IsTruncated() then return row.name:GetText() .. "\n" .. row.detail:GetText() end
     end)
-    local chance = Tip.area(row, function() return row.tally end)
+    local chance = Tip.area(row, function() return Format.tally(row.mob) end)
     chance:SetPoint("LEFT", CHANCE - 66, 0)
     chance:SetSize(66, 38)
 end
@@ -54,7 +54,7 @@ local function paint(row, index)
     row.chance:SetText(Format.chance(mob))
     row.chance:SetTextColor(Theme.rgb(mob.weak and "muted" or "text"))
     row.looted:SetText(Format.number(mob.opened))
-    row.tally = Format.tally(mob)
+    row.mob = mob
 end
 
 -- Names the switched-off groups that hold mobs of this item.
@@ -86,6 +86,7 @@ end
 
 -- shown: from Drops.item, or false when the data has no drop of the item.
 function MobList.show(shown)
+    list.show(0) -- the game paints rows again by itself when the list changes size: never those of another item
     item = shown
     columns:SetShown(item ~= false)
     list.setShown(item ~= false)

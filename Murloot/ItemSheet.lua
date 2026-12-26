@@ -67,6 +67,7 @@ function ItemSheet.create(parent, changed)
     text = CreateFrame("Frame", nil, scroll)
     text:SetSize(WIDTH, 1)
     scroll:SetScrollChild(text)
+    scroll:EnableMouseWheel(true)
     local bar = CreateFrame("EventFrame", nil, sheet, "MinimalScrollBar")
     bar:SetPoint("TOPRIGHT", -2, -3)
     bar:SetPoint("BOTTOMRIGHT", -2, 3)
@@ -75,7 +76,7 @@ function ItemSheet.create(parent, changed)
 
     sheet:RegisterEvent("TOOLTIP_DATA_UPDATE")
     sheet:SetScript("OnEvent", function(_, _, instance)
-        if data and (not instance or instance == data.dataInstanceID) then changed() end
+        if data and sheet:IsVisible() and (not instance or instance == data.dataInstanceID) then changed() end
     end)
     return sheet, icon
 end

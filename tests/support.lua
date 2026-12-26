@@ -1,8 +1,8 @@
 -- A fake client for the specs. Only what the addon may call exists here; anything else is an error.
 local frames = dofile("tests/frames.lua")
 local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Drops", "Search", "Places", "Saved",
-    "MobFilter", "Soon", "Items", "Theme", "Tip", "ScrollList", "Window", "FieldArt", "SearchBox", "ResultList", "ItemSheet",
-    "WowheadLink", "DropKind", "MobSwitches", "MobList", "Detail", "Finder", "Commands" } } -- the order of Murloot.toc, checked by modules_test.py
+    "MobFilter", "Soon", "Items", "Theme", "Tip", "ScrollList", "Window", "KeyFocus", "FieldArt", "SearchBox", "ResultList",
+    "ItemSheet", "WowheadLink", "DropKind", "MobSwitches", "MobList", "Detail", "Finder", "Commands" } } -- the order of Murloot.toc, checked by modules_test.py
 
 -- Every module but one, with its entries, in one flat table.
 local function contents(ns, except)
@@ -87,7 +87,7 @@ function support.login(options)
     })
     set("C_Map", {
         GetMapInfo = function(map) return ({ [1436] = { name = "Westfall" }, [1433] = { name = "" } })[map] end,
-        GetAreaInfo = function(area) return ({ [12] = "Elwynn Forest" })[area] end,
+        GetAreaInfo = function(area) return ({ [12] = "Elwynn Forest", [1581] = "The Deadmines" })[area] end,
     })
     frames.install(session)
     itemFunctions(session)

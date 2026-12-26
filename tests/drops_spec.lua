@@ -29,6 +29,12 @@ equal(miner.low, 6); equal(miner.high, 7); equal(miner.map, nil); equal(miner.ar
 local wool = Drops.item(code(2592))
 equal(Drops.mob(wool.codes[1], wool.drops[1]).weak, false) -- 3 drops on 412 corpses is enough
 equal(Drops.mob(wool.codes[1], 2).weak, true) -- 2 drops never are
+local get = ns.Lines.get
+for corpses, weak in pairs({ [29] = true, [30] = false }) do
+    ns.Lines.get = function() return tostring(corpses) end
+    equal(Drops.mob("AABO", 3).weak, weak)
+end
+ns.Lines.get = get
 
 local unknown = Drops.item(code(250100))
 local mob = Drops.mob(unknown.codes[1], unknown.drops[1])
@@ -59,6 +65,7 @@ equal(Places.name(miner), "Elwynn Forest")
 equal(Places.name({ map = 1433 }), nil) -- the game has no name for it
 equal(Places.name({ map = 5, area = 12 }), "Elwynn Forest") -- a map the game does not know
 equal(Places.name({ area = 7 }), nil)
+equal(Places.name({ map = 1436, area = 1581 }), "The Deadmines") -- a dungeon goes before the land around it
 equal(Places.name({}), nil)
 equal(Places.inDungeon({ map = 213 }), true)
 equal(Places.inDungeon({ map = 1413, area = 718 }), true) -- shown on the map of the land outside

@@ -1,6 +1,6 @@
 -- The Wowhead page of an item. The game cannot open a browser, so the address is shown selected, ready to copy.
 local _, ns = ...
-local Text, Theme, Window = ns.Text, ns.Theme, ns.Window
+local Text, Theme, KeyFocus = ns.Text, ns.Theme, ns.KeyFocus
 local WowheadLink = {}
 ns.WowheadLink = WowheadLink
 local link, field, box, address
@@ -39,12 +39,11 @@ function WowheadLink.create(parent)
     box = CreateFrame("EditBox", nil, field)
     box:SetPoint("TOPLEFT", 6, 0)
     box:SetPoint("BOTTOMRIGHT", -6, 0)
-    box:SetAutoFocus(false)
     Theme.font(box, 12, "text")
     box:SetScript("OnTextChanged", function(_, typed)
         if typed then select() end -- the address cannot be changed
     end)
-    box:SetScript("OnEscapePressed", Window.close)
+    KeyFocus.attach(box, field, function() end)
     local copy = Theme.label(field, 11, "muted")
     copy:SetPoint("LEFT", field, "RIGHT", 8, 0)
     copy:SetText(Text.copy)

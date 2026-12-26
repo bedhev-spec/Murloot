@@ -67,33 +67,57 @@ local function inMiddle()
 end
 inMiddle()
 equal(MurlootWindow:GetScale(), 1)
-local function drag(x, y)
-    MurlootWindow.scripts.OnDragStart(MurlootWindow)
-    MurlootWindow.center = { x, y }
-end
+local function drag(x, y) MurlootWindow:drag(x, y) end
 drag(700, 400)
 MurlootWindow.scripts.OnDragStop(MurlootWindow)
 equal(MurlootDB.position.x, 700 - 1365 / 2)
 equal(MurlootDB.position.y, 400 - 768 / 2)
 drag(600, 300) -- closed with the mouse button still down
 MurlootWindow:Hide()
-equal(MurlootWindow.stopmovingorsizing, true)
+equal(MurlootWindow.moves, false)
+equal(MurlootWindow.setuserplaced, false) -- the game does not write the place in its own file
 equal(MurlootDB.position.x, 600 - 1365 / 2)
 MurlootWindow.center = { 1, 1 }
 MurlootWindow.scripts.OnDragStop(MurlootWindow) -- the game may tell it after that: the place stays
 equal(MurlootDB.position.x, 600 - 1365 / 2)
+open() -- only the saved place counts, not the one the game gave while it moved
+equal(MurlootWindow:span(1), 600 - 1100 / 2)
 
 s = support.login({ saved = MurlootDB, screen = { 912, 720 } })
 open()
 equal(MurlootWindow:GetScale(), .8)
-equal(place(), (600 - 1365 / 2) / .8)
+local x, y = place()
+equal(x, (600 - 1365 / 2) / .8)
+equal(y, (300 - 768 / 2) / .8)
 drag(500, 450)
 MurlootWindow.scripts.OnDragStop(MurlootWindow)
 equal(MurlootDB.position.x, 500 * .8 - 456)
 equal(MurlootDB.position.y, 450 * .8 - 360)
 
+-- A screen that is wide but not high.
+s = support.login({ screen = { 1365, 576 } })
+open()
+equal(MurlootWindow:GetScale(), .8)
+
+-- An item link typed after the command finds that item.
+s = support.login()
+open("|cffffffff|Hitem:2592::::::::20:::::|h[Wool Cloth]|h|r")
+s.wait(.2)
+assert(shows("Wool Cloth") and shows("1 item"))
+-- A command while the whole interface is hidden: nothing to type in, and the data that came meanwhile shows afterwards.
+s = support.login({ answer = { false, "DISABLED" } })
+open("wool")
+UIParent:Hide()
+s.options.answer = nil
+open("wool")
+open()
+UIParent:Show()
+assert(shows("Wool Cloth") and shows("1 item"))
+assert(MurlootWindow.raise, "over the other windows")
+
 -- Nothing in the saved table can stop the window.
-for _, saved in ipairs({ 5, "x", { position = 7, hidden = "all" }, { position = { x = "1", y = 2 }, hidden = { elite = 1 } } }) do
+for _, saved in ipairs({ 5, "x", { position = 7, hidden = "all" }, { position = { x = "1", y = 2 }, hidden = { elite = 1 } },
+    { position = { x = 1, y = "2" } } }) do
     support.login({ saved = saved })
     open("linen")
     inMiddle()

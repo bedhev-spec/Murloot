@@ -62,6 +62,14 @@ for _, late in ipairs({ false, true }) do -- the client may tell a changed text 
     SlashCmdList.MURLOOT("")
     s.wait(1)
     equal(#searches, 4)
+    -- Closed in the same frame as the last key.
+    box:SetFocus()
+    box:typed("wool")
+    MurlootWindow:Hide()
+    s.wait(1)
+    equal(#searches, 4)
+    SlashCmdList.MURLOOT("")
+    equal(#searches, 5)
 
     -- The cross empties the field and leaves the player in it.
     box:ClearFocus()
@@ -69,7 +77,7 @@ for _, late in ipairs({ false, true }) do -- the client may tell a changed text 
     clear:click()
     assert(box.focused and box:GetText() == "")
     s.wait(1)
-    equal(#searches, 5)
+    equal(#searches, 6)
     assert(hint.shown and not clear.shown)
     box:press("Enter")
     assert(not box.focused)
@@ -88,7 +96,18 @@ local function lit()
     return count
 end
 equal(lit(), 9)
+for _, child in ipairs(box.parent.children) do assert(child.kind ~= "Button" or not child.shown, "nothing to clear yet") end
 box:ClearFocus()
 equal(lit(), 0)
+-- A click in the field keeps the keys there. Anywhere else, also in the game world, it gives them back to the game.
+for _, place in ipairs({ MurlootWindow, false }) do
+    box:SetFocus()
+    s.press(box)
+    s.press(box.parent)
+    assert(box.focused)
+    s.press(place or nil)
+    assert(not box.focused)
+end
+equal(box.events.GLOBAL_MOUSE_DOWN, nil) -- listens only while the player types
 
 out("ok")
