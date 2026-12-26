@@ -19,6 +19,10 @@ def problems(files):
             found.append(f'{name} uses or defines ns.{used}, which no earlier file provides')
         if re.search(r'\bns\s*\[', code):
             found.append(f'{name} hides a dependency: write ns.Name')
+        for table in re.findall(r'^\S.*\{\n(.*?)^\}', text, re.M | re.S):
+            keys = re.findall(r'^    (\w+) = ', table, re.M)
+            for key in sorted({key for key in keys if keys.count(key) > 1}):
+                found.append(f'{name} gives {key} twice in one table')
         if text.count('\n') > LONGEST:
             found.append(f'{name} has more than {LONGEST} lines')
         loaded.add(module)
@@ -27,12 +31,14 @@ def problems(files):
 
 # The check itself first: each rule must be able to fail.
 assert not problems([('A.lua', 'ns.A = {}\n'), ('B.lua', 'ns.B = ns.A -- ns.C later\n')])
+assert not problems([('A.lua', 'local a = {\n    x = 1,\n}\nlocal b = {\n    x = 1,\n}\n')])
 for case in ([('A.lua', 'ns.A = ns.B\n'), ('B.lua', 'ns.B = {}\n')],
              [('A.lua', 'ns.A = {}\nns.Other = {}\n')],
              [('A.lua', 'print("--" .. ns.B)\n')],
              [('A.lua', "print('--' .. ns.B)\n")],
              [('A.lua', "print('\"' .. ns.B .. '\"')\n")],
              [('A.lua', 'print(ns["B"])\n')],
+             [('A.lua', 'local a = {\n    x = 1,\n    y = 1,\n    x = 2,\n}\n')],
              [('A.lua', 'local x\n' * (LONGEST + 1))]):
     assert len(problems(case)) == 1, case
 
