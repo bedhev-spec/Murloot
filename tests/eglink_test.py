@@ -1,6 +1,7 @@
 """Check tools/eglink.py on the files of tests/sample/data and on small counts."""
 
 import copy
+import gzip
 from http.client import HTTPException
 import json
 from pathlib import Path
@@ -123,20 +124,25 @@ with TemporaryDirectory(prefix='murloot-eglink-') as folder:
         raise AssertionError('Accepted another license or no data')
 
 
-def cut(server):
-    """Promises 100 letters and sends 50."""
-    client, _ = server.accept()
-    with client:
-        client.recv(9999)
-        client.sendall(b'HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n' + b'x' * 50)
+def download(body, size, *headers):
+    """What web.text makes of an answer that promises size bytes."""
+    def answer():
+        client, _ = server.accept()
+        with client:
+            assert b'Accept-Encoding: gzip' in client.recv(9999)
+            client.sendall('\r\n'.join(('HTTP/1.1 200 OK', f'Content-Length: {size}', *headers, '', '')).encode() + body)
+
+    with socket.create_server(('127.0.0.1', 0)) as server:
+        threading.Thread(target=answer, daemon=True).start()
+        return web.text(f'http://127.0.0.1:{server.getsockname()[1]}/')
 
 
-with socket.create_server(('127.0.0.1', 0)) as server:
-    threading.Thread(target=cut, args=(server,), daemon=True).start()
+PACKED, SAYS = gzip.compress('épée'.encode()), 'Content-Encoding: gzip'
+assert download('épée'.encode(), 6) == download(PACKED, len(PACKED), SAYS) == 'épée'
+for short in (b'x' * 50, 100), (PACKED[:-9], len(PACKED), SAYS), (PACKED[:-9], len(PACKED) - 9, SAYS):
     try:
-        web.text(f'http://127.0.0.1:{server.getsockname()[1]}/')
-    except HTTPException:
-        pass
-    else:
-        raise AssertionError('Accepted a download that was cut short')
+        download(*short)
+    except (HTTPException, EOFError):
+        continue
+    raise AssertionError('Accepted a download that was cut short')
 print('EG Link: sample as expected')

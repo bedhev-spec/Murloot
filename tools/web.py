@@ -1,12 +1,14 @@
 """Read the files of public repositories."""
 
+import gzip
 import json
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 
 def text(url):
-    with urlopen(url, timeout=60) as answer:
-        return answer.read().decode('utf-8')  # with a size, a text cut short would pass
+    with urlopen(Request(url, headers={'Accept-Encoding': 'gzip'}), timeout=60) as answer:  # a sixth of the size
+        found = answer.read()  # with a size, a text cut short would pass
+        return (gzip.decompress(found) if answer.headers['Content-Encoding'] == 'gzip' else found).decode('utf-8')
 
 
 def data(url, path, saved=None):
