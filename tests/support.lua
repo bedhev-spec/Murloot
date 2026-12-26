@@ -1,6 +1,6 @@
 -- A fake client for the specs. Only what the addon may call exists here; anything else is an error.
 local frames = dofile("tests/frames.lua")
-local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Drops", "Search", "Places", "Saved",
+local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Sources", "Drops", "Search", "Places", "Saved",
     "MobFilter", "Soon", "Items", "Theme", "Tip", "ScrollList", "Window", "KeyFocus", "FieldArt", "SearchBox", "ResultList",
     "ItemSheet", "WowheadLink", "DropKind", "MobSwitches", "MobList", "Detail", "Finder", "Commands" } } -- the order of Murloot.toc, checked by modules_test.py
 
@@ -30,7 +30,7 @@ setmetatable(_G, { __newindex = function(_, name, value)
     assert(support.globals[name], "new global " .. tostring(name))
     rawset(_G, name, value)
 end })
-support.globals = { SLASH_MURLOOT1 = true, MurlootDB = true, MurlootNames = true, MurlootDrops = true }
+support.globals = { SLASH_MURLOOT1 = true, MurlootDB = true, MurlootNames = true, MurlootSources = true, MurlootDrops = true }
 
 local function color(r, g, b) return { GetRGB = function() return r, g, b end } end
 support.white, support.green = color(1, 1, 1), color(0, 1, 0)
@@ -71,7 +71,7 @@ function support.login(options)
     set("HIGHLIGHT_FONT_COLOR", support.white)
     set("NORMAL_FONT_COLOR", color(1, .82, 0))
     set("GetLocale", function() return options.locale or "enUS" end)
-    MurlootNames, MurlootDrops, MurlootDB = nil, nil, nil
+    MurlootNames, MurlootSources, MurlootDrops, MurlootDB = nil, nil, nil, nil
     set("C_AddOns", {
         LoadAddOn = function(addon)
             assert(addon == "Murloot_Data")
@@ -133,6 +133,7 @@ end
 -- The small data files made by names_test.py and drops_test.py.
 function support.sample()
     dofile("tests/sample/Names.lua")
+    dofile("tests/sample/Sources.lua")
     dofile("tests/sample/Drops.lua")
 end
 

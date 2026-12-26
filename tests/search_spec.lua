@@ -64,6 +64,7 @@ for id = 1, 700 do
 end
 local many = support.loaded({ data = function()
     MurlootNames = { format = 1, items = table.concat(lines), mobs = "\n" }
+    MurlootSources = { format = 1, items = "\n" }
     MurlootDrops = { format = 1, items = table.concat(drops), mobs = "\nAAAB1\n" }
 end })
 local results = many.Search.find("red")
@@ -79,6 +80,7 @@ equal(results[101].name, "Thing Red 10") -- contains it, dropped, by name
 local twins = support.loaded({ data = function()
     MurlootNames = { format = 1, items = "\nAAACtwin|||\nAAAFtwin|||\nAAAGtome (x)|||\nAAAHtome|||\nAAAXpelt of hare|||\nAAAYpelt of pelt|||\nAAAZtwin|||\n",
         mobs = "\n" }
+    MurlootSources = { format = 1, items = "\n" }
     MurlootDrops = { format = 1, items = "\n", mobs = "\n" }
 end })
 equal(names(twins, "pelt of pelt"), "Pelt of Pelt; Pelt of Hare") -- a word typed twice still counts for "equal"

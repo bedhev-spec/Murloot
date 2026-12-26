@@ -37,7 +37,7 @@ for lines in (main, data):
     assert r'## IconTexture: Interface\AddOns\Murloot\Media\Icon' in lines
 assert '## Title: Murloot' in main
 assert '## LoadOnDemand: 1' in data and '## Dependencies: Murloot' in data
-assert [line for line in data if line and not line.startswith('#')] == ['Names.lua', 'Drops.lua']
+assert [line for line in data if line and not line.startswith('#')] == ['Names.lua', 'Sources.lua', 'Drops.lua']
 assert expected['Murloot/LICENSE'] == (ROOT / 'LICENSE').read_bytes()
 assert b'GNU GENERAL PUBLIC LICENSE' in expected['Murloot/LICENSE']
 
@@ -81,7 +81,7 @@ with TemporaryDirectory(prefix='murloot-package-') as output:
     MAIN, DATA = tocs
     other_code = sum(len(expected[f'Murloot/{line}']) for line in main if line.endswith('.lua') and line != 'Text.lua')
     full = '-' * (200_000 - other_code)  # with the other files, exactly the limit at login
-    full_data = '-' * (3_000_000 - len(expected['Murloot_Data/Names.lua']))
+    full_data = '-' * (3_000_000 - sum(len(expected[f'Murloot_Data/{name}.lua']) for name in ('Names', 'Sources')))
     for reason, name, text in (
             ('Unexpected file', 'Murloot/Stray.lua', ''),
             ('Unexpected file', 'Murloot/Media/Stray.png', ''),

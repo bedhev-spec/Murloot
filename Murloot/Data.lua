@@ -1,21 +1,22 @@
--- Loads Murloot_Data when it is first needed: names and drops are big, so nothing of them is held from login on.
+-- Loads Murloot_Data when it is first needed: names, sources and drops are big, so nothing of them is held from login on.
 local _, ns = ...
 local Data = {}
 ns.Data = Data
 local FORMAT = 1 -- of the files, set by tools/datafile.py
 
--- True once Data.names and Data.drops are there. Otherwise false and the game's reason, or no reason when the files
+-- True once Data.names, Data.sources and Data.drops are there. Otherwise false and the game's reason, or no reason when the files
 -- themselves are damaged or do not fit this version. Nothing tries again by itself, but the player can.
 function Data.load()
     if Data.names then return true end
     local loaded, reason = C_AddOns.LoadAddOn("Murloot_Data")
     if Data.names then return true end -- another addon typed /murloot while the files were loading
     if not loaded then return false, tostring(reason) end
-    local names, drops = MurlootNames, MurlootDrops
-    MurlootNames, MurlootDrops = nil, nil
+    local names, sources, drops = MurlootNames, MurlootSources, MurlootDrops
+    MurlootNames, MurlootSources, MurlootDrops = nil, nil, nil
     -- The game says "loaded" even after an error in a file, and an update can replace files while it runs.
-    if not names or not drops or names.format ~= FORMAT or drops.format ~= FORMAT then return false end
-    Data.names, Data.drops = names, drops
+    local function fits(data) return data and data.format == FORMAT end
+    if not (fits(names) and fits(sources) and fits(drops)) then return false end
+    Data.names, Data.sources, Data.drops = names, sources, drops
     return true
 end
 

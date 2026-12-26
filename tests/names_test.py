@@ -1,4 +1,5 @@
-"""Check tools/names.py on a small sample. Its result, tests/sample/Names.lua, is what the Lua specs read.
+"""Check tools/names.py and tools/sources.py on a small sample. The results, tests/sample/Names.lua and Sources.lua, are
+what the Lua specs read.
 After a wanted change of the format: python tests/names_test.py --write, then read the difference."""
 
 from pathlib import Path
@@ -7,33 +8,50 @@ import sys
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE = ROOT / 'tests/sample/Names.lua'
+SAMPLE = ROOT / 'tests/sample'
 sys.path.insert(0, str(ROOT / 'tools'))
 import datafile  # noqa: E402
 import names  # noqa: E402
+import sources  # noqa: E402
 
 TEXTS = {
     'items': ['''return {
+        [19] = {
+            [itemKeys.npcDrops_add] = {77777,643}, -- the main table has others; nothing is known of 77777
+        },
+        [40002] = {
+            [itemKeys.npcDrops_add] = {250000,54,250003},
+            [itemKeys.objectDrops_add] = {5},
+        },
+        [99998] = {
+            [itemKeys.npcDrops_add] = {40}, -- an item without a name
+        },
+    }''', '''return {
         [2589] = {
             [itemKeys.name] = "Old Name", -- a later file wins
         },
         [40000] = { -- Orb of Noh'Orahil
             [itemKeys.name] = "Orb of Noh'Orahil",
+            [itemKeys.class] = 12,
+        },
+        [40001] = {
+            [itemKeys.npcDrops] = {}, -- this table wins over the main one
+            [itemKeys.vendors_add] = {54},
         },''', '''
 [17] = {'Test Item',{},{}},
 [18] = {'Old Test |Boot',{},{}},
-[19] = {'Old Key',{},{}},
+[19] = {'Old Key',{40,589},{},{},nil,nil,0,0,1,0,nil,12,0,nil,nil},
 [873] = {'Staff of Jordan',{1,2},{}},
-[2406] = {'Pattern: Fine Leather Boots',{},{}},
+[2406] = {'Pattern: Fine Leather Boots',{6,40,116,589,250000},{},{},nil,nil,0,0,1,0,nil,9,0,nil,nil},
 [2581] = {'Heavy Linen Bandage',{},{}},
 [2589] = {'Linen Cloth',{589},{}},
 [2592] = {'Wool Cloth',{},{}},
 [2996] = {'Bolt of Linen Cloth',{},{}},
-[3685] = {'Raptor Egg',{},{}},
+[3685] = {'Raptor Egg',nil,{180},{5},nil,nil,0,0,1,0,nil,12,0,nil,nil},
 [4306] = {'Silk  Cloth',{},{}},
-[7077] = {'Heart of Fire',{},{}},
-[19019] = {'Thunderfury, Blessed Blade of the Windseeker',{},{}},
-[40001] = {'The \\'Good\\' Book',{},{}},
+[7077] = {'Heart of Fire',{9},nil,nil,nil,nil,0,0,1,0,nil,7,0,{54},nil},
+[19019] = {'Thunderfury, Blessed Blade of the Windseeker',nil,nil,nil,nil,{7787},0,0,1,0,nil,2,0,nil,nil},
+[40001] = {'The \\'Good\\' Book',{6},{},{}},
 [40002] = {'The Butcher',{},{}},
 '''],
     'itemsFr': ['''[873] = "Bâton de Jordan",
@@ -111,15 +129,18 @@ TEXTS = {
   THE_BARROW_DEEPS = 16871, -- new in Forever
 '''],
 }
+sources.MANY = 4
 fields = names.build(TEXTS, looted={589, 40, 116, 68, 250000, 250003, 250004, 250005}, dropped={2589, 873, 18})
 
 with TemporaryDirectory(prefix='murloot-names-') as folder:
-    path = SAMPLE if '--write' in sys.argv else Path(folder) / 'Names.lua'
-    datafile.write(path, ('Sample made by tests/names_test.py.',), 'MurlootNames', fields)
-    text = path.read_text(encoding='utf-8')
-assert text == SAMPLE.read_text(encoding='utf-8'), 'The result changed. See the top of this file.'
+    made = []
+    for name, data in zip(('Names', 'Sources'), fields):
+        path = (SAMPLE if '--write' in sys.argv else Path(folder)) / f'{name}.lua'
+        datafile.write(path, ('Sample made by tests/names_test.py.',), f'Murloot{name}', data)
+        made.append(path.read_text(encoding='utf-8'))
+        assert made[-1] == (SAMPLE / f'{name}.lua').read_text(encoding='utf-8'), 'The result changed. See the top of this file.'
 
-items, mobs = datafile.rows(text, 'items'), datafile.rows(text, 'mobs')
+items, mobs = datafile.rows(made[0], 'items'), datafile.rows(made[0], 'mobs')
 assert items == {
     18: "old test boot|||",  # a developer's word, but a mob dropped it; Test Item is left out
     19: 'old key|||',
@@ -143,6 +164,7 @@ assert mobs == {
     8: 'Late Level||20|21|16871',  # the main table knows its rank, normal, but no level and no zone
     9: 'Shadowforge Guard||50|51|1584|3',  # that city is inside Blackrock Depths
     40: 'Kobold Miner|Mineur kobold|6|7|12',
+    54: 'Corina Steele||10|10|12',  # friendly and never looted, but a source of an item without a drop
     68: 'Stormwind, City {Guard}||55|55|1519|2',  # friendly, but looted; its name holds the signs of a table
     116: 'Defias Bandit||7|10|12|4',  # the same name in French
     589: 'Defias Pillager|Pilleur défias|14|15|40|1',  # the main table wins
@@ -152,6 +174,24 @@ assert mobs == {
     250004: 'Whole Newcomer||60|61|16871|2',  # a later file wins, field by field
     250005: 'No Real Level||||16871|?',
 }, mobs
+
+# Each way once, then the mobs: elite ones, normal ones, those of unknown rank, those without a name.
+def coded(ways, *ids):
+    return ways + ''.join(map(datafile.code, ids))
+
+
+assert datafile.rows(made[1], 'items') == {
+    19: coded('q', 589, 643, 40),
+    2406: '1-15',  # too many mobs: their levels, and one of them has none
+    3685: 'ocq',
+    7077: coded('v', 9),
+    19019: 'r',
+    40000: 'q',
+    40001: 'v',
+    40002: coded('o', 54, 250003, 250000),
+}, made[1]
+# A few far away levels do not stretch the range of many mobs.
+assert sources.levels([('', '', str(level), str(level + 1)) for level in (1, *range(20, 30), 60)]) == '20-30'
 
 # Another form of a source stops the build, and so does a line with a table that never closes.
 fewer = {**TEXTS, 'mobs': TEXTS['mobs'][:2] + [TEXTS['mobs'][2].replace('\n[', '\n [')]}
@@ -196,9 +236,14 @@ with TemporaryDirectory(prefix='murloot-save-') as folder:
 # No mob has two dungeons, and none of the list is lost from the committed names.
 assert len(names.SUMMONED_IN) == sum(map(len, names.SUMMONED.values()))
 # The committed names were made by these tools, and the game puts back the capitals that names.py left out.
-made = (ROOT / 'Murloot_Data/Names.lua').read_text(encoding='utf-8')
-assert f'\n    format = {datafile.FORMAT},\n' in made and names.COMMIT in made.split('MurlootNames')[0]
-committed = datafile.rows(made, 'mobs')
+made = {name: (ROOT / f'Murloot_Data/{name}.lua').read_text(encoding='utf-8') for name in ('Names', 'Sources')}
+for name, text in made.items():
+    assert f'\n    format = {datafile.FORMAT},\n' in text and names.COMMIT in text.split(f'Murloot{name}')[0]
+committed = datafile.rows(made['Names'], 'mobs')
+# Both files come from the same run: every mob of a source has a line, every item a name.
+ways, items = datafile.rows(made['Sources'], 'items'), datafile.rows(made['Names'], 'items')
+listed = {datafile.number(code) for line in ways.values() for code in re.findall('[A-Z]{4}', line)}
+assert ways.keys() <= items.keys() and listed <= committed.keys()
 assert all(committed[key].split('|')[4] == str(area) for key, area in names.SUMMONED_IN.items())
 small = re.search(r'local small = \{(.*?)\}', (ROOT / 'Murloot/Names.lua').read_text(encoding='utf-8'), re.S)[1]
 assert set(re.findall(r'\w+(?="?\]? = true)', small)) == names.SMALL

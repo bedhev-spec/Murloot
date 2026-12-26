@@ -1,0 +1,24 @@
+-- Where an item comes from when nobody has recorded its drop yet, as QuestieDB knows it: mobs without a chance, and other ways.
+local _, ns = ...
+local Data, Lines = ns.Data, ns.Lines
+local Sources = {}
+ns.Sources = Sources
+
+-- The letters of tools/sources.py, as entries of Text.
+local names = { v = "vendor", r = "reward", o = "object", c = "inside", q = "questItem" }
+local sure = { vendor = true, reward = true }
+
+-- Like Drops.item, but unknown = true and no drops; codes has the likeliest mob first and can be empty.
+-- ways: the other ways, surest first. way: the one to name before the mobs, or nil. world = { low, high } stands for many mobs.
+function Sources.item(code)
+    local line = Lines.get(Data.sources.items, code)
+    if not line then return nil end
+    local item = { unknown = true, codes = {}, drops = {}, ways = {} }
+    local letters, low, high, mobs = line:match("^(%l*)(%d*)-?(%d*)(%u*)$")
+    for letter in letters:gmatch(".") do item.ways[#item.ways + 1] = names[letter] end
+    for mob in mobs:gmatch("%u%u%u%u") do item.codes[#item.codes + 1] = mob end
+    if low ~= "" then item.world = { low = tonumber(low), high = tonumber(high) } end
+    local first = item.ways[1]
+    if sure[first] or #item.codes == 0 and not (item.world and first == "questItem") then item.way = first end
+    return item
+end

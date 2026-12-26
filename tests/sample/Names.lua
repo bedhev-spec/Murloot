@@ -26,6 +26,7 @@ AAAHHalf Level||||12
 AAAILate Level||20|21|16871
 AAAJShadowforge Guard||50|51|1584|3
 AABOKobold Miner|Mineur kobold|6|7|12
+AACCCorina Steele||10|10|12
 AACQStormwind, City {Guard}||55|55|1519|2
 AAEMDefias Bandit||7|10|12|4
 AAWRDefias Pillager|Pilleur défias|14|15|40|1
