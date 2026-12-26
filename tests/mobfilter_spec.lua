@@ -118,6 +118,13 @@ assert(note("Les 2 monstres qui le donnent sont cachés (Élite).\nCochez la cas
 open("baton", { saved = { hidden = { elite = true } }, data = support.sample })
 assert(note("1 hidden"))
 
+-- Mobs without a recorded drop have switches too, but none of them is the best.
+open("old key", { saved = { hidden = { elite = true } }, data = support.sample })
+assert(note("2 hidden"))
+equal(mobs(), "Kobold Miner")
+flip("elite")
+equal(mobs(), "Defias Pillager, Sneed, Kobold Miner")
+
 -- 718 mobs: each is read once when a switch goes off, then only the rows on screen.
 local function silk()
     support.sample()

@@ -72,31 +72,33 @@ local function draw()
     local left = places and #places or #item.codes
     local gone = #item.codes - left
     if gone > 0 then
-        local best = left > 0 and not item.world and places[1] ~= 1
+        local best = left > 0 and not (item.world or item.unknown) and places[1] ~= 1
         note:SetText(Format.count(gone, Text.hiddenOne, Text.hidden) .. (best and Text.bestToo or ""))
     else
-        note:SetText((item.world or #item.codes == 1) and "" or Text.order)
+        note:SetText((item.world or item.unknown or #item.codes == 1) and "" or Text.order)
     end
     note:SetTextColor(Theme.rgb(gone > 0 and "caption" or "muted"))
     message:SetText(left == 0 and allHidden() or "")
     list.show(left)
 end
 
--- shown: from Drops.item, or false when the data has no drop of the item.
+-- shown: from Drops.of, false when nothing is known of the item.
 function MobList.show(shown)
     list.show(0) -- the game paints rows again by itself when the list changes size: never those of another item
     item = shown
-    columns:SetShown(item ~= false)
-    list.setShown(item ~= false)
-    message:SetPoint("TOPLEFT", 10, item and -90 or -58)
-    if not item then
-        heading:SetText(Text.noDrop)
+    local mobs = item and #item.codes > 0
+    columns:SetShown(mobs)
+    list.setShown(mobs)
+    message:SetPoint("TOPLEFT", 10, mobs and -90 or -58)
+    if not mobs then
+        local told = item and item.world -- by DropKind
+        heading:SetText(told and "" or item and Text.from or Text.noDrop)
         note:SetText("")
-        message:SetText(Text.noDropHelp)
+        message:SetText(told and "" or item and Format.ways(item) or Text.noDropHelp)
         return
     end
-    heading:SetText(item.world and Text.recorded:format(Format.number(#item.codes)) or
-        Format.count(#item.codes, Text.byOne, Text.by))
+    heading:SetText(item.unknown and Format.count(#item.codes, Text.mayOne, Text.may) or
+        item.world and Text.recorded:format(Format.number(#item.codes)) or Format.count(#item.codes, Text.byOne, Text.by))
     MobSwitches.show(item)
     draw()
 end

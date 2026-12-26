@@ -106,6 +106,25 @@ assert(support.find("Environ 1 fois sur 420 monstres tués. Beaucoup de monstres
 equal(mob(mobs()[1]), "gold | Pilleur défias | Niveau 14-15 · Westfall | 0,3" .. SPACE .. "% ? | 312")
 equal(mob(mobs()[3]), "silver | Defias Bandit | Rare · Niveau 8-9 | 0,2" .. SPACE .. "% ? | 500")
 
+-- Without a recorded drop: the mobs that may drop it, with their looted corpses and no chance.
+open("old key")
+assert(support.find("Chance unknown", side()) and support.find("3 mobs may drop it") and not support.find("surest first"))
+assert(support.find("These mobs can drop it, but nobody has recorded it yet.\nQuest item"))
+equal(mob(mobs()[1]), "gold | Defias Pillager | Level 14-15 · Westfall | ? | 312")
+equal(mob(mobs()[2]), "gold | Sneed | Level 20 · The Deadmines | ? | 0")
+equal(mob(mobs()[3]), "- | Kobold Miner | Level 6-7 · Elwynn Forest | ? | 412")
+open("heart", { locale = "frFR" })
+assert(support.find("1 monstre peut le donner") and support.find("Ces monstres peuvent le donner, mais personne ne l'a encore relevé.\nVendu par un marchand"))
+-- Too many of them: their levels only, and no list.
+open("fine leather")
+assert(support.find("Chance unknown", side()) and support.find("· Mobs of level 1 to 15"))
+assert(support.find("These mobs can drop it, but nobody has recorded it yet."))
+assert(not support.find("No recorded drop", side()) and not support.find("Where it comes from") and not support.find("Looted"))
+-- No mob: the other ways.
+open("raptor egg")
+assert(support.find("Where it comes from") and support.find("Chest, plant or vein · Inside another item · Quest item"))
+assert(not support.find("Chance unknown") and not support.find("Looted"))
+
 -- The link is shown selected and cannot be changed; news from the game leaves it open, another item closes it.
 open("linen", nil, "Linen Cloth")
 local link = support.find("Wowhead link")

@@ -41,6 +41,18 @@ s, found = open("wool", { locale = "frFR" })
 equal(text(found[1]), "Etoffe de laine | Wool Cloth | Mineur kobold | Elwynn Forest | 0,7" .. SPACE .. "% | +1")
 assert(support.find("1 objet"))
 
+-- Without a recorded drop: the mobs that may drop it, or where it comes from. A chance is never invented.
+s, found = open("old key")
+equal(text(found[1]), "Old Key | Defias Pillager | Westfall | ? | +2")
+equal(found[1].chance.color[1], 188 / 255)
+s, found = open("fine leather", { locale = "frFR" })
+equal(text(found[1]), "Patron" .. SPACE .. ": Bottes en cuir fin | Pattern: Fine Leather Boots | Beaucoup de monstres | Monstres de niveau 1 à 15 | ?")
+for typed, best in pairs({ heart = "Heart of Fire | Sold by a vendor", raptor = "Raptor Egg | Chest, plant or vein",
+    thunderfury = "Thunderfury, Blessed Blade of the Windseeker | Quest reward", ["orb of"] = "Orb of Noh'Orahil | Quest item" }) do
+    s, found = open(typed)
+    equal(text(found[1]), best)
+end
+
 -- The counts behind a chance are under the mouse; the row stays lit and lets the click through.
 local function tip(row)
     for _, child in ipairs(row.children) do
@@ -61,6 +73,12 @@ equal(tip(found[1]), "Little data: 10 drops on 10 looted corpses. The real chanc
 equal(tip(found[2]), nil)
 s, found = open("wool")
 equal(tip(found[1]), "3 drops on 412 looted corpses.")
+s, found = open("old key")
+equal(tip(found[1]), "Chance unknown. No drop recorded on 312 looted corpses.")
+s, found = open("fine leather")
+equal(tip(found[1]), "These mobs can drop it, but nobody has recorded it yet.")
+s, found = open("heart")
+equal(tip(found[1]), nil)
 s, found = open("baton", { locale = "frFR" })
 equal(tip(found[1]), "3 obtenus sur environ 1" .. SPACE .. "247 monstres tués de ces niveaux.")
 s, found = open("old test")
