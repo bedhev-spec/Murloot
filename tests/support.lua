@@ -1,5 +1,6 @@
 -- A fake client for the specs. Only what the addon may call exists here; anything else is an error.
-local support = { files = { "Text", "Data", "Commands" } } -- the order of Murloot.toc, checked by modules_test.py
+local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Drops", "Places",
+    "Commands" } } -- the order of Murloot.toc, checked by modules_test.py
 
 -- Every module but one, with its entries, in one flat table.
 local function contents(ns, except)
@@ -27,13 +28,15 @@ setmetatable(_G, { __newindex = function(_, name, value)
     assert(support.globals[name], "new global " .. tostring(name))
     rawset(_G, name, value)
 end })
-support.globals = { SLASH_MURLOOT1 = true, SlashCmdList = true, ADDON_DISABLED = true, GetLocale = true, C_AddOns = true }
+support.globals = { SLASH_MURLOOT1 = true, SlashCmdList = true, ADDON_DISABLED = true, GetLocale = true, C_AddOns = true,
+    C_Map = true, MurlootNames = true, MurlootDrops = true }
 
--- Starts a fresh session and loads the addon like the game at login. options: locale, answer = { loaded, reason }.
+-- Starts a fresh session and loads the addon like the game at login.
+-- options: locale, answer = { loaded, reason }, data = function that does what the files of Murloot_Data do.
 function support.login(options)
     options = options or {}
     local session = { chat = {}, loads = 0, ns = {} }
-    SlashCmdList = {}
+    SlashCmdList, MurlootNames, MurlootDrops = {}, nil, nil
     ADDON_DISABLED = "Disabled"
     function GetLocale() return options.locale or "enUS" end
     function print(text) session.chat[#session.chat + 1] = text end
@@ -46,11 +49,33 @@ function support.login(options)
             assert(addon == "Murloot_Data")
             session.loads = session.loads + 1
             local answer = options.answer or { true }
+            -- The game runs the files at the first load only.
+            if answer[1] and not session.ran then
+                session.ran = true;
+                (options.data or support.sample)()
+            end
             return answer[1], answer[2]
         end,
     }
+    C_Map = {
+        GetMapInfo = function(map) return ({ [1436] = { name = "Westfall" }, [1433] = { name = "" } })[map] end,
+        GetAreaInfo = function(area) return ({ [12] = "Elwynn Forest" })[area] end,
+    }
     for _, file in ipairs(support.files) do loadModule(file, session.ns) end
     return session
+end
+
+-- The small data files made by names_test.py and drops_test.py.
+function support.sample()
+    dofile("tests/sample/Names.lua")
+    dofile("tests/sample/Drops.lua")
+end
+
+-- A session with the data already loaded.
+function support.loaded(options)
+    local session = support.login(options)
+    assert(session.ns.Data.load())
+    return session.ns, session
 end
 
 function support.equal(got, expected)

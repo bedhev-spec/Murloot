@@ -1,0 +1,51 @@
+-- The mobs of an item, their chances and places, and world drops.
+local out = print
+local support = dofile("tests/support.lua")
+local equal = support.equal
+local ns = support.loaded()
+local Drops, code = ns.Drops, ns.Lines.code
+local function near(got, expected) assert(math.abs(got - expected) < 1e-9, got) end
+
+equal(Drops.item(code(4306)), nil) -- in the names, never dropped
+
+local linen = Drops.item(code(2589))
+equal(#linen.codes, 3)
+equal(linen.world, nil)
+local best = Drops.mob(linen.codes[1], linen.drops[1])
+equal(best.name, "New Mob") -- only the drop source names it
+equal(best.weak, true) -- 10 corpses
+near(best.chance, 1)
+local pillager = Drops.mob(linen.codes[2], linen.drops[2])
+equal(pillager.name, "Defias Pillager")
+equal(pillager.drops, 94)
+equal(pillager.opened, 312)
+equal(pillager.weak, false)
+near(pillager.chance, .93 * 94 / 312) -- 7% of the kills had no loot
+equal(pillager.low, 14); equal(pillager.high, 15); equal(pillager.map, 1436)
+local miner = Drops.mob(linen.codes[3], linen.drops[3])
+near(miner.chance, 40 / 412)
+equal(miner.low, 6); equal(miner.high, 7); equal(miner.map, nil); equal(miner.area, 12) -- from the names file
+
+local wool = Drops.item(code(2592))
+equal(Drops.mob(wool.codes[1], wool.drops[1]).weak, false) -- 3 drops on 412 corpses is enough
+equal(Drops.mob(wool.codes[1], 2).weak, true) -- 2 drops never are
+
+local unknown = Drops.item(code(250100))
+local mob = Drops.mob(unknown.codes[1], unknown.drops[1])
+equal(mob.name, nil); equal(mob.high, nil); equal(mob.map, nil); equal(mob.area, nil)
+
+local staff = Drops.item(code(873))
+equal(#staff.codes, 3)
+equal(staff.world.low, 6); equal(staff.world.high, 15)
+equal(staff.world.drops, 3); equal(staff.world.kills, 1247)
+near(staff.world.chance, 3 / 1247)
+
+local Places = ns.Places
+equal(Places.name(pillager), "Westfall")
+equal(Places.name(miner), "Elwynn Forest")
+equal(Places.name({ map = 1433 }), nil) -- the game has no name for it
+equal(Places.name({ map = 5, area = 12 }), "Elwynn Forest") -- a map the game does not know
+equal(Places.name({ area = 7 }), nil)
+equal(Places.name({}), nil)
+
+out("ok")
