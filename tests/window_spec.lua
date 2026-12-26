@@ -27,6 +27,8 @@ equal(s.loads, 1)
 local rows = 0
 for place = made + 1, #s.frames do if s.frames[place].kind == "Button" then rows = rows + 1 end end
 equal(rows, 1) -- the row of the one result
+s.ns.Data.mobs = function() error("the mobs are counted again") end
+open()
 
 -- Escape: from the game, and from the field.
 equal(#UISpecialFrames, 1)
@@ -82,6 +84,10 @@ MurlootWindow.scripts.OnDragStop(MurlootWindow) -- the game may tell it after th
 equal(MurlootDB.position.x, 600 - 1365 / 2)
 open() -- only the saved place counts, not the one the game gave while it moved
 equal(MurlootWindow:span(1), 600 - 1100 / 2)
+MurlootWindow:Hide()
+UIParent:SetSize(912, 720) -- another size of the screen, chosen while the game runs
+open()
+equal(MurlootWindow:span(1), 912 / 2 + (600 - 1365 / 2) / .8 - 1100 / 2)
 
 s = support.login({ saved = MurlootDB, screen = { 912, 720 } })
 open()

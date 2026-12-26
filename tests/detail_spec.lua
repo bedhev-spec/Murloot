@@ -157,6 +157,13 @@ local _, headTop = support.find("No recorded drop", side()):span(2)
 equal(headTop - helpTop, 58) -- close under the title: there are no columns between
 choose("Cloth Linen")
 equal(state(), "- columns 2 -")
+for _, child in ipairs(mobs()[1].children) do -- the row of another item before
+    if child.kind == "Frame" then
+        child:enter()
+        equal(GameTooltip.text, "94 drops on 312 looted corpses.")
+        child:leave()
+    end
+end
 for _, frame in ipairs(s.frames) do
     if frame.group == "elite" then
         frame:enter()
