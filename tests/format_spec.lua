@@ -27,6 +27,28 @@ equal(en.oneIn(1 / 123456), "120,000")
 
 equal(en.levels(14, 15), "14-15")
 equal(en.levels(60, 60), "60")
+equal(en.mobLevels(6, 15), "Mobs of level 6 to 15")
+equal(fr.mobLevels(6, 6), "Monstres de niveau 6")
+
+equal(en.small(.0204), "2.0%")
+equal(en.small(.00238), "0.24%")
+equal(fr.small(.000489), "0,05" .. SPACE .. "%")
+equal(en.small(.00001), "<0.01%")
+
+equal(en.day("2026-12-26"), "26 December 2026")
+equal(fr.day("2027-01-05"), "5 janvier 2027")
+
+equal(en.count(0, "1 mob", "%s mobs"), "0 mobs")
+equal(en.count(1, "1 mob", "%s mobs"), "1 mob")
+equal(en.count(1200, "1 mob", "%s mobs"), "1,200 mobs")
+
+local mob = { drops = 94, opened = 1312, chance = .0716, weak = false }
+equal(en.chance(mob), "7.2%")
+equal(en.tally(mob), "94 drops on 1,312 looted corpses.")
+mob.weak, mob.drops, mob.opened = true, 1, 1
+equal(en.chance(mob), "7.2% ?")
+equal(fr.tally(mob), "Peu de données : 1 obtenu sur 1 corps fouillé. La vraie chance peut être très différente.")
+equal(en.worldTally({ drops = 1, kills = 2045 }), "1 drop on about 2,045 kills of mobs of these levels.")
 
 local fold = support.login().ns.Fold.text
 equal(fold("ÉTOFFE de Lin"), "etoffe de lin")

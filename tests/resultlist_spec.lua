@@ -1,0 +1,128 @@
+-- The rows of the items found, in both languages, the item chosen, and how rows are used again.
+local out = print
+local support = dofile("tests/support.lua")
+local equal = support.equal
+local SPACE = "\194\160"
+
+local function rows(s)
+    local found = {}
+    for _, frame in ipairs(s.frames) do
+        if frame.kind == "Button" and frame.result and frame:IsVisible() then found[#found + 1] = frame end
+    end
+    table.sort(found, function(a, b) return a:span(2) > b:span(2) end)
+    return found
+end
+local function open(typed, options)
+    local s = support.login(options)
+    SlashCmdList.MURLOOT(typed)
+    s.wait(.2)
+    return s, rows(s)
+end
+-- The texts of a row, column after column.
+local function text(row)
+    local shown = {}
+    for _, child in ipairs(row.children) do
+        if child.kind == "FontString" and child.text ~= "" then shown[#shown + 1] = child.text end
+    end
+    return table.concat(shown, " | ")
+end
+
+local s, found = open("linen")
+equal(text(found[1]), "Linen Cloth | New Mob | 100% ? | +2")
+equal(text(found[2]), "Bolt of Linen Cloth | No recorded drop")
+equal(text(found[3]), "Heavy Linen Bandage | No recorded drop")
+equal(#found, 3)
+for _, head in ipairs({ "3 items", "Item", "Drops best from", "Chance", "Others" }) do assert(support.find(head), head) end
+
+-- The name of the other language stands under the name when only that one was typed. A world drop has no best mob.
+s, found = open("baton")
+equal(text(found[1]), "Staff of Jordan | Bâton de Jordan | World drop | Mobs of level 6 to 15 | 0.24%")
+s, found = open("wool", { locale = "frFR" })
+equal(text(found[1]), "Etoffe de laine | Wool Cloth | Mineur kobold | Elwynn Forest | 0,7" .. SPACE .. "% | +1")
+assert(support.find("1 objet"))
+
+-- The counts behind a chance are under the mouse; the row stays lit and lets the click through.
+local function tip(row)
+    for _, child in ipairs(row.children) do
+        if child.kind == "Frame" then
+            child:enter()
+            equal(row.locked, true)
+            equal(child.setmouseclickenabled, false)
+            local shown = GameTooltip.text
+            child:leave()
+            equal(row.locked, nil)
+            equal(GameTooltip.text, nil)
+            return shown
+        end
+    end
+end
+s, found = open("linen")
+equal(tip(found[1]), "Little data: 10 drops on 10 looted corpses. The real chance can be very different.")
+equal(tip(found[2]), nil)
+s, found = open("wool")
+equal(tip(found[1]), "3 drops on 412 looted corpses.")
+s, found = open("baton", { locale = "frFR" })
+equal(tip(found[1]), "3 obtenus sur environ 1" .. SPACE .. "247 monstres tués de ces niveaux.")
+s, found = open("old test")
+equal(tip(found[1]), "Little data: 1 drop on 1 looted corpse. The real chance can be very different.")
+
+-- Nothing found, too little typed: words instead of rows, and no column names.
+s = open("zzz")
+assert(support.find("No item has this name.") and support.find("0 items") and not support.find("Chance"))
+s = open("z")
+assert(support.find("Type at least 2 letters of an item name.\nEnglish and French both work.") and not support.find("0 items"))
+
+-- The chosen row is the only one marked, and it stays chosen while the item is found.
+s, found = open("linen")
+local function chosen()
+    local marked = {}
+    for _, row in ipairs(rows(s)) do
+        assert(row.plate.shown ~= row.chosen.shown)
+        if row.chosen.shown then marked[#marked + 1] = row.result.name end
+    end
+    return table.concat(marked, ",")
+end
+equal(chosen(), "")
+found[2]:click()
+equal(chosen(), "Bolt of Linen Cloth")
+local box
+for _, frame in ipairs(s.frames) do box = box or frame.kind == "EditBox" and frame end
+box:SetFocus()
+box:typed("linen cloth")
+s.wait(.2)
+equal(chosen(), "Bolt of Linen Cloth")
+box:typed("silk")
+s.wait(.2)
+assert(support.find("Choose an item to see its sheet\nand every mob that drops it."))
+box:typed("linen")
+s.wait(.2)
+equal(chosen(), "")
+
+-- 1,000 items: 200 results in the rows that fit, used again when the list moves or changes.
+local function many()
+    support.sample()
+    local lines = {}
+    for id = 1, 1000 do lines[id] = support.code(id) .. ("cloth %04d|||"):format(id) end
+    MurlootNames.items, MurlootDrops.items = "\n" .. table.concat(lines, "\n") .. "\n", "\n"
+end
+s, found = open("cloth", { data = many })
+assert(support.find("First 200 items. Type more letters."))
+equal(#found, 12)
+equal(found[1].result.name, "Cloth 0001")
+local made = #s.frames
+local list = found[1].parent
+for first = 1, 189, 4 do
+    list:scrollTo(first)
+    for place, row in ipairs(rows(s)) do equal(row.result.name, ("Cloth %04d"):format(first + place - 1)) end
+end
+equal(rows(s)[12].result.name, "Cloth 0200")
+for _, frame in ipairs(s.frames) do box = frame.kind == "EditBox" and frame.parent.width == 470 and frame or box end
+box:SetFocus()
+for _, typed in ipairs({ "cloth 1", "cloth 0", "zzz", "cloth" }) do
+    box:typed(typed)
+    s.wait(.2)
+end
+equal(rows(s)[1].result.name, "Cloth 0001") -- back at the top
+assert(#s.frames <= made + 2, "rows are made for the screen only")
+
+out("ok")

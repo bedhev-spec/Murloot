@@ -92,6 +92,7 @@ with TemporaryDirectory(prefix='murloot-package-') as output:
             ('exactly the fields', MAIN, '\n'.join(main + ['## Dependencies: Murloot_Data'])),
             ('exactly the fields', MAIN, '\n'.join(main + ['##LoadOnDemand:1'])),
             ('exactly the fields', DATA, '\n'.join(data + ['## LoadWith: Murloot'])),
+            ('exactly the fields', DATA, '\n'.join(data + ['## SavedVariables: MurlootDB'])),
             ('must load on demand', DATA, '\n'.join(data).replace('LoadOnDemand: 1', 'LoadOnDemand: 0')),
             ('Invalid TOC entry', MAIN, '\n'.join(main + ['Sub/Text.lua'])),
             ('Expected regular file', MAIN, '\n'.join(main + ['Missing.lua'])),

@@ -12,7 +12,7 @@ FIELDS = {'Interface', 'Title', 'Version', 'Notes', 'Notes-frFR', 'IconTexture'}
 # Folder -> its exact TOC fields, and its files outside the TOC. Anything else is an error: a field such as LoadWith
 # would load the data at login.
 ADDONS = {
-    'Murloot': (FIELDS | {'X-License'}, ('LICENSE', 'Media/Icon.tga', 'Media/Minimap.tga')),
+    'Murloot': (FIELDS | {'X-License', 'SavedVariables'}, ('LICENSE', 'Media/Icon.tga', 'Media/Minimap.tga')),
     'Murloot_Data': (FIELDS | {'Dependencies', 'LoadOnDemand'}, ('LICENSE-DATA',)),
 }
 # Bytes of Lua. Murloot loads at every login, so bigger things belong in Murloot_Data. Raise neither without approval.

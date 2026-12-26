@@ -5,6 +5,7 @@
 ## Notes-frFR: Tapez un nom d'objet en français ou en anglais et voyez où l'obtenir.
 ## IconTexture: Interface\AddOns\Murloot\Media\Icon
 ## X-License: GPL-3.0
+## SavedVariables: MurlootDB
 Text.lua
 Format.lua
 Fold.lua
@@ -14,5 +15,22 @@ Names.lua
 Drops.lua
 Search.lua
 Places.lua
-ChatList.lua
+Saved.lua
+MobFilter.lua
+Soon.lua
+Items.lua
+Theme.lua
+Tip.lua
+ScrollList.lua
+Window.lua
+FieldArt.lua
+SearchBox.lua
+ResultList.lua
+ItemSheet.lua
+WowheadLink.lua
+DropKind.lua
+MobSwitches.lua
+MobList.lua
+Detail.lua
+Finder.lua
 Commands.lua

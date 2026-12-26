@@ -8,12 +8,15 @@ local function values(text)
     return table.concat(found)
 end
 
+-- The same word in both languages.
+local same = { chance = true, boss = true, rare = true }
+
 local en, fr = support.login({ locale = "enUS" }).ns.Text, support.login({ locale = "frFR" }).ns.Text
 for key, text in pairs(en) do
-    assert(fr[key] and fr[key] ~= text, "no French text for " .. key)
+    assert(fr[key] and (fr[key] ~= text) ~= (same[key] or false), "no French text for " .. key)
     support.equal(values(fr[key]), values(text))
 end
 for key in pairs(fr) do assert(en[key], "no English text for " .. key) end
-support.equal(support.login({ locale = "deDE" }).ns.Text.usage, en.usage)
+support.equal(support.login({ locale = "deDE" }).ns.Text.hint, en.hint)
 
 out("ok")

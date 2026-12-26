@@ -1,5 +1,6 @@
 -- Numbers as the player reads them, in the client's language.
 local _, ns = ...
+local Text = ns.Text
 local Format = {}
 ns.Format = Format
 local french = GetLocale() == "frFR"
@@ -31,4 +32,41 @@ end
 
 function Format.levels(low, high)
     return low == high and tostring(low) or low .. "-" .. high
+end
+
+-- The chance of a world drop, which can be tiny: .000489 -> "0.05%".
+function Format.small(chance)
+    local value = chance * 100
+    local text = value >= 1 and ("%.1f"):format(value) or value >= .01 and ("%.2f"):format(value) or "<0.01"
+    if french then return (text:gsub("%.", ",")) .. "\194\160%" end
+    return text .. "%"
+end
+
+-- "2026-12-26" -> "26 December 2026"
+function Format.day(date)
+    local year, month, day = date:match("^(%d+)-(%d+)-(%d+)$")
+    local names = Text.months:gmatch("%S+")
+    for _ = 2, tonumber(month) do names() end
+    return tonumber(day) .. " " .. names() .. " " .. year
+end
+
+-- "1 drop" or "12 drops", from the two texts for one and for more.
+function Format.count(value, one, more)
+    return value == 1 and one or more:format(Format.number(value))
+end
+
+function Format.mobLevels(low, high)
+    return low == high and Text.worldLevel:format(low) or Text.worldLevels:format(low, high)
+end
+
+-- The chance of a mob of Drops.mob, with a "?" when little data stands behind it.
+function Format.chance(mob) return Format.percent(mob.chance) .. (mob.weak and " ?" or "") end
+
+-- The counts behind a chance, for the text under the mouse.
+function Format.tally(mob)
+    return (mob.weak and Text.weak or Text.tally):format(Format.count(mob.drops, Text.dropOne, Text.drops),
+        Format.count(mob.opened, Text.corpseOne, Text.corpses))
+end
+function Format.worldTally(world)
+    return Text.worldTip:format(Format.count(world.drops, Text.dropOne, Text.drops), Format.number(world.kills))
 end
