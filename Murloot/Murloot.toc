@@ -6,5 +6,13 @@
 ## IconTexture: Interface\AddOns\Murloot\Media\Icon
 ## X-License: GPL-3.0
 Text.lua
+Format.lua
+Fold.lua
+Lines.lua
 Data.lua
+Names.lua
+Drops.lua
+Search.lua
+Places.lua
+ChatList.lua
 Commands.lua

@@ -1,0 +1,52 @@
+{
+  "attribution": "Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables",
+  "built": 1798305814,
+  "license": "CC-BY-SA-4.0",
+  "submissions": 3,
+  "imports": [
+    {"id": "sample", "name": "Sample source", "url": "https://example.com/sample", "copyright": "Copyright (c) Sample", "license": "MIT", "notice": "First line\r\nSecond line"}
+  ],
+  "mobs": {
+    "589": {
+      "name": "Defias Pillager", "minLevel": 14, "maxLevel": 15, "maps": {"1436": 90, "1440": 2},
+      "buckets": {
+        "1": {"kills": 300, "lootable": 280, "opened": 212, "items": {"2589": {"drops": 60, "qty": 90}, "873": {"drops": 1, "qty": 1}}},
+        "5": {"kills": 100, "lootable": 92, "opened": 100, "items": {"2589": {"drops": 34, "qty": 34}}}
+      }
+    },
+    "40": {
+      "buckets": {
+        "1": {"kills": 412, "lootable": 412, "opened": 412, "items": {"2589": {"drops": 40, "qty": 40}, "873": {"drops": 1, "qty": 1}, "2592": {"drops": 3, "qty": 3}}}
+      }
+    },
+    "116": {
+      "name": "Defias Bandit", "minLevel": 8, "maxLevel": 9, "maps": {"1433": 12},
+      "buckets": {
+        "1": {"kills": 500, "lootable": 500, "opened": 500, "items": {"873": {"drops": 1, "qty": 1}}}
+      }
+    },
+    "68": {
+      "name": "Stormwind City Guard",
+      "buckets": {
+        "1": {"kills": 1, "lootable": 1, "opened": 1, "items": {"2592": {"drops": 1, "qty": 1}, "18": {"drops": 1, "qty": 1}}}
+      }
+    },
+    "250000": {
+      "name": "New |[[Mob]]",
+      "buckets": {
+        "1": {"kills": 10, "lootable": 10, "opened": 10, "items": {"2589": {"drops": 10, "qty": 10}}}
+      }
+    },
+    "250001": {
+      "buckets": {
+        "1": {"kills": 3, "lootable": 3, "opened": 3, "items": {"250100": {"drops": 3, "qty": 3}, "873": {"drops": 1, "qty": 1}}}
+      }
+    },
+    "6": {
+      "name": "Kobold Vermin",
+      "buckets": {
+        "1": {"kills": 50, "lootable": 0, "opened": 0, "items": {}}
+      }
+    }
+  }
+}

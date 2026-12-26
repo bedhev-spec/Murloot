@@ -6,3 +6,5 @@
 ## IconTexture: Interface\AddOns\Murloot\Media\Icon
 ## Dependencies: Murloot
 ## LoadOnDemand: 1
+Names.lua
+Drops.lua

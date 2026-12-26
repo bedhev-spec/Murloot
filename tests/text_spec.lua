@@ -14,6 +14,6 @@ for key, text in pairs(en) do
     support.equal(values(fr[key]), values(text))
 end
 for key in pairs(fr) do assert(en[key], "no English text for " .. key) end
-support.equal(support.login({ locale = "deDE" }).ns.Text.ready, en.ready)
+support.equal(support.login({ locale = "deDE" }).ns.Text.usage, en.usage)
 
 out("ok")

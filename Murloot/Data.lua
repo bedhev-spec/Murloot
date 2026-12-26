@@ -2,10 +2,19 @@
 local _, ns = ...
 local Data = {}
 ns.Data = Data
+local FORMAT = 1 -- of the files, set by tools/datafile.py
 
--- True, or false and the game's reason. Loading again does nothing in the game, so no state is kept here:
--- a player who enables the data addon during the session can simply try again.
+-- True once Data.names and Data.drops are there. Otherwise false and the game's reason, or no reason when the files
+-- themselves are damaged or do not fit this version. Nothing tries again by itself, but the player can.
 function Data.load()
+    if Data.names then return true end
     local loaded, reason = C_AddOns.LoadAddOn("Murloot_Data")
-    return loaded == true, reason
+    if Data.names then return true end -- another addon typed /murloot while the files were loading
+    if not loaded then return false, tostring(reason) end
+    local names, drops = MurlootNames, MurlootDrops
+    MurlootNames, MurlootDrops = nil, nil
+    -- The game says "loaded" even after an error in a file, and an update can replace files while it runs.
+    if not names or not drops or names.format ~= FORMAT or drops.format ~= FORMAT then return false end
+    Data.names, Data.drops = names, drops
+    return true
 end
