@@ -1,6 +1,6 @@
 -- Finds items by typed text, in English and French together. No game call.
 local _, ns = ...
-local Data, Drops, Fold, Lines, Names = ns.Data, ns.Drops, ns.Fold, ns.Lines, ns.Names
+local Data, Fold, Lines, Names = ns.Data, ns.Fold, ns.Lines, ns.Names
 local Search = {}
 ns.Search = Search
 local find, sub = string.find, string.sub
