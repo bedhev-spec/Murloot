@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 from urllib.request import urlopen
 
+import datafile
+
 URL = 'https://raw.githubusercontent.com/valcheffnet/DropTables/HEAD/data/shared.json'
 LICENSE = 'CC-BY-SA-4.0'
 CREDIT = 'Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables'
@@ -46,10 +48,10 @@ def mobs(source):
                 items[item] = items.get(item, 0) + whole(count['drops'], 1)
         if not opened:
             continue  # killed, but nobody saw its loot
+        low, high = datafile.levels(whole(mob.get('minLevel') or 0, 0, 100), whole(mob.get('maxLevel') or 0, 0, 100))
         maps = {identity(place): whole(count) for place, count in (mob.get('maps') or {}).items()}
         found[identity(key)] = {
-            'name': str(mob.get('name') or ''),
-            'low': whole(mob.get('minLevel') or 0, 0, 100), 'high': whole(mob.get('maxLevel') or 0, 0, 100),
+            'name': str(mob.get('name') or ''), 'low': low, 'high': high,
             'map': max(maps, key=lambda place: (maps[place], -place), default=0),
             'opened': opened, 'share': min(1, lootable / kills) if kills else 1, 'items': items,
         }

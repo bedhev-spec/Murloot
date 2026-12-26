@@ -20,7 +20,7 @@ TEXTS = {
             [itemKeys.name] = "Orb of Noh'Orahil",
         },''', '''
 [17] = {'Test Item',{},{}},
-[18] = {'Old Boot',{},{}},
+[18] = {'Old |Boot',{},{}},
 [873] = {'Staff of Jordan',{1,2},{}},
 [2406] = {'Pattern: Fine Leather Boots',{},{}},
 [2581] = {'Heavy Linen Bandage',{},{}},
@@ -29,8 +29,10 @@ TEXTS = {
 [2996] = {'Bolt of Linen Cloth',{},{}},
 [3685] = {'Raptor Egg',{},{}},
 [4306] = {'Silk  Cloth',{},{}},
+[7077] = {'Heart of Fire',{},{}},
 [19019] = {'Thunderfury, Blessed Blade of the Windseeker',{},{}},
 [40001] = {'The \\'Good\\' Book',{},{}},
+[40002] = {'The Butcher',{},{}},
 '''],
     'itemsFr': ['''[873] = "Bâton de Jordan",
 [2406] = "Patron\u00a0: Bottes en cuir fin",
@@ -40,12 +42,17 @@ TEXTS = {
 [2996] = "Rouleau d’étoffe de lin",
 [3685] = "Œuf de raptor",
 [4306] = "Étoffe de soie",
+[7077] = "Cœur de feu",
 [19019] = "Lame-tonnerre, épée bénie du Cherchevent",
 [99999] = "Objet sans nom anglais",
 '''],
     'mobs': ['''[250002] = {
             [npcKeys.name] = "Seen By Nobody",
+        },
+        [250003] = {
+            [npcKeys.name] = "Looted Newcomer",
         },''', '''
+[7] = {'Half Level',1,1,3,0,0,{[12]={{1.0,2.0}}},{},12,nil,nil,26,nil,nil,0},
 [6] = {'Kobold Vermin',42,55,1,2,0,{[12]={{47.4,41.7}}},{},12,nil,nil,25,nil,nil,0},
 [40] = {'Kobold Miner',120,137,6,7,0,{[12]={{61.1,49.6},{61.5,47.5}}},{},12,nil,nil,26,nil,nil,0},
 [54] = {'Corina Steele',500,500,10,10,0,{[12]={{41.5,65.9}}},{},12,nil,nil,12,'A',nil,0},
@@ -58,7 +65,7 @@ TEXTS = {
 [589] = {"Pilleur défias",nil},
 '''],
 }
-fields = names.build(TEXTS, looted={589, 40, 116, 68, 250000}, dropped={2589, 873, 18})
+fields = names.build(TEXTS, looted={589, 40, 116, 68, 250000, 250003}, dropped={2589, 873, 18})
 
 with TemporaryDirectory(prefix='murloot-names-') as folder:
     path = SAMPLE if '--write' in sys.argv else Path(folder) / 'Names.lua'
@@ -77,17 +84,23 @@ assert items == {
     2996: "bolt of linen cloth|rouleau d'etoffe de lin||Rouleau d’étoffe de lin",
     3685: 'raptor egg|oeuf de raptor||Œuf de raptor',
     4306: 'silk cloth|etoffe de soie||Étoffe de soie',
+    7077: 'heart of fire|coeur de feu||Cœur de feu',
     19019: 'thunderfury, blessed blade of the windseeker|lame-tonnerre, epee benie du cherchevent||Lame-tonnerre, épée bénie du Cherchevent',
     40000: "orb of noh'orahil||Orb of Noh'Orahil|",
     40001: "the 'good' book||The 'Good' Book|",
+    40002: 'the butcher|||',
 }, items
 assert mobs == {
     6: 'Kobold Vermin||1|2|12',  # never looted, but hostile to everybody
+    7: 'Half Level||||12',
     40: 'Kobold Miner|Mineur kobold|6|7|12',
     68: 'Stormwind, City {Guard}||55|55|1519',  # friendly, but looted; its name holds the signs of a table
     116: 'Defias Bandit||8|9|12',  # the same name in French
     589: 'Defias Pillager|Pilleur défias|14|15|40',
+    250003: 'Looted Newcomer',  # nothing known but its name
 }, mobs
+
+assert [datafile.levels(*pair) for pair in ((1, 2), (5, 5), (0, 5), (5, 0), (6, 5))] == [(1, 2), (5, 5), (0, 0), (0, 0), (0, 0)]
 
 # Codes sort like numbers, and nothing that could end the Lua text gets through.
 assert [datafile.code(key) for key in (1, 26, 589, 456975)] == ['AAAB', 'AABA', 'AAWR', 'ZZZZ']

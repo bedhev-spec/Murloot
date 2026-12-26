@@ -12,16 +12,20 @@ ADVSwool cloth|etoffe de laine||
 AELGbolt of linen cloth|rouleau d'etoffe de lin||Rouleau d’étoffe de lin
 AFLTraptor egg|oeuf de raptor||Œuf de raptor
 AGJQsilk cloth|etoffe de soie||Étoffe de soie
+AKMFheart of fire|coeur de feu||Cœur de feu
 BCDNthunderfury, blessed blade of the windseeker|lame-tonnerre, epee benie du cherchevent||Lame-tonnerre, épée bénie du Cherchevent
 CHEMorb of noh'orahil||Orb of Noh'Orahil|
 CHENthe 'good' book||The 'Good' Book|
+CHEOthe butcher|||
 ]],
     mobs = [[
 
 AAAGKobold Vermin||1|2|12
+AAAHHalf Level||||12
 AABOKobold Miner|Mineur kobold|6|7|12
 AACQStormwind, City {Guard}||55|55|1519
 AAEMDefias Bandit||8|9|12
 AAWRDefias Pillager|Pilleur défias|14|15|40
+OFVNLooted Newcomer
 ]],
 }

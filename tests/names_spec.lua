@@ -17,6 +17,7 @@ for id, names in pairs({
     name, other = both(fr, id)
     equal(name, names[2]); equal(other, names[1])
 end
+equal((both(en, 40002)), "The Butcher") -- a small word is big at the start
 for _, ns in ipairs({ en, fr }) do -- no French name: the English one, and nothing beside it
     local name, other = both(ns, 40000)
     equal(name, "Orb of Noh'Orahil"); equal(other, nil)
@@ -28,6 +29,8 @@ equal(name, "Defias Pillager"); equal(low, 14); equal(high, 15); equal(area, 40)
 equal((mob(fr, 589)), "Pilleur défias")
 equal((mob(fr, 116)), "Defias Bandit") -- the same name in both languages
 equal(mob(en, 250000), nil)
+name, low, high, area = mob(fr, 250003) -- nothing known but the name
+equal(name, "Looted Newcomer"); equal(low, nil); equal(high, nil); equal(area, nil)
 
 -- The real file: the game folds every name like tools/names.py did, and gives back every exception.
 local real = support.loaded({ data = function()

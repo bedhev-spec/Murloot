@@ -37,16 +37,16 @@ def places(names):
 
 
 def world(sources, mobs, place):
-    """(lowest level, highest level, kills) when many mobs drop the item and none stands out, else None."""
+    """(lowest level, highest level, kills) when mobs of three zones drop the item and none stands out, else None."""
     zones = {place[key][2] for key, _ in sources} - {0}
     levels = [place[key][:2] for key, _ in sources if place[key][1]]
     drops = sum(count for _, count in sources)
-    if len(sources) < 3 or len(zones) < 3 or drops < 3 or not levels:
+    if len(zones) < 3 or not levels:
         return None
     low, high = min(level[0] for level in levels), max(level[1] for level in levels)
     # Every kill of mobs of these levels counts, also of those that never gave the item.
     kills = sum(mob['opened'] / mob['share'] for key, mob in mobs.items()
-                if place[key][1] and place[key][0] <= high and place[key][1] >= low)
+                if place[key][0] <= high and place[key][1] >= low)
     best = max((mobs[key]['share'] * lowest(count, mobs[key]['opened']) for key, count in sources
                 if not lucky(count, mobs[key]['opened'])), default=0)
     rate = drops / kills

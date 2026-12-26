@@ -75,7 +75,7 @@ def places(text):
             fields = re.sub(r'\{[^{}]*\}', 'table', fields)
         fields = fields.split(',')
         low, high, area = (int(fields[place]) if fields[place].isdigit() else 0 for place in (3, 4, 8))
-        found[int(key)] = low, high, area, fields[12] == 'nil'
+        found[int(key)] = *datafile.levels(low, high), area, fields[12] == 'nil'
     return found
 
 

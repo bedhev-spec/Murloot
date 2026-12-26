@@ -26,6 +26,11 @@ def number(letters):
     return total
 
 
+def levels(low, high):
+    """Both levels of a mob, or 0 and 0: the game shows no level rather than half of one or a wrong one."""
+    return (low, high) if 0 < low <= high else (0, 0)
+
+
 def block(rows, longest=None):
     """{id: text} as a Lua long text that starts and ends with a line break. longest: bytes in a line."""
     lines = [code(key) + text for key, text in sorted(rows.items())]
