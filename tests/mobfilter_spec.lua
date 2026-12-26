@@ -119,11 +119,11 @@ open("baton", { saved = { hidden = { elite = true } }, data = support.sample })
 assert(note("1 hidden"))
 
 -- Mobs without a recorded drop have switches too, but none of them is the best.
-open("old key", { saved = { hidden = { elite = true } }, data = support.sample })
-assert(note("2 hidden"))
-equal(mobs(), "Kobold Miner")
+open("butcher", { saved = { hidden = { elite = true } }, data = support.sample })
+assert(note("1 hidden"))
+equal(mobs(), "Corina Steele, Looted Newcomer, Defias Bandit, New Mob")
 flip("elite")
-equal(mobs(), "Defias Pillager, Sneed, Kobold Miner")
+equal(mobs(), "Shadowforge Guard, Corina Steele, Looted Newcomer, Defias Bandit, New Mob")
 
 -- 718 mobs: each is read once when a switch goes off, then only the rows on screen.
 local function silk()

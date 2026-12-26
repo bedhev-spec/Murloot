@@ -11,7 +11,8 @@ PLACES = {'npcDrops': 1, 'objectDrops': 2, 'itemDrops': 3, 'questRewards': 5, 'c
 # A letter for each way that is not a mob, the surest first. The same letters are in Murloot/Sources.lua.
 WAYS = {'vendors': 'v', 'questRewards': 'r', 'objectDrops': 'o', 'itemDrops': 'c'}
 QUEST_CLASS, QUEST_ITEM = 12, 'q'
-RANKS = '3', '2', '4', '1', '', '?'  # as written in Names.lua: boss, rare elite, rare, elite, normal, unknown
+# As written in Names.lua: boss, normal, elite, unknown, rare elite, rare. The mob that is easy to find comes before the rare one.
+RANKS = '3', '', '1', '?', '2', '4'
 
 
 def numbers(text):
@@ -59,8 +60,8 @@ def build(texts, items, mobs, least=0):
             ways += levels([fields[mob] for mob in drops])
         else:
             named |= drops
-            likely = sorted(drops, key=lambda mob: (not fields[mob][0], RANKS.index(fields[mob][5]), mob))  # nameless last
-            ways += ''.join(map(datafile.code, likely))
+            handy = sorted(drops, key=lambda mob: (not fields[mob][0], RANKS.index(fields[mob][5]), mob))  # nameless last
+            ways += ''.join(map(datafile.code, handy))
         if ways:
             found[key] = ways
     if len(found) < least:

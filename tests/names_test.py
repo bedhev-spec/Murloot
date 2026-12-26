@@ -20,7 +20,7 @@ TEXTS = {
             [itemKeys.npcDrops_add] = {77777,643}, -- the main table has others; nothing is known of 77777
         },
         [40002] = {
-            [itemKeys.npcDrops_add] = {250000,54,250003},
+            [itemKeys.npcDrops_add] = {250000,116,54,250003,9},
             [itemKeys.objectDrops_add] = {5},
         },
         [99998] = {
@@ -42,7 +42,7 @@ TEXTS = {
 [18] = {'Old Test |Boot',{},{}},
 [19] = {'Old Key',{40,589},{},{},nil,nil,0,0,1,0,nil,12,0,nil,nil},
 [873] = {'Staff of Jordan',{1,2},{}},
-[2406] = {'Pattern: Fine Leather Boots',{6,40,116,589,250000},{},{},nil,nil,0,0,1,0,nil,9,0,nil,nil},
+[2406] = {'Pattern: Fine Leather Boots',{6,40,116,589,250000,250005},{},{},nil,nil,0,0,1,0,nil,9,0,nil,nil},
 [2581] = {'Heavy Linen Bandage',{},{}},
 [2589] = {'Linen Cloth',{589},{}},
 [2592] = {'Wool Cloth',{},{}},
@@ -129,7 +129,7 @@ TEXTS = {
   THE_BARROW_DEEPS = 16871, -- new in Forever
 '''],
 }
-sources.MANY = 4
+sources.MANY = 5
 fields = names.build(TEXTS, looted={589, 40, 116, 68, 250000, 250003, 250004, 250005}, dropped={2589, 873, 18})
 
 with TemporaryDirectory(prefix='murloot-names-') as folder:
@@ -175,20 +175,20 @@ assert mobs == {
     250005: 'No Real Level||||16871|?',
 }, mobs
 
-# Each way once, then the mobs: elite ones, normal ones, those of unknown rank, those without a name.
+# Each way once, then the mobs: bosses, normal ones, elite ones, those of unknown rank, rare ones, those without a name.
 def coded(ways, *ids):
     return ways + ''.join(map(datafile.code, ids))
 
 
 assert datafile.rows(made[1], 'items') == {
-    19: coded('q', 589, 643, 40),
-    2406: '1-15',  # too many mobs: their levels, and one of them has none
+    19: coded('q', 40, 589, 643),
+    2406: '1-15',  # too many mobs: their levels, and two of them have none
     3685: 'ocq',
     7077: coded('v', 9),
     19019: 'r',
     40000: 'q',
     40001: 'v',
-    40002: coded('o', 54, 250003, 250000),
+    40002: coded('o', 9, 54, 250003, 116, 250000),
 }, made[1]
 # A few far away levels do not stretch the range of many mobs.
 assert sources.levels([('', '', str(level), str(level + 1)) for level in (1, *range(20, 30), 60)]) == '20-30'

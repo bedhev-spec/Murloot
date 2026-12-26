@@ -15,13 +15,13 @@ local function item(id)
     return ("%s | %s | %s | %s"):format(table.concat(mobs, " "), table.concat(found.ways, " "), found.way or "-",
         found.world and found.world.low .. " to " .. found.world.high or "-")
 end
-equal(item(19), "589 643 40 | questItem | - | -") -- the mobs say more than "quest item"
+equal(item(19), "40 589 643 | questItem | - | -") -- the mobs say more than "quest item"
 equal(item(2406), " |  | - | 1 to 15")
 equal(item(3685), " | object inside questItem | object | -")
 equal(item(7077), "9 | vendor | vendor | -") -- the vendor always has it
 equal(item(19019), " | reward | reward | -")
 equal(item(40000), " | questItem | questItem | -")
-equal(item(40002), "54 250003 250000 | object | - | -")
+equal(item(40002), "9 54 250003 116 250000 | object | - | -")
 equal(item(2589), nil) -- has recorded drops
 equal(item(4306), nil) -- nothing is known
 

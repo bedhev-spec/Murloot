@@ -110,9 +110,9 @@ equal(mob(mobs()[3]), "silver | Defias Bandit | Rare · Niveau 8-9 | 0,2" .. SPA
 open("old key")
 assert(support.find("Chance unknown", side()) and support.find("3 mobs may drop it") and not support.find("surest first"))
 assert(support.find("These mobs can drop it, but nobody has recorded it yet.\nQuest item"))
-equal(mob(mobs()[1]), "gold | Defias Pillager | Level 14-15 · Westfall | ? | 312")
-equal(mob(mobs()[2]), "gold | Sneed | Level 20 · The Deadmines | ? | 0")
-equal(mob(mobs()[3]), "- | Kobold Miner | Level 6-7 · Elwynn Forest | ? | 412")
+equal(mob(mobs()[1]), "- | Kobold Miner | Level 6-7 · Elwynn Forest | ? | 412")
+equal(mob(mobs()[2]), "gold | Defias Pillager | Level 14-15 · Westfall | ? | 312")
+equal(mob(mobs()[3]), "gold | Sneed | Level 20 · The Deadmines | ? | 0")
 open("heart", { locale = "frFR" })
 assert(support.find("1 monstre peut le donner") and support.find("Ces monstres peuvent le donner, mais personne ne l'a encore relevé.\nVendu par un marchand"))
 -- Too many of them: their levels only, and no list.
