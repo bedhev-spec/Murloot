@@ -85,6 +85,12 @@ TEXTS = {
             [npcKeys.minLevel] = 9999,
             [npcKeys.maxLevel] = 9999,
             [npcKeys.zoneID] = 16871,
+        },
+        [250000] = { -- without a name, but looted
+            [npcKeys.zoneID] = 16871,
+        },
+        [250007] = {
+            [npcKeys.zoneID] = 16871,
         },''', '''
 [7] = {'Half Level',1,1,3,0,0,{[12]={{1.0,2.0}}},{},12,nil,nil,26,nil,nil,0},
 [8] = {'Late Level',1,1,0,0,0,nil,{},0,nil,nil,26,nil,nil,0},
@@ -140,11 +146,22 @@ assert mobs == {
     68: 'Stormwind, City {Guard}||55|55|1519|2',  # friendly, but looted; its name holds the signs of a table
     116: 'Defias Bandit||7|10|12|4',  # the same name in French
     589: 'Defias Pillager|Pilleur défias|14|15|40|1',  # the main table wins
+    250000: '||||16871|?',  # looted, and no file names it
     643: 'Sneed||20|20|1581|1',  # comes out of the Shredder: no table has his place
     250003: 'Looted Newcomer|||||?',  # nothing known but its name
     250004: 'Whole Newcomer||60|61|16871|2',  # a later file wins, field by field
     250005: 'No Real Level||||16871|?',
 }, mobs
+
+# Another form of a source stops the build, and so does a line with a table that never closes.
+fewer = {**TEXTS, 'mobs': TEXTS['mobs'][:2] + [TEXTS['mobs'][2].replace('\n[', '\n [')]}
+for texts, least in ((fewer, 1), (TEXTS, 11), ({**TEXTS, 'mobs': TEXTS['mobs'][:2] + ["\n[7] = {'Open',1,1,3,{,0},\n"]}, 0)):
+    try:
+        names.build(texts, set(), set(), least)
+    except (ValueError, IndexError):
+        continue
+    raise AssertionError('Accepted another form')
+names.build(TEXTS, set(), set(), 5)
 
 assert [datafile.levels(*pair) for pair in ((1, 2), (5, 5), (0, 5), (5, 0), (6, 5), (99, 99), (60, 100))] == [
     (1, 2), (5, 5), (0, 0), (0, 0), (0, 0), (99, 99), (0, 0)]

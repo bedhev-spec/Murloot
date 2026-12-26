@@ -27,10 +27,10 @@ function Names.folded(name, nameFr) return french and nameFr ~= "" and nameFr or
 
 local ranks = { [""] = "normal", ["1"] = "elite", ["2"] = "rareElite", ["3"] = "boss", ["4"] = "rare" }
 
--- Name, lowest level, highest level, game area and rank of a mob; each can be nil.
+-- Name, lowest level, highest level, game area and rank of a mob; each can be nil. A mob can have a line without a name.
 function Names.mob(code)
     local line = Lines.get(Data.names.mobs, code)
     if not line then return nil end
     local name, nameFr, low, high, area, rank = line:match("^([^|]*)|?([^|]*)|?(%d*)|?(%d*)|?(%d*)|?(.?)$")
-    return french and nameFr ~= "" and nameFr or name, tonumber(low), tonumber(high), tonumber(area), ranks[rank]
+    return french and nameFr ~= "" and nameFr or name ~= "" and name or nil, tonumber(low), tonumber(high), tonumber(area), ranks[rank]
 end

@@ -28301,9 +28301,17 @@ OFBUWildbreath Chimaerok|Chimaerok soufflevif|57|59|616|?
 OFBVMountain Squallclimber|Saute-vents des montagnes|57|59|616|?
 OFBXNightsaber Guardian|Sabre-de-nuit gardien|57|59|616|?
 OFEDBlackthorne Cultist|Sectateur noirépine|60|60|616|?
+OFNF||||16597|?
+OFNI||||16597|?
 OFWHBlackmaw Thrall|Esclave noiregueule|55|57|16554|1
 OFWLBlackmaw Headhunter|Chasseur de têtes noiregueule|55|57|16554|1
 OFWSTunnelweb Matriarch||||16554|2
+OFYC||||16597|?
+OFYG||||16597|?
+OFYH||||16597|?
+OFYI||||16597|?
+OFYJ||||16597|?
+OFYN||||16597|?
 OGCPBladetooth Frenzy||||16550|1
 OGGGVile Fin Seer|Oracle aileron noir|9|10|85|?
 OGGHVile Fin Attacker|Attaquant aileron noir|9|11|85|?
@@ -28391,6 +28399,8 @@ OLAYBristleback Nomad|Nomade dos-hirsute|42|43|16651|?
 OLAZBristleback Thornweaver|Tisseur d'épines dos-hirsute|42|43|16651|?
 OLBABristleback Skullcrusher|Brise-têtes dos-hirsute|42|43|16651|?
 OLESCommander Haalien|Commandant Haalien|10|10|16593|?
+OLJL||||16597|?
+OLNX||||16597|?
 OMEDOutcast Scout|Eclaireur renégat|41|42|16651|?
 OMEEOutcast Marauder|Maraudeur renégat|42|43|16651|?
 OMOUTwilight Shadowmancer|Ténébromancien du Crépuscule|39|40|16591|?
@@ -28453,7 +28463,15 @@ OPGXMeadowsbrook Farmhand|Journalier de Ruissepré|35|36|16591|?
 OPHYReginald Holmsby||38|38|16591|4
 OPIVWoodworker|Menuisier|32|33|16591|?
 OPIWTurner's Mill Lumberjack|Bûcheron du moulin de Turner|37|38|16591|?
+OPKN||||16597|?
+OPKO||||16597|?
+OPKQ||||16597|?
+OPKR||||16597|?
+OPLA||||16597|?
 OPLCFernfeather|Plume-Fougère|10|10|16593|4
+OPLM||||16597|?
+OPLN||||16597|?
+OPLQ||||16597|?
 OPTQBurrow Beetle|Hanneton fouisseur|56|57|616|?
 OPUZRog'mar Trainee|Recrue de Rog'mar|38|39|16591|?
 OPWTTwilight Fanatic|Fanatique du Crépuscule|42|43|16591|?
@@ -28481,6 +28499,7 @@ OQHSCavalry Guard|Garde de cavalerie|42|42|16591|?
 OQMEZaal Stormshield|Zaal Pare-tempête|10|10|16593|?
 OQYRHigh Order Apprentice|Apprenti de l'Ordre suprême|5|6|16593|?
 OQZCWindshaper Novice Seer|Voyant novice des Sculpte-vents|5|6|16593|?
+ORDE||||16597|?
 ORLTAdmiral Lamora|Amiral Lamora|45|45|16591|?
 ORMRKrol'dok Centurion|Centurion krol'dok|||16842|1
 ORMUKrol'dok Shaman||||16842|1
@@ -28543,16 +28562,24 @@ OTUFTarnished Zealot|Zélote terni|8|9|85|?
 OTUGTarnished Drudge|Manoeuvre terni|8|9|85|?
 OUGSGul'gash||49|49|16591|2
 OUIJMosh'gra||41|41|16591|4
+OUKW||||16871|?
+OUKX||||16871|?
 OULEDeadwood Warden|Gardien mort-bois|58|58|616|?
 OULFChieftain Deeproar|Chef Cri-Puissant|58|58|616|?
 OULGDeadwood Death Mystic|Mystique du trépas mort-bois|58|58|616|?
 OUMBOld Fire-Eye|Vieil Oeil-de-feu|25|25|130|1
+OUMG||||16871|?
+OUMI||||16871|?
+OUML||||16871|?
 OUPFSaltseer Murderer||||16550|1
 OUPHSaltseer Cultist|Sectateur sel-augure|||16550|1
 OUPNSaltseer Manhunter|Chasseuse d'homme sel-augure|||16550|1
 OUQXFarholde Ambusher|Embusqué de Fort-Lointain|38|40|16591|?
 OURQCaptain Dreadrise||||16550|1
 OUVSScourge Reanimator|Réanimateur du Fléau|59|60|616|?
+OUVV||||16871|?
+OUVW||||16871|?
+OUVY||||16871|?
 OUWBElder Snow Leopard|Ancien léopard des neiges|9|10|1|?
 OUXUDeathless Marrow||||16550|1
 OUYDScoutmaster Vargas|Maître-éclaireur Vargas|42|42|16591|1
@@ -28572,10 +28599,19 @@ OVGNVenture Co. Agent|Agent de la KapitalRisk|39|39|33|?
 OVGOShadowvale Mystic|Mystique d'Ombreval|9|10|85|?
 OVGPShadowvale Lurcher|Titubeur d'Ombreval|8|9|85|?
 OVGQShadowvale Mystic|Mystique d'Ombreval|8|9|85|?
+OVGR||||16871|?
 OVGYBrashann Grimdark|Brashann Mornesombre|58|58|616|?
 OVHBDazka Shadowsleep|Dazka Noirsommeil|58|58|616|?
 OVHCTyaeha Darkoath|Tyaeha Noirserment|58|58|616|?
+OVHJ||||16871|?
+OVHN||||16871|?
+OVHO||||16871|?
 OVIA"Pyromancer" Braxton||||16550|2
+OVMC||||16871|?
+OVMD||||16871|?
+OVTZ||||16597|?
+OVUG||||16597|?
+OVUH||||16597|?
 OVUQMarsh Crocolisk|Crocilisque des marais|26|26|16732|?
 OVURElder Crocolisk|Ancien crocilisque|27|27|16732|1
 OVUSYoung Crocolisk||||16732|?
@@ -28655,8 +28691,11 @@ OYVEMagram Marauder|Maraudeur magram|41|43|16651|?
 OZEDBlademaster Kaijo|Maître-lame Kaijo|42|42|16591|1
 OZGVScaldaron||43|43|16591|2
 OZIYProfane Necromancer||||16550|1
+OZMS||||16597|?
+OZMW||||16597|?
 OZNFGlade Viper|Vipère de la clairière|37|37|16591|?
 OZNNOmbassa||41|41|16591|1
+OZOK||||16597|?
 OZOPLow Plains Buzzard|Busard des basses plaines|37|38|16591|?
 OZOURoving Tallstrider|Haut-trotteur en maraude|37|38|16591|?
 OZQAGhostmaw|Gueule-Fantôme|42|42|16591|1
@@ -28684,8 +28723,20 @@ PBHKBlackthorne Courier|Messagère noirépine|60|60|616|1
 PBJUBlackthorne Adept|Adepte noirépine|60|60|616|?
 PBRPBossman Toof||||16842|1
 PBVFGhansurok||61|61|616|1
+PCAY||||16597|?
+PCKT||||16597|?
+PCKU||||16597|?
+PDBA||||16871|?
+PDBT||||16871|?
 PDVCLord Tomas|Seigneur Tomas|24|24|267|?
 PEANBarton||36|36|36|?
+PEJI||||16871|?
+PEJM||||16871|?
+PEJO||||16871|?
+PEJR||||16871|?
+PEJU||||16871|?
+PEKD||||16871|?
+PEPP||||16871|?
 PETLRidgeshade Lurker|Rôdeuse noirecrête|5|6|14|?
 PETMRidgeshade Creeper|Rampante noirecrête|5|6|14|?
 PETNUkorsbane|Fléau-d'Ukor|8|8|14|1
@@ -28697,6 +28748,18 @@ PFLBChol'aruk||20|20|17|1
 PFLCRazormane Flesheater|Dévoreuse tranchecrin|18|19|17|1
 PFLIRazormane Berserker|Berserker tranchecrin|18|19|17|1
 PFQDDoomguard Xarkul|Garde funeste Xarkul|61|61|616|1
+PFTN||||16871|?
+PFTO||||16871|?
+PFTQ||||16871|?
+PFTR||||16871|?
+PFTS||||16871|?
+PFTT||||16871|?
+PFTV||||16871|?
+PGFI||||16871|?
+PGKL||||16871|?
+PGKM||||16871|?
+PGMJ||||16871|?
+PGVK||||16871|?
 PGXGMindless Gorger||||16550|?
 PGYBBound Elemental||||16550|1
 PHBZZalfan Moonshadow||||16842|1
@@ -28711,6 +28774,7 @@ PHRRPlains Prowler|Rôdeur des vallées|39|40|16591|?
 PHSYLegashi Plaguebringer||||16554|1
 PIAJMirrorscale|Mirrécaille|48|48|357|?
 PIBBSnow Leopard Prowler|Léopard des neiges rôdeur|6|6|1|?
+PIBQ||||16871|?
 PICEMoontouched Wanderer||||16554|2
 PIDIKirin Tor Necromancer||||16544|1
 PIDZSabella No-Eyes||||16554|2
@@ -28736,7 +28800,9 @@ PLKCAdos|Adoss|32|32|11|1
 PLKKDragonmaw Infiltrator|Infitrateur gueule-de-dragon|29|30|11|1
 PLKMDragonmaw Soulbinder|Lieur d'âme gueule-de-dragon|29|30|11|1
 PLKPDragonmaw Reclaimer|Récupérateur gueule-de-dragon|30|30|11|1
+PLKU||||16871|?
 PLLLSubdued Dragonspawn|Draconide maîtrisé|34|34|11|1
+PLLT||||16871|?
 PLMRLegashi Spiritcaller||||16871|?
 PLMXLegashi Warlock||||16871|?
 PLMYLegashi Slayer||||16871|?

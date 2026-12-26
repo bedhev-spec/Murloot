@@ -83,8 +83,9 @@ def places(text):
     found = {}
     for key, fields in re.findall(r'^\[(\d+)\] = \{(.*)\},?$', text, re.M):
         fields = re.sub(STRING, lambda part: re.sub(r'[{},]', ' ', part[0]), fields)
-        while '{' in fields:
-            fields = re.sub(r'\{[^{}]*\}', 'table', fields)
+        inner = 1
+        while inner:
+            fields, inner = re.subn(r'\{[^{}]*\}', 'table', fields)
         fields = fields.split(',')
         low, high, area, rank = (int(fields[place]) if fields[place].isdigit() else 0 for place in (3, 4, 8, 5))
         found[int(key)] = *datafile.levels(low, high), area, rank, fields[12] == 'nil'
@@ -113,15 +114,19 @@ def mob_line(key, name, name_fr, place, more):
     return '|'.join(map(str, (name, *fields))).rstrip('|')
 
 
-def build(texts, looted, dropped):
-    """The fields of Names.lua from the QuestieDB texts and the ids of looted mobs and dropped items."""
+def build(texts, looted, dropped, least=0):
+    """The fields of Names.lua from the QuestieDB texts and the ids of looted mobs and dropped items. Fewer mobs than least
+    in one of the tables is an error."""
     item, item_fr, mob, mob_fr = (names(texts[kind]) for kind in ('items', 'itemsFr', 'mobs', 'mobsFr'))
     place, more = places(texts['mobs'][-1]), additions(texts)
     items = {key: item_line(name, item_fr.get(key, '')) for key, name in item.items()
              if key in dropped or not UNUSED.search(name)}
-    # The mobs left out are friendly to a faction, or only the other tables have them, and nobody looted them.
-    mobs = {key: mob_line(key, name, mob_fr.get(key, ''), place.get(key), more.get(key, {})) for key, name in mob.items()
-            if key in looted or key in place and place[key][-1]}
+    if len(place) < least or len(more) < least:
+        raise ValueError(f'Only {len(place)} and {len(more)} mobs read: QuestieDB has another form now')
+    # The mobs left out are friendly to a faction, or only the other tables have them, and nobody looted them. A looted mob
+    # without a name keeps its line when something else is known of it.
+    mobs = {key: mob_line(key, mob.get(key, ''), mob_fr.get(key, ''), place.get(key), more.get(key, {}))
+            for key in mob.keys() | (more.keys() & looted) if key in looted or key in place and place[key][-1]}
     return {'items': datafile.block(items), 'mobs': datafile.block(mobs)}
 
 
@@ -142,7 +147,7 @@ def main():
         f'Names from QuestieDB, https://github.com/Questie/QuestieDB, commit {COMMIT}. License: GPL-3.0.',
         'Items: code, folded English|folded French|English|French. Mobs: code, English|French|lowest level|highest level|area|'
         'rank if not normal (1 elite, 2 rare elite, 3 boss, 4 rare, ? unknown).',
-    ), 'MurlootNames', build(texts, looted, {item for mob in looted.values() for item in mob['items']}))
+    ), 'MurlootNames', build(texts, looted, {item for mob in looted.values() for item in mob['items']}, 3000))
     print(OUTPUT, OUTPUT.stat().st_size, 'bytes')
 
 

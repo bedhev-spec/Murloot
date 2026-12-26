@@ -15,7 +15,7 @@ MAP_OF_AREA = {1: 1426, 3: 1418, 4: 1419, 8: 1435, 10: 1431, 11: 1437, 12: 1429,
                28: 1422, 33: 1434, 36: 1416, 38: 1432, 40: 1436, 41: 1430, 44: 1433, 45: 1417, 46: 1428, 47: 1425,
                51: 1427, 85: 1420, 130: 1421, 139: 1423, 141: 1438, 148: 1439, 215: 1412, 267: 1424, 331: 1440,
                357: 1444, 361: 1448, 400: 1441, 405: 1443, 406: 1442, 440: 1446, 490: 1449, 616: 2482, 618: 1452,
-               718: 279, 1377: 1451, 1519: 1453, 1637: 1454, 2437: 213, 16591: 2548, 16593: 2521}
+               718: 279, 1377: 1451, 1519: 1453, 1637: 1454, 2437: 213, 16591: 2548, 16593: 2521, 16651: 2652}
 
 
 def lowest(drops, opened):
@@ -60,6 +60,7 @@ def world(sources, mobs, place):
 def build(mobs, names):
     """The fields of Drops.lua. names is the text of Names.lua."""
     known, place, items = places(names), {}, {}
+    named = {key for key, text in datafile.rows(names, 'mobs').items() if text.split('|')[0]}
     for key, mob in mobs.items():
         mob['share'] = max(round(mob['share'], 4), .0001)  # as written: the game must rank and show the same numbers
         low, high, zone = known.get(key, (0, 0, 0))
@@ -83,7 +84,7 @@ def build(mobs, names):
     for key, mob in mobs.items():
         share = '' if mob['share'] == 1 else round(mob['share'] * 10000)
         level = (mob['low'], mob['high']) if mob['high'] else ('', '')
-        name = '' if key in known else re.sub(r'[|\[\]\x00-\x1f\x7f]', '', mob['name'])[:60].strip()
+        name = '' if key in named else re.sub(r'[|\[\]\x00-\x1f\x7f]', '', mob['name'])[:60].strip()
         mob_lines[key] = f'{mob["opened"]}|{share}|{level[0]}|{level[1]}|{mob["map"] or ""}|{name}'.rstrip('|')
     return {'items': datafile.block(lines), 'mobs': datafile.block(mob_lines)}
 
