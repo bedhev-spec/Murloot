@@ -27,7 +27,7 @@ local function double(row, left, width, size, color)
         top:SetPoint("LEFT", row, left, small and 7 or 0)
         top:SetText(text)
         below:SetText(small or "")
-    end, top
+    end, top, below
 end
 
 local function build(row)
@@ -38,8 +38,9 @@ local function build(row)
     glow:SetAlpha(.35)
     row.icon = Theme.icon(row, 32)
     row.icon.edge:SetPoint("LEFT", 12, 0)
-    row.setName, row.name = double(row, NAME, 192, 16, "text")
-    row.setBest, row.best = double(row, BEST, 206, 14, "body")
+    row.setName, row.name, row.other = double(row, NAME, 192, 16, "text")
+    row.setBest, row.best, row.place = double(row, BEST, 206, 14, "body")
+    Tip.attach(row, function() return Tip.whole(row.name, row.other, row.best, row.place) end)
     row.chance = Theme.label(row, 14, "text", "RIGHT")
     row.chance:SetPoint("RIGHT", row, "LEFT", CHANCE + 66, 0)
     row.others = Theme.label(row, 14, "caption", "RIGHT")

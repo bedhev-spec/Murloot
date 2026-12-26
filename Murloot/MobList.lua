@@ -35,9 +35,7 @@ local function build(row)
     rule:SetPoint("BOTTOMRIGHT")
     rule:SetHeight(1)
     row:SetMouseMotionEnabled(true)
-    Tip.attach(row, function() -- a name or a zone too long for the row
-        if row.name:IsTruncated() or row.detail:IsTruncated() then return row.name:GetText() .. "\n" .. row.detail:GetText() end
-    end)
+    Tip.attach(row, function() return Tip.whole(row.name, row.detail) end)
     local chance = Tip.area(row, function() return Format.tally(row.mob) end)
     chance:SetPoint("LEFT", CHANCE - 66, 0)
     chance:SetSize(66, 38)

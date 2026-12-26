@@ -67,6 +67,25 @@ s, found = open("old test")
 equal(text(found[1]), "Old Test Boot | Stormwind, City {Guard} | 100% ?") -- a single mob: no number of others
 equal(tip(found[1]), "Little data: 1 drop on 1 looted corpse. The real chance can be very different.")
 
+-- A row with a cut text shows all of its texts under the mouse.
+local cut = found[1]
+cut:enter()
+equal(GameTooltip.text, nil)
+for _, label in ipairs({ "name", "other", "best", "place" }) do
+    local width = cut[label].width
+    cut[label].width = 5
+    cut:enter()
+    -- an empty text is never cut, and leaves no empty line
+    equal(GameTooltip.text, cut[label].text ~= "" and "Old Test Boot\nStormwind, City {Guard}" or nil)
+    cut:leave()
+    equal(GameTooltip.text, nil)
+    cut[label].width = width
+end
+s, found = open("wool", { locale = "frFR" })
+found[1].place.width = 5
+found[1]:enter()
+equal(GameTooltip.text, "Etoffe de laine\nWool Cloth\nMineur kobold\nElwynn Forest")
+
 -- A row used again keeps nothing of the item before: no text under the mouse, no color.
 s, found = open("old test")
 equal(found[1].chance.color[1], 188 / 255) -- little data
