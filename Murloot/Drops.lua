@@ -22,16 +22,17 @@ function Drops.item(code)
 end
 
 -- One mob of that list: drops, opened (looted corpses), chance, weak (too few corpses or drops to trust it),
--- and name, low, high, map, area where known.
+-- and name, low, high, map, area and rank where known.
 function Drops.mob(code, drops)
     local opened, share, low, high, map, name =
         Lines.get(Data.drops.mobs, code):match("^(%d+)|?(%d*)|?(%d*)|?(%d*)|?(%d*)|?(.*)$")
-    local known, knownLow, knownHigh, area = Names.mob(code)
+    local known, knownLow, knownHigh, area, rank = Names.mob(code)
     opened = tonumber(opened)
     return {
         drops = drops, opened = opened, weak = opened < 30 or drops < 3,
         chance = (tonumber(share) or 10000) / 10000 * drops / opened,
         name = known or name ~= "" and name or nil,
         low = tonumber(low) or knownLow, high = tonumber(high) or knownHigh, map = tonumber(map), area = area,
+        rank = rank,
     }
 end

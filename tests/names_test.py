@@ -53,21 +53,59 @@ TEXTS = {
         },
         [250003] = {
             [npcKeys.name] = "Looted Newcomer",
+        },
+        [250004] = {
+            [npcKeys.name] = "Whole Newcomer",
+            [npcKeys.minLevel] = 1,
+            [npcKeys.maxLevel] = 61,
+            [npcKeys.rank] = 1,
+        },''', '''
+        [8] = { -- Late Level
+            [npcKeys.minLevel] = 20,
+            [npcKeys.maxLevel] = 21,
+            [npcKeys.spawns] = {
+                [zoneIDs.THE_BARROW_DEEPS] = {{1.0,2.0}},
+            },
+            [npcKeys.zoneID] = zoneIDs.THE_BARROW_DEEPS,
+            [npcKeys.rank] = npcRanks.BOSS,
+        },
+        [589] = {
+            [npcKeys.minLevel] = 1,
+            [npcKeys.maxLevel] = 2,
+            [npcKeys.zoneID] = zoneIDs.THE_BARROW_DEEPS,
+            [npcKeys.rank] = npcRanks.BOSS,
+        },
+        [250004] = {
+            [npcKeys.minLevel] = 60,
+            [npcKeys.zoneID] = zoneIDs.THE_BARROW_DEEPS,
+            [npcKeys.rank] = npcRanks.RARE_ELITE,
+        },
+        [250005] = {
+            [npcKeys.name] = "No Real Level",
+            [npcKeys.minLevel] = 9999,
+            [npcKeys.maxLevel] = 9999,
+            [npcKeys.zoneID] = 16871,
         },''', '''
 [7] = {'Half Level',1,1,3,0,0,{[12]={{1.0,2.0}}},{},12,nil,nil,26,nil,nil,0},
+[8] = {'Late Level',1,1,0,0,0,nil,{},0,nil,nil,26,nil,nil,0},
+[643] = {'Sneed',2420,2420,20,20,1,nil,nil,0,nil,nil,17,nil,"Lumbermaster",0},
+[9] = {'Shadowforge Guard',1,1,50,51,3,nil,{},1585,nil,nil,26,nil,nil,0},
 [6] = {'Kobold Vermin',42,55,1,2,0,{[12]={{47.4,41.7}}},{},12,nil,nil,25,nil,nil,0},
 [40] = {'Kobold Miner',120,137,6,7,0,{[12]={{61.1,49.6},{61.5,47.5}}},{},12,nil,nil,26,nil,nil,0},
 [54] = {'Corina Steele',500,500,10,10,0,{[12]={{41.5,65.9}}},{},12,nil,nil,12,'A',nil,0},
-[68] = {'Stormwind, City {Guard}',3000,3000,55,55,0,{[1519]={{1.0,2.0}}},{},1519,nil,nil,11,'A',nil,0},
-[116] = {'Defias Bandit',176,198,7,10,0,{[12]={{24.4,75.2}}},{},12,nil,nil,17,nil,nil,0},
-[589] = {'Defias Pillager',263,285,14,15,0,{[40]={{29.2,51.0},{28.8,49.5}}},{},40,nil,nil,17,nil,nil,0},
+[68] = {'Stormwind, City {Guard}',3000,3000,55,55,2,{[1519]={{1.0,2.0}}},{},1519,nil,nil,11,'A',nil,0},
+[116] = {'Defias Bandit',176,198,7,10,4,{[12]={{24.4,75.2}}},{},12,nil,nil,17,nil,nil,0},
+[589] = {'Defias Pillager',263,285,14,15,1,{[40]={{29.2,51.0},{28.8,49.5}}},{},40,nil,nil,17,nil,nil,0},
 '''],
     'mobsFr': ['''[40] = {"Mineur kobold",nil},
 [116] = {"Defias Bandit",nil},
 [589] = {"Pilleur défias",nil},
 '''],
+    'zones': ['''  -- Dungeons
+  THE_BARROW_DEEPS = 16871, -- new in Forever
+'''],
 }
-fields = names.build(TEXTS, looted={589, 40, 116, 68, 250000, 250003}, dropped={2589, 873, 18})
+fields = names.build(TEXTS, looted={589, 40, 116, 68, 250000, 250003, 250004, 250005}, dropped={2589, 873, 18})
 
 with TemporaryDirectory(prefix='murloot-names-') as folder:
     path = SAMPLE if '--write' in sys.argv else Path(folder) / 'Names.lua'
@@ -96,14 +134,20 @@ assert items == {
 assert mobs == {
     6: 'Kobold Vermin||1|2|12',  # never looted, but hostile to everybody
     7: 'Half Level||||12',
+    8: 'Late Level||20|21|16871',  # the main table knows its rank, normal, but no level and no zone
+    9: 'Shadowforge Guard||50|51|1584|3',  # that city is inside Blackrock Depths
     40: 'Kobold Miner|Mineur kobold|6|7|12',
-    68: 'Stormwind, City {Guard}||55|55|1519',  # friendly, but looted; its name holds the signs of a table
-    116: 'Defias Bandit||7|10|12',  # the same name in French
-    589: 'Defias Pillager|Pilleur défias|14|15|40',
-    250003: 'Looted Newcomer',  # nothing known but its name
+    68: 'Stormwind, City {Guard}||55|55|1519|2',  # friendly, but looted; its name holds the signs of a table
+    116: 'Defias Bandit||7|10|12|4',  # the same name in French
+    589: 'Defias Pillager|Pilleur défias|14|15|40|1',  # the main table wins
+    643: 'Sneed||20|20|1581|1',  # comes out of the Shredder: no table has his place
+    250003: 'Looted Newcomer|||||?',  # nothing known but its name
+    250004: 'Whole Newcomer||60|61|16871|2',  # a later file wins, field by field
+    250005: 'No Real Level||||16871|?',
 }, mobs
 
-assert [datafile.levels(*pair) for pair in ((1, 2), (5, 5), (0, 5), (5, 0), (6, 5))] == [(1, 2), (5, 5), (0, 0), (0, 0), (0, 0)]
+assert [datafile.levels(*pair) for pair in ((1, 2), (5, 5), (0, 5), (5, 0), (6, 5), (99, 99), (60, 100))] == [
+    (1, 2), (5, 5), (0, 0), (0, 0), (0, 0), (99, 99), (0, 0)]
 
 # Codes sort like numbers, and nothing that could end the Lua text gets through.
 assert [datafile.code(key) for key in (1, 26, 589, 456975)] == ['AAAB', 'AABA', 'AAWR', 'ZZZZ']
@@ -132,9 +176,13 @@ with TemporaryDirectory(prefix='murloot-save-') as folder:
     datafile.save(path, 'new')
     assert path.read_text(encoding='utf-8') == 'new'
 
+# No mob has two dungeons, and none of the list is lost from the committed names.
+assert len(names.SUMMONED_IN) == sum(map(len, names.SUMMONED.values()))
 # The committed names were made by these tools, and the game puts back the capitals that names.py left out.
 made = (ROOT / 'Murloot_Data/Names.lua').read_text(encoding='utf-8')
 assert f'\n    format = {datafile.FORMAT},\n' in made and names.COMMIT in made.split('MurlootNames')[0]
+committed = datafile.rows(made, 'mobs')
+assert all(committed[key].split('|')[4] == str(area) for key, area in names.SUMMONED_IN.items())
 small = re.search(r'local small = \{(.*?)\}', (ROOT / 'Murloot/Names.lua').read_text(encoding='utf-8'), re.S)[1]
 assert set(re.findall(r'\w+(?="?\]? = true)', small)) == names.SMALL
 print('Names: sample as expected')

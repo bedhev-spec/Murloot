@@ -21,7 +21,7 @@ equal(pillager.drops, 94)
 equal(pillager.opened, 312)
 equal(pillager.weak, false)
 near(pillager.chance, .93 * 94 / 312) -- 7% of the kills had no loot
-equal(pillager.low, 14); equal(pillager.high, 15); equal(pillager.map, 1436)
+equal(pillager.low, 14); equal(pillager.high, 15); equal(pillager.map, 1436); equal(pillager.rank, "elite")
 local miner = Drops.mob(linen.codes[3], linen.drops[3])
 near(miner.chance, 40 / 412)
 equal(miner.low, 6); equal(miner.high, 7); equal(miner.map, nil); equal(miner.area, 12) -- from the names file
@@ -32,7 +32,7 @@ equal(Drops.mob(wool.codes[1], 2).weak, true) -- 2 drops never are
 
 local unknown = Drops.item(code(250100))
 local mob = Drops.mob(unknown.codes[1], unknown.drops[1])
-equal(mob.name, nil); equal(mob.high, nil); equal(mob.map, nil); equal(mob.area, nil)
+equal(mob.name, nil); equal(mob.high, nil); equal(mob.map, nil); equal(mob.area, nil); equal(mob.rank, nil)
 
 local staff = Drops.item(code(873))
 equal(#staff.codes, 4) -- one has no level, so its drop is not in the numbers of the world drop

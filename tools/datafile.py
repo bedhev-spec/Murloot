@@ -29,7 +29,7 @@ def number(letters):
 
 def levels(low, high):
     """Both levels of a mob, or 0 and 0: the game shows no level rather than half of one or a wrong one."""
-    return (low, high) if 0 < low <= high else (0, 0)
+    return (low, high) if 0 < low <= high < 100 else (0, 0)  # QuestieDB writes 9999 for some
 
 
 def block(rows):
