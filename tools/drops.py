@@ -42,7 +42,7 @@ def world(sources, mobs, place):
     zones = {place[key][2] for key, _ in sources} - {0}
     levels = [place[key][:2] for key, _ in sources if place[key][1]]
     drops = sum(count for key, count in sources if place[key][1])
-    if len(zones) < 3 or not levels:
+    if len(zones) < 3 or drops < 2:  # one drop gives no chance
         return None
     low, high = min(level[0] for level in levels), max(level[1] for level in levels)
     # Every kill of mobs of these levels counts, also of those that never gave the item.

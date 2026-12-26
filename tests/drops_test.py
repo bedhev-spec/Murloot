@@ -35,7 +35,7 @@ with TemporaryDirectory(prefix='murloot-drops-') as folder:
     bad = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--source', str(folder / 'bad.json'),
                           '--folder', str(folder), '--least', '6'], capture_output=True)
     assert bad.returncode and not (folder / 'Drops.lua').exists()  # never the data without its notice
-assert few.returncode == 1 and 'Only 6 looted mobs' in few.stderr, few.stderr  # half a source is refused before anything
+assert few.returncode == 1 and 'Only 6 looted mobs in the source, expected at least 3000' in few.stderr, few.stderr  # half a source is refused before anything
 assert text == (SAMPLE / 'Drops.lua').read_text(encoding='utf-8'), 'The result changed. See the top of this file.'
 
 assert '\n    day = "2026-12-26",\n' in text
@@ -74,6 +74,9 @@ assert drops.world([(1, 1), (2, 1), (3, 1)], MOBS, PLACE) == (10, 22, 3, 4000)  
 MOBS[9], PLACE[9], MOBS[10], PLACE[10] = MOBS[8], (0, 0, 1441), MOBS[8], (0, 0, 1442)
 assert drops.world([(8, 1), (9, 1), (10, 1)], MOBS, PLACE) is None  # no level at all
 assert drops.world([(8, 1), (1, 1), (3, 1)], MOBS, PLACE) == (10, 22, 2, 4000)  # one mob without a level: not its drops
+assert drops.world([(8, 1), (9, 1), (1, 1)], MOBS, PLACE) is None  # one drop left to count
+EDGE = {41: (9, 10, 1440), 42: (22, 30, 1440)}  # mobs that share only the lowest or the highest level
+assert drops.world([(1, 1), (2, 1), (3, 1)], MOBS | dict.fromkeys(EDGE, MOBS[1]), PLACE | EDGE) == (10, 22, 3, 6000)
 assert drops.world([(1, 1), (3, 1), (4, 1)], MOBS, PLACE) is None  # two zones
 assert drops.world([(1, 1), (2, 1), (5, 1)], MOBS, PLACE) is None  # a zone nobody knows does not count
 MORE = {key: {'opened': 1000, 'share': 1} for key in range(11, 34)}  # mobs of these levels that never gave it
