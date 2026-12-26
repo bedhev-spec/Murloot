@@ -1,0 +1,2 @@
+# Text is stored and checked out with LF, so that every build of the ZIP has the same bytes.
+* text=auto eol=lf
