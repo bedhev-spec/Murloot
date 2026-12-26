@@ -73,6 +73,14 @@ assert counted({'|group': (10, 9)}, {'': (5, 0, 0), '|quest': (5, 5, 0)}) == (Fa
 assert counted({'|group': (10, 9)}, {'|quest': (40, 30, 0)}, only=True) == (True, {1: (9, 10)})
 assert counted({'': (2, 5)}) == (False, {1: (2, 2)})  # never more drops than corpses
 assert counted({'': (2, 0)}) is None
+assert counted({'': (10, 4), '|luremaster:2': (90, 90), '|spell:921': (90, 90)}) == (False, {1: (4, 10)})  # a talent gives more
+assert counted({'': (50, 1), '|quest': (4, 2)}, only=True) == (True, {1: (2, 4)})
+
+for least in 1, 2:
+    try:
+        assert len(eglink.drops(files['loot'], needed, {772}, least)) == least == 1
+    except ValueError:
+        assert least == 2
 
 # Outside data: whatever looks wrong stops the build.
 good = files['loot'][0]
@@ -92,6 +100,13 @@ for change in (lambda part: part['sources']['npc:40|quest'].update(windows='12')
 with TemporaryDirectory(prefix='murloot-eglink-') as folder:
     folder = Path(folder)
     shutil.copytree(SAMPLE / 'data', folder / 'data')
+    for wrong in '["19"]', '[0]', '[1.5]':
+        (folder / 'data/quest-items.json').write_text(f'{{"items": {wrong}}}', encoding='utf-8')
+        try:
+            droptables.quest_items(folder)
+        except ValueError:
+            continue
+        raise AssertionError('Accepted a damaged list')
     index = json.loads((folder / 'data/index.json').read_text(encoding='utf-8'))
     for wrong in {**index, 'license': 'CC BY-NC 4.0'}, {**index, 'attribution': 'x'}, {**index, 'products': {'wowf': {}}}:
         (folder / 'data/index.json').write_text(json.dumps(wrong), encoding='utf-8')

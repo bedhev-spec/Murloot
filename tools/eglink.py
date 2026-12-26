@@ -78,8 +78,9 @@ def corpses(parts):
     return found, only
 
 
-def drops(parts, needed, wanted):
-    """{item: (only on a quest, {mob: (drops, corpses, the empty ones too)})} for the wanted items."""
+def drops(parts, needed, wanted, least=0):
+    """{item: (only on a quest, {mob: (drops, corpses, the empty ones too)})} for the wanted items. Fewer than least of them is
+    an error."""
     found, only = corpses(parts)
 
     def total(mob, group, scopes, item):
@@ -110,6 +111,8 @@ def drops(parts, needed, wanted):
         if kills['looked']:
             opened = round(opened * kills['looked'] / full) if full > 0 else opened + kills['looked']
         result.setdefault(item, (item in only, {}))[1][mob] = min(best['drops'], opened), opened
+    if len(result) < least:
+        raise ValueError(f'Only {len(result)} quest items in the counts of EG Link, expected at least {least}')
     return result
 
 

@@ -101,6 +101,11 @@ equal(tip(found[1]), nil)
 s, found = open("candle") -- a quest item with counts of its own
 equal(text(found[1]), "Large Candle | Kobold Miner | Elwynn Forest | 63.2% ? | +2")
 equal(tip(found[1]), "Little data: 12 drops on 19 looted corpses. The real chance can be very different.")
+s, found = open("candle", { data = function()
+    support.sample()
+    MurlootSources.items = "\nABDSqxAABOAAWR\n"
+end })
+equal(tip(found[1]), "Little data: 12 drops on 19 looted corpses. The real chance can be very different.") -- the mob named was counted
 s, found = open("baton", { locale = "frFR" })
 equal(tip(found[1]), "3 obtenus sur environ 1" .. SPACE .. "247 monstres tués de ces niveaux.")
 s, found = open("old test")

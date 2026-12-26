@@ -126,9 +126,8 @@ def main():
     if len(mobs) < args.least:
         parser.exit(1, f'Only {len(mobs)} looted mobs in the source, expected at least {args.least}\n')
     seen = eglink.read(('loot', 'quests.enUS'), args.saved)
-    quest_drops = eglink.drops(seen['loot'], eglink.quests(seen['quests.enUS'])[0], droptables.quest_items(args.saved))
-    if len(quest_drops) < args.least // 10:
-        parser.exit(1, f'Only {len(quest_drops)} quest items in the source, expected at least {args.least // 10}\n')
+    quest_drops = eglink.drops(seen['loot'], eglink.quests(seen['quests.enUS'])[0], droptables.quest_items(args.saved),
+                               args.least // 10)
     fields = build(mobs, (args.folder / 'Names.lua').read_text(encoding='utf-8'), quest_drops)
     day = datetime.fromtimestamp(source['built'], timezone.utc).strftime('%Y-%m-%d')
     datafile.save(args.folder / 'LICENSE-DATA', notice(source))  # first: no new data with an old notice

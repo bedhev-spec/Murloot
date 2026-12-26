@@ -132,12 +132,16 @@ TEXTS = {
             [npcKeys.maxLevel] = 9999,
             [npcKeys.zoneID] = 16871,
         },
+        [5] = { -- has no name in the main table either
+            [npcKeys.zoneID] = 16871,
+        },
         [250000] = { -- without a name, but looted
             [npcKeys.zoneID] = 16871,
         },
         [250007] = {
             [npcKeys.zoneID] = 16871,
         },''', '''
+[5] = {'',1,1,3,3,0,nil,nil,0,nil,nil,26,nil,nil,0},
 [7] = {'Half Level',1,1,3,0,0,{[12]={{1.0,2.0}}},{},12,nil,nil,26,nil,nil,0},
 [8] = {'Late Level',1,1,0,0,0,nil,{},0,nil,nil,26,nil,nil,0},
 [643] = {'Sneed',2420,2420,20,20,1,nil,nil,0,nil,nil,17,nil,"Lumbermaster",0},
@@ -244,6 +248,9 @@ assert line({'npcDrops': {2, 3}}, {'npcDrops': {9}}, listed={1}) == coded('x', 2
 assert line({'npcDrops': {1}, 'vendors': {4}}, {'npcDrops': {1}, 'vendors': {5}}) == coded('v', 1)
 assert line({'vendors': set(), 'questRewards': {4}}, {'vendors': {5}}) == 'vrx'
 assert line({'npcDrops': {1}}, {'fishing': {1429}}) == coded('fx', 1)
+ranked = {mob: f'{mob}|||||{rank}' for mob, rank in enumerate(('4', '2', '?', '1', '', '3'), 1)}
+for order in (6, 5), (5, 4, 3, 2, 1):  # boss, normal, elite, unknown, rare elite, rare
+    assert sources.build({}, {1: {'npcDrops': {*order}}}, (), {1}, (), ranked)[0] == {1: coded('', *order)}
 assert line({}, {}, quest_items={1}) == 'q' and line({}, {}) is None
 
 # The corrections of QuestieDB: a field alone replaces, the others change it, and both can stand in one entry.
@@ -251,23 +258,27 @@ found = {1: {'npcDrops': {1, 2}, 'vendors': {7}}}
 sources.correct(found, '''    return {
         [1] = {
             [itemKeys.npcDrops_add] = {3,4},
-            [itemKeys.npcDrops_remove] = {1,9},
+            [itemKeys.npcDrops_remove] = {1,3,9}, -- first
             [itemKeys.vendors] = nil,
             [itemKeys.name] = "Any {1} text",
         },
         [2] = {
             [itemKeys.objectDrops_add] = {5}, -- not {6}
         },
+        [3] = {
+            [itemKeys.vendors_remove] = {8},
+            [itemKeys.vendors] = {7,8},
+        },
     }
 ''')
-assert found == {1: {'npcDrops': {2, 3, 4}, 'vendors': set()}, 2: {'objectDrops': {5}}}, found
+assert found == {1: {'npcDrops': {2, 3, 4}, 'vendors': set()}, 2: {'objectDrops': {5}}, 3: {'vendors': {7}}}, found
 # Another place of a field in the main table is followed.
 moved = KEYS.replace("['vendors'] = 14", "['vendors'] = 15") + "[7] = {'A',{1},nil,nil,nil,nil,0,0,1,0,nil,7,0,{8},{54},nil},\n"
 assert sources.table(moved)[7]['vendors'] == {54}
 
 ENTRY = '    return {\n        [1] = {\n            [itemKeys.npcDrops] = {1},\n        },\n    }\n'
 sources.correct({}, ENTRY)
-for change in (('_KEY', ''), ('        [1]', '      [1]'), ('npcDrops]', 'npcDrops_swap]'), ('{1}', '{1,'), ('{1}', '{first}'),
+for change in (('_KEY', ''), ('        [1]', '      [1]'), ('npcDrops]', 'npcDrops_swap]'), ('{1}', '{1,'), ('{1}', '{first}'), ('{1}', '{1} or others'),
                ('{1}', 'others'), ('    return', '  return')):
     try:
         sources.correct({}, ENTRY.replace(*change) if change[1] or change[0] != '_KEY' else 'return {}')
@@ -283,7 +294,17 @@ for text in (KEYS.replace("['vendors'] = 14", "['sellers'] = 14"), KEYS.replace(
     raise AssertionError(f'Accepted {text}')
 
 # A few far away levels do not stretch the range of many mobs.
-assert sources.levels([('', '', str(level), str(level + 1)) for level in (1, *range(20, 30), 60)]) == '20-30'
+assert sources.levels([('', '', str(level), str(level + 1)) for level in (1, *range(20, 37), 60)]) == '20-37'
+
+for names_only in (lambda: sources.levels([('', '', '', '')]), lambda: sources.build({}, {1: {'vendors': {5}}}, (), {1}, (), {}, 2),
+                   # Enough mobs in both tables, but only five items with a source.
+                   lambda: names.build(TEXTS, set(), {19}, {}, set(), set(), {}, 6)):
+    try:
+        names_only()
+    except ValueError as error:
+        assert 'QuestieDB has another form now' in str(error)
+        continue
+    raise AssertionError('Accepted too little')
 
 # Another form of a source stops the build, and so does a line with a table that never closes.
 fewer = {**TEXTS, 'mobs': TEXTS['mobs'][:2] + [TEXTS['mobs'][2].replace('\n[', '\n [')]}

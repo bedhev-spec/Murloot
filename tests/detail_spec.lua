@@ -28,6 +28,13 @@ local function mobs()
     table.sort(found, function(a, b) return a:span(2) > b:span(2) end)
     return found
 end
+local function bars()
+    local count = 0
+    for _, frame in ipairs(s.frames) do
+        if frame.kind == "EventFrame" and frame:IsVisible() then count = count + 1 end
+    end
+    return count
+end
 local function mob(row)
     local metal = row.gold.shown and "gold" or row.silver.shown and "silver" or "-"
     return table.concat({ metal, row.name.text, row.detail.text, row.chance.text, row.looted.text }, " | ")
@@ -126,6 +133,9 @@ assert(not support.find("No recorded drop", side()) and not support.find("Where 
 open("raptor egg")
 assert(support.find("Where it comes from") and support.find("Chest, plant or vein · Quest reward · Inside another item · Quest item"))
 assert(not support.find("Chance unknown") and not support.find("Looted"))
+local without = bars()
+open("linen")
+equal(bars(), without + 1) -- an empty list has no bar
 
 -- A quest item with counts: those of its own corpses, then the mobs nobody has counted yet.
 open("candle")
@@ -153,6 +163,17 @@ for typed, count in pairs({ linen = 0, ["old key"] = 0, candle = 0, heart = 3, [
     open(typed)
     equal(typed .. " " .. tips(), typed .. " " .. count)
 end
+
+local function mixed()
+    support.sample()
+    MurlootSources.items = "\nABDSqxAABOAAAGAAWR\nADOOoqx1-15\n"
+end
+open("candle", { data = mixed })
+equal(tips(), 3) -- the box and the mob without a chance, not the two that were counted
+open("fine leather", { data = mixed })
+local ways = 0
+for _, shown in ipairs(support.texts(side())) do ways = ways + select(2, shown:gsub("Chest, plant or vein", "")) end
+equal(ways, 1) -- the box tells them, and nothing below it
 
 -- The link is shown selected and cannot be changed; news from the game leaves it open, another item closes it.
 open("linen", nil, "Linen Cloth")
@@ -257,7 +278,7 @@ local function look()
         end
     end
     table.sort(seen)
-    return table.concat(seen, "\n")
+    return table.concat(seen, "\n") .. "\nscroll bars: " .. bars()
 end
 local fresh = {}
 for _, name in ipairs(KINDS) do
