@@ -109,7 +109,8 @@ equal(mob(mobs()[3]), "silver | Defias Bandit | Rare · Niveau 8-9 | 0,2" .. SPA
 -- Without a recorded drop: the mobs that may drop it, with their looted corpses and no chance.
 open("old key")
 assert(support.find("Chance unknown", side()) and support.find("3 mobs may drop it") and not support.find("surest first"))
-assert(support.find("These mobs can drop it, but nobody has recorded it yet.\nQuest item"))
+equal(table.concat(support.texts(support.find("Chance unknown", side())), " | "),
+    "Chance unknown | These mobs can drop it, but nobody has recorded it yet.\nQuest item")
 equal(mob(mobs()[1]), "- | Kobold Miner | Level 6-7 · Elwynn Forest | ? | 412")
 equal(mob(mobs()[2]), "gold | Defias Pillager | Level 14-15 · Westfall | ? | 312")
 equal(mob(mobs()[3]), "gold | Sneed | Level 20 · The Deadmines | ? | 0")

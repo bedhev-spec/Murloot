@@ -25,10 +25,11 @@ equal(item(40002), "9 54 250003 116 250000 | object | - | -")
 equal(item(2589), nil) -- has recorded drops
 equal(item(4306), nil) -- nothing is known
 
-ns.Data.sources.items = "\nAAABq20-30\nAAACo5-9\nAAADr5-9\n"
+ns.Data.sources.items = "\nAAABq20-30\nAAACo5-9\nAAADr5-9\nAAAErAAWR\n"
 equal(item(1), " | questItem | - | 20 to 30")
 equal(item(2), " | object | object | 5 to 9") -- many mobs: the chest says more
 equal(item(3), " | reward | reward | 5 to 9")
+equal(item(4), "589 | reward | reward | -") -- the quest always gives it
 
 -- The real file: every line is understood, and every mob in it has a line in Names.lua.
 local real = support.loaded({ data = function()

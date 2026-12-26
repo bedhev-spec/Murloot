@@ -47,6 +47,13 @@ equal(text(found[1]), "Old Key | Kobold Miner | Elwynn Forest | ? | +2")
 equal(found[1].chance.color[1], 188 / 255)
 s, found = open("fine leather", { locale = "frFR" })
 equal(text(found[1]), "Patron" .. SPACE .. ": Bottes en cuir fin | Pattern: Fine Leather Boots | Beaucoup de monstres | Monstres de niveau 1 à 15 | ?")
+equal(found[1].best.color[1], select(1, s.ns.Theme.rgb("body"))) -- gold is for a proven world drop
+equal(found[1].chance.color[1], 188 / 255)
+s, found = open("raptor", { data = function()
+    support.sample()
+    MurlootSources.items = "\nAFLTo5-9\n"
+end })
+equal(text(found[1]), "Raptor Egg | Chest, plant or vein") -- many mobs too, but the chest says more
 for typed, best in pairs({ heart = "Heart of Fire | Sold by a vendor", raptor = "Raptor Egg | Chest, plant or vein",
     thunderfury = "Thunderfury, Blessed Blade of the Windseeker | Quest reward", ["orb of"] = "Orb of Noh'Orahil | Quest item" }) do
     s, found = open(typed)

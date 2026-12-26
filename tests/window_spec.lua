@@ -15,6 +15,9 @@ open("   ")
 equal(s.loads, 1)
 assert(MurlootWindow:IsVisible() and shows(START) and shows("Choose an item to see its sheet\nand every mob that drops it."))
 assert(shows("Drop chances: Forever Drop Tables contributors, CC BY-SA 4.0 · 26 December 2026 · 6 mobs"))
+for _, texture in ipairs(MurlootWindow.children) do -- the game's stone is grey and too light
+    if (texture.file or ""):find("Rock") then equal(texture.setvertexcolor, .72) end
+end
 local made, box = #s.frames, nil
 for _, frame in ipairs(s.frames) do box = box or frame.kind == "EditBox" and frame end
 assert(box.focused, "without a name the player can type at once")
