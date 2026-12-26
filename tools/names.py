@@ -19,6 +19,7 @@ FILES = {  # a later file wins
     'mobs': [FOREVER + 'traces/foreverNpcTraces.lua', FOREVER + 'generated/foreverBaseNpc.lua', 'data/Forever/foreverNpcDB.lua'],
     'itemsFr': ['l10n/Forever/traces/lookupItems/frFR.lua', 'l10n/Forever/lookupItems/frFR.lua'],
     'mobsFr': ['l10n/Forever/traces/lookupNpcs/frFR.lua', 'l10n/Forever/lookupNpcs/frFR.lua'],
+    'zones': ['src/corrections/enum/zones.lua'],
 }
 OUTPUT = Path(__file__).resolve().parents[1] / 'Murloot_Data/Names.lua'
 
@@ -28,6 +29,18 @@ NAME = re.compile(r'\[(\d+)\]\s*=\s*(?:\{\s*(?:--[^\n]*\s*)*(?:\[\w+\.name\]\s*=
 UNUSED = re.compile(r'\btest\b|deprecated|unused|^monster -|\[ph\]|^\(?dnd\)?|\bqa\b|\bnpc equip', re.I)
 # English words that stay small inside a name. The same list is in Murloot/Names.lua.
 SMALL = {'of', 'the', 'and', 'to', 'in', 'a', 'for', 'with', 'from', 'on'}
+RANKS = 'NORMAL', 'ELITE', 'RARE_ELITE', 'BOSS', 'RARE'  # the numbers 0 to 4 of QuestieDB
+PART_OF = {1585: 1584}  # Shadowforge City is inside Blackrock Depths, the name that players look for
+# Dungeon -> its mobs that QuestieDB has without a place, most of them because an event brings them.
+SUMMONED = {
+    209: (4627,), 718: (3654, 3671, 5762, 5763), 719: (4978, 12876), 721: (6215, 7361), 722: (7349, 7351, 7355, 7356),
+    796: (6575,), 1176: (7273, 7275, 7276, 7286, 7796), 1337: (7091, 7228), 1477: (5720, 5721, 8336, 8438, 8440, 8497, 8580),
+    1581: (643,), 1583: (10258, 10263, 10264, 10268, 10339, 10429, 10442, 10447, 10584, 10683, 10742, 16042, 16080),
+    1584: (8925, 8926, 8927, 8928, 8932, 8933, 9027, 9028, 9029, 9030, 9031, 9032, 9437, 9438, 9443, 9445, 9476, 9537, 9541),
+    2017: (10394, 10439, 10808, 11058, 11120, 11121, 11143, 16101),
+    2057: (1853, 10506, 11598, 14516, 14518, 14519, 14520, 16118), 2100: (11783, 13696), 2557: (14351, 14506, 16097),
+}
+SUMMONED_IN = {mob: area for area, mobs in SUMMONED.items() for mob in mobs}
 # Signs without a plain letter inside. The same list is in Murloot/Fold.lua.
 SIGNS = {'œ': 'oe', 'Œ': 'oe', '’': "'", '–': '-', '\u00a0': ' ', '…': '...'}
 
@@ -66,30 +79,54 @@ def item_line(name, name_fr):
 
 
 def places(text):
-    """{mob id: (low, high, area, hostile to both factions)} from the QuestieDB table of mobs."""
+    """{mob id: (low, high, area, rank, hostile to both factions)} from the QuestieDB table of mobs."""
     found = {}
     for key, fields in re.findall(r'^\[(\d+)\] = \{(.*)\},?$', text, re.M):
         fields = re.sub(STRING, lambda part: re.sub(r'[{},]', ' ', part[0]), fields)
-        while '{' in fields:
-            fields = re.sub(r'\{[^{}]*\}', 'table', fields)
+        inner = 1
+        while inner:
+            fields, inner = re.subn(r'\{[^{}]*\}', 'table', fields)
         fields = fields.split(',')
-        low, high, area = (int(fields[place]) if fields[place].isdigit() else 0 for place in (3, 4, 8))
-        found[int(key)] = *datafile.levels(low, high), area, fields[12] == 'nil'
+        low, high, area, rank = (int(fields[place]) if fields[place].isdigit() else 0 for place in (3, 4, 8, 5))
+        found[int(key)] = *datafile.levels(low, high), area, rank, fields[12] == 'nil'
     return found
 
 
-def build(texts, looted, dropped):
-    """The fields of Names.lua from the QuestieDB texts and the ids of looted mobs and dropped items."""
+def additions(texts):
+    """{mob id: {field: number}}: levels, zone and rank from the other two tables of mobs."""
+    zones = {name: int(area) for name, area in re.findall(r'^ +(\w+) = (\d+),', texts['zones'][-1], re.M)}
+    found = {}
+    for text in texts['mobs'][:-1]:
+        for key, body in re.findall(r'^ {8}\[(\d+)\] = \{(.*?)^ {8}\},', text, re.M | re.S):
+            for field, value in re.findall(r'\[npcKeys\.(minLevel|maxLevel|zoneID|rank)\] = (?:\w+\.)?(\w+)', body):
+                found.setdefault(int(key), {})[field] = (
+                    int(value) if value.isdigit() else zones[value] if field == 'zoneID' else RANKS.index(value))
+    return found
+
+
+def mob_line(key, name, name_fr, place, more):
+    """English|French|lowest level|highest level|area|rank. The main table wins; the others fill what it does not know."""
+    low, high, area, rank, _ = place or (0, 0, 0, more.get('rank', '?'), False)
+    if not high:
+        low, high = datafile.levels(more.get('minLevel', 0), more.get('maxLevel', 0))
+    area = area or more.get('zoneID', 0) or SUMMONED_IN.get(key, 0)
+    fields = '' if name_fr == name else name_fr, low or '', high or '', PART_OF.get(area, area) or '', rank or ''
+    return '|'.join(map(str, (name, *fields))).rstrip('|')
+
+
+def build(texts, looted, dropped, least=0):
+    """The fields of Names.lua from the QuestieDB texts and the ids of looted mobs and dropped items. Fewer mobs than least
+    in one of the tables is an error."""
     item, item_fr, mob, mob_fr = (names(texts[kind]) for kind in ('items', 'itemsFr', 'mobs', 'mobsFr'))
-    place = places(texts['mobs'][-1])
+    place, more = places(texts['mobs'][-1]), additions(texts)
     items = {key: item_line(name, item_fr.get(key, '')) for key, name in item.items()
              if key in dropped or not UNUSED.search(name)}
-    mobs = {}
-    for key, name in mob.items():
-        low, high, area, hostile = place.get(key, (0, 0, 0, False))
-        if key in looted or hostile:  # the others are friendly to a faction and were never looted
-            other = mob_fr.get(key, '')
-            mobs[key] = f'{name}|{"" if other == name else other}|{low or ""}|{high or ""}|{area or ""}'.rstrip('|')
+    if len(place) < least or len(more) < least:
+        raise ValueError(f'Only {len(place)} and {len(more)} mobs read: QuestieDB has another form now')
+    # The mobs left out are friendly to a faction, or only the other tables have them, and nobody looted them. A looted mob
+    # without a name keeps its line when something else is known of it.
+    mobs = {key: mob_line(key, mob.get(key, ''), mob_fr.get(key, ''), place.get(key), more.get(key, {}))
+            for key in mob.keys() | (more.keys() & looted) if key in looted or key in place and place[key][-1]}
     return {'items': datafile.block(items), 'mobs': datafile.block(mobs)}
 
 
@@ -108,8 +145,9 @@ def main():
     datafile.write(OUTPUT, (
         'Generated by tools/names.py. Do not edit.',
         f'Names from QuestieDB, https://github.com/Questie/QuestieDB, commit {COMMIT}. License: GPL-3.0.',
-        'Items: code, folded English|folded French|English|French. Mobs: code, English|French|lowest level|highest level|area.',
-    ), 'MurlootNames', build(texts, looted, {item for mob in looted.values() for item in mob['items']}))
+        'Items: code, folded English|folded French|English|French. Mobs: code, English|French|lowest level|highest level|area|'
+        'rank if not normal (1 elite, 2 rare elite, 3 boss, 4 rare, ? unknown).',
+    ), 'MurlootNames', build(texts, looted, {item for mob in looted.values() for item in mob['items']}, 3000))
     print(OUTPUT, OUTPUT.stat().st_size, 'bytes')
 
 

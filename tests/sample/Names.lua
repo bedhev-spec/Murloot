@@ -23,10 +23,16 @@ CHEOthe butcher|||
 
 AAAGKobold Vermin||1|2|12
 AAAHHalf Level||||12
+AAAILate Level||20|21|16871
+AAAJShadowforge Guard||50|51|1584|3
 AABOKobold Miner|Mineur kobold|6|7|12
-AACQStormwind, City {Guard}||55|55|1519
-AAEMDefias Bandit||7|10|12
-AAWRDefias Pillager|Pilleur défias|14|15|40
-OFVNLooted Newcomer
+AACQStormwind, City {Guard}||55|55|1519|2
+AAEMDefias Bandit||7|10|12|4
+AAWRDefias Pillager|Pilleur défias|14|15|40|1
+AAYTSneed||20|20|1581|1
+OFVK||||16871|?
+OFVNLooted Newcomer|||||?
+OFVOWhole Newcomer||60|61|16871|2
+OFVPNo Real Level||||16871|?
 ]],
 }

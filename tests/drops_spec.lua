@@ -21,7 +21,7 @@ equal(pillager.drops, 94)
 equal(pillager.opened, 312)
 equal(pillager.weak, false)
 near(pillager.chance, .93 * 94 / 312) -- 7% of the kills had no loot
-equal(pillager.low, 14); equal(pillager.high, 15); equal(pillager.map, 1436)
+equal(pillager.low, 14); equal(pillager.high, 15); equal(pillager.map, 1436); equal(pillager.rank, "elite")
 local miner = Drops.mob(linen.codes[3], linen.drops[3])
 near(miner.chance, 40 / 412)
 equal(miner.low, 6); equal(miner.high, 7); equal(miner.map, nil); equal(miner.area, 12) -- from the names file
@@ -29,10 +29,16 @@ equal(miner.low, 6); equal(miner.high, 7); equal(miner.map, nil); equal(miner.ar
 local wool = Drops.item(code(2592))
 equal(Drops.mob(wool.codes[1], wool.drops[1]).weak, false) -- 3 drops on 412 corpses is enough
 equal(Drops.mob(wool.codes[1], 2).weak, true) -- 2 drops never are
+local get = ns.Lines.get
+for corpses, weak in pairs({ [29] = true, [30] = false }) do
+    ns.Lines.get = function() return tostring(corpses) end
+    equal(Drops.mob("AABO", 3).weak, weak)
+end
+ns.Lines.get = get
 
 local unknown = Drops.item(code(250100))
 local mob = Drops.mob(unknown.codes[1], unknown.drops[1])
-equal(mob.name, nil); equal(mob.high, nil); equal(mob.map, nil); equal(mob.area, nil)
+equal(mob.name, nil); equal(mob.high, nil); equal(mob.map, nil); equal(mob.area, nil); equal(mob.rank, nil)
 
 local staff = Drops.item(code(873))
 equal(#staff.codes, 4) -- one has no level, so its drop is not in the numbers of the world drop
@@ -40,12 +46,31 @@ equal(staff.world.low, 6); equal(staff.world.high, 15)
 equal(staff.world.drops, 3); equal(staff.world.kills, 1247)
 near(staff.world.chance, 3 / 1247)
 
+-- For a search result the item is read once, also when it has no drop.
+local item, reads = Drops.item, 0
+Drops.item = function(...)
+    reads = reads + 1
+    return item(...)
+end
+local found, none = { code = code(2592) }, { code = code(4306) }
+equal(Drops.of(found), Drops.of(found))
+equal(#found.item.codes, 2)
+equal(Drops.of(none), false)
+equal(Drops.of(none), false)
+equal(reads, 2)
+
 local Places = ns.Places
 equal(Places.name(pillager), "Westfall")
 equal(Places.name(miner), "Elwynn Forest")
 equal(Places.name({ map = 1433 }), nil) -- the game has no name for it
 equal(Places.name({ map = 5, area = 12 }), "Elwynn Forest") -- a map the game does not know
 equal(Places.name({ area = 7 }), nil)
+equal(Places.name({ map = 1436, area = 1581 }), "The Deadmines") -- a dungeon goes before the land around it
+equal(Places.name({ map = 1436, area = 718 }), "Westfall") -- the game has no name for this dungeon
 equal(Places.name({}), nil)
+equal(Places.inDungeon({ map = 213 }), true)
+equal(Places.inDungeon({ map = 1413, area = 718 }), true) -- shown on the map of the land outside
+equal(Places.inDungeon(pillager), false)
+equal(Places.inDungeon({}), false)
 
 out("ok")

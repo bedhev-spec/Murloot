@@ -16,6 +16,13 @@ function Lines.code(id)
     return letters
 end
 
+-- "AAWR" -> 589
+function Lines.id(code)
+    local id = 0
+    for letter in code:gmatch(".") do id = id * 26 + letter:byte() - 65 end
+    return id
+end
+
 -- The rest of the line of this code, or nil. Halves the text each time: about 20 short reads.
 function Lines.get(text, code)
     local low, high = 1, #text -- the line break before the wanted line is at low or later, and before high

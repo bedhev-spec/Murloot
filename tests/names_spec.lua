@@ -24,13 +24,18 @@ for _, ns in ipairs({ en, fr }) do -- no French name: the English one, and nothi
 end
 
 local function mob(ns, id) return ns.Names.mob(ns.Lines.code(id)) end
-local name, low, high, area = mob(en, 589)
-equal(name, "Defias Pillager"); equal(low, 14); equal(high, 15); equal(area, 40)
+local name, low, high, area, rank = mob(en, 589)
+equal(name, "Defias Pillager"); equal(low, 14); equal(high, 15); equal(area, 40); equal(rank, "elite")
 equal((mob(fr, 589)), "Pilleur défias")
 equal((mob(fr, 116)), "Defias Bandit") -- the same name in both languages
-equal(mob(en, 250000), nil)
-name, low, high, area = mob(fr, 250003) -- nothing known but the name
-equal(name, "Looted Newcomer"); equal(low, nil); equal(high, nil); equal(area, nil)
+equal(mob(en, 250001), nil)
+name, low, high, area, rank = mob(en, 250000) -- all but the name is known
+equal(name, nil); equal(area, 16871); equal(rank, nil)
+name, low, high, area, rank = mob(fr, 250003) -- nothing known but the name
+equal(name, "Looted Newcomer"); equal(low, nil); equal(high, nil); equal(area, nil); equal(rank, nil)
+for id, expected in pairs({ [40] = "normal", [250004] = "rareElite", [9] = "boss", [116] = "rare" }) do
+    equal((select(5, mob(en, id))), expected)
+end
 
 -- The real file: the game folds every name like tools/names.py did, and gives back every exception.
 local real = support.loaded({ data = function()

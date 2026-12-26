@@ -18,3 +18,9 @@ function Data.load()
     Data.names, Data.drops = names, drops
     return true
 end
+
+-- The number of mobs with recorded drops. Their text starts with an empty line.
+function Data.mobs()
+    local _, breaks = Data.drops.mobs:gsub("\n", "")
+    return breaks - 1
+end

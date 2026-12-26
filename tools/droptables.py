@@ -8,6 +8,7 @@ import datafile
 
 URL = 'https://raw.githubusercontent.com/valcheffnet/DropTables/HEAD/data/shared.json'
 LICENSE = 'CC-BY-SA-4.0'
+CONTINENTS = {947, 1414, 1415}  # the map of a place without its own map, such as a new dungeon: says nothing
 CREDIT = 'Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables'
 
 
@@ -50,6 +51,8 @@ def mobs(source):
             continue  # killed, but nobody saw its loot
         low, high = datafile.levels(whole(mob.get('minLevel') or 0, 0, 100), whole(mob.get('maxLevel') or 0, 0, 100))
         maps = {identity(place): whole(count) for place, count in (mob.get('maps') or {}).items()}
+        for place in CONTINENTS:
+            maps.pop(place, None)
         found[identity(key)] = {
             'name': str(mob.get('name') or ''), 'low': low, 'high': high,
             'map': max(maps, key=lambda place: (maps[place], -place), default=0),
