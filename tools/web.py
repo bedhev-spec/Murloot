@@ -6,7 +6,7 @@ from urllib.request import urlopen
 
 def text(url):
     with urlopen(url, timeout=60) as answer:
-        return answer.read(100 * 1024 * 1024).decode('utf-8')
+        return answer.read().decode('utf-8')  # with a size, a text cut short would pass
 
 
 def data(url, path, saved=None):
