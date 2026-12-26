@@ -10,6 +10,7 @@ equal(Data.names, nil)
 equal(Data.load(), true)
 equal(Data.names.format, 1)
 equal(Data.drops.day, "2026-12-26")
+equal(Data.mobs(), 6)
 equal(MurlootNames, nil) -- nothing is left where another addon could change it
 equal(MurlootDrops, nil)
 equal(Data.load(), true)

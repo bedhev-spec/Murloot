@@ -40,6 +40,19 @@ equal(staff.world.low, 6); equal(staff.world.high, 15)
 equal(staff.world.drops, 3); equal(staff.world.kills, 1247)
 near(staff.world.chance, 3 / 1247)
 
+-- For a search result the item is read once, also when it has no drop.
+local item, reads = Drops.item, 0
+Drops.item = function(...)
+    reads = reads + 1
+    return item(...)
+end
+local found, none = { code = code(2592) }, { code = code(4306) }
+equal(Drops.of(found), Drops.of(found))
+equal(#found.item.codes, 2)
+equal(Drops.of(none), false)
+equal(Drops.of(none), false)
+equal(reads, 2)
+
 local Places = ns.Places
 equal(Places.name(pillager), "Westfall")
 equal(Places.name(miner), "Elwynn Forest")
@@ -47,5 +60,9 @@ equal(Places.name({ map = 1433 }), nil) -- the game has no name for it
 equal(Places.name({ map = 5, area = 12 }), "Elwynn Forest") -- a map the game does not know
 equal(Places.name({ area = 7 }), nil)
 equal(Places.name({}), nil)
+equal(Places.inDungeon({ map = 213 }), true)
+equal(Places.inDungeon({ map = 1413, area = 718 }), true) -- shown on the map of the land outside
+equal(Places.inDungeon(pillager), false)
+equal(Places.inDungeon({}), false)
 
 out("ok")

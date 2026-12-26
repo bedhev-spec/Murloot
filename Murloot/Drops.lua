@@ -21,6 +21,12 @@ function Drops.item(code)
     return item
 end
 
+-- The same for a result of Search.find, or false. Read once and kept with the result.
+function Drops.of(result)
+    if result.item == nil then result.item = Drops.item(result.code) or false end
+    return result.item
+end
+
 -- One mob of that list: drops, opened (looted corpses), chance, weak (too few corpses or drops to trust it),
 -- and name, low, high, map, area and rank where known.
 function Drops.mob(code, drops)

@@ -10,6 +10,7 @@ equal(Lines.code(1), "AAAB")
 equal(Lines.code(456975), "ZZZZ")
 equal(Lines.code(0), nil)
 equal(Lines.code(456976), nil)
+for _, id in ipairs({ 1, 589, 291005, 456975 }) do equal(Lines.id(Lines.code(id)), id) end
 
 -- Lines of very different lengths, some empty. Every id that is there is found, and none of the others.
 for _, count in ipairs({ 0, 1, 2, 3, 50 }) do
