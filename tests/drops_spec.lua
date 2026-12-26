@@ -88,6 +88,9 @@ ns.Data.sources.items = "\nABDSqxAABOAAAG\nADVPxAACQ\n"
 equal(#Drops.of({ code = code(2589) }).codes, 3)
 candle = Drops.of({ code = code(772) })
 equal(#candle.codes, 2); equal(candle.open, nil); equal(candle.older, nil) -- all is counted, nothing is old
+ns.Data.sources.items = "\nABDSrqxAABOAAAG\n"
+candle = Drops.of({ code = code(772) })
+equal(candle.open, nil); equal(candle.older, true); equal(table.concat(candle.ways, " "), "reward questItem")
 ns.Data.sources.items = "\nABDSqxAABOAACQ\n"
 candle = Drops.of({ code = code(772) })
 equal(#candle.codes, 3); equal(candle.older, true)

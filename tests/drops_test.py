@@ -37,6 +37,12 @@ with TemporaryDirectory(prefix='murloot-drops-') as folder:
     bad = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--saved', str(folder),
                           '--folder', str(folder), '--least', '6'], capture_output=True)
     assert bad.returncode and not (folder / 'Drops.lua').exists()  # never the data without its notice
+    (folder / 'data/shared.json').write_bytes((SAMPLE / 'data/shared.json').read_bytes())
+    for loot in (folder / 'data/wowf').glob('*/loot.json'):
+        loot.write_text('{"sources": {}}', encoding='utf-8')
+    bad = subprocess.run([sys.executable, str(ROOT / 'tools/drops.py'), '--saved', str(folder),
+                          '--folder', str(folder), '--least', '6'], capture_output=True, text=True)
+    assert bad.returncode and 'Only 0 new items' in bad.stderr and not (folder / 'Drops.lua').exists(), bad.stderr
 assert few.returncode == 1 and 'Only 6 looted mobs in the source, expected at least 3000' in few.stderr, few.stderr  # half a source is refused before anything
 assert text == (SAMPLE / 'Drops.lua').read_text(encoding='utf-8'), 'The result changed. See the top of this file.'
 

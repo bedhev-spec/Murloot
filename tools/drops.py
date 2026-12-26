@@ -127,7 +127,7 @@ def main():
         parser.exit(1, f'Only {len(mobs)} looted mobs in the source, expected at least {args.least}\n')
     seen = eglink.read(('loot', 'quests.enUS'), args.saved)
     others = eglink.drops(seen['loot'], eglink.quests(seen['quests.enUS'])[0],
-                          {item for mob in mobs.values() for item in mob['items']}, args.least // 10)
+                          {item for mob in mobs.values() for item in mob['items']}, args.least // 6)
     fields = build(mobs, (args.folder / 'Names.lua').read_text(encoding='utf-8'), others)
     day = datetime.fromtimestamp(source['built'], timezone.utc).strftime('%Y-%m-%d')
     datafile.save(args.folder / 'LICENSE-DATA', notice(source))  # first: no new data with an old notice

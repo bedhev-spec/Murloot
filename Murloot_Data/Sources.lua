@@ -2,6 +2,7 @@
 -- From QuestieDB, https://github.com/Questie/QuestieDB, commit f310acfb7b5ab4b07231596264d84e75794ecbc8. License: GPL-3.0.
 -- Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0. https://github.com/JIVESCORP/eg-link-output-wowf, commit 7ae4f66e7c4d73f371a40a4108e64f7e21739cb1, https://creativecommons.org/licenses/by/4.0/
 -- Changed for Murloot: both are joined and sorted by id, and only what is named below is kept, in a short form.
+-- Which items are quest items: Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables. License: CC BY-SA 4.0.
 -- Items without a recorded drop: code, a letter for each other way (v vendor, o chest, plant or vein, f fished, r quest reward, c inside an item, q quest item), x if a part comes from older data, then the codes of the mobs, or the levels of many mobs.
 MurlootSources = {
     format = 2,

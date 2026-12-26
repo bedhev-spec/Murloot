@@ -62,10 +62,12 @@ end
 -- The chance of a mob of Drops.mob, with a "?" when little data stands behind it, and only that when there is none.
 function Format.chance(mob) return mob.chance and Format.percent(mob.chance) .. (mob.weak and " ?" or "") or "?" end
 
--- "Sold by a vendor · Quest item", for an item of Sources.
+-- "Sold by a vendor · Quest item", from item.ways. Not that it is a quest item when its box says so already.
 function Format.ways(item)
     local parts = {}
-    for place, way in ipairs(item.ways) do parts[place] = Text[way] end
+    for _, way in ipairs(item.ways or parts) do
+        if not (item.quest and way == "questItem") then parts[#parts + 1] = Text[way] end
+    end
     return table.concat(parts, " · ")
 end
 

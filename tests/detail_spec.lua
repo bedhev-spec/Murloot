@@ -145,6 +145,22 @@ equal(mob(mobs()[1]), "- | Kobold Miner | Level 6-7 · Elwynn Forest | 63.2% ? |
 equal(mob(mobs()[2]), "- | Kobold Vermin | Level 1-2 · Elwynn Forest | 66.7% ? | 3")
 equal(mob(mobs()[3]), "gold | Defias Pillager | Level 14-15 · Westfall | ? | ")
 
+-- With counts too, the box tells the other ways. That alone it is a quest item needs none.
+local function counted(drops, sources)
+    open("candle", { data = function()
+        support.sample()
+        MurlootDrops.items, MurlootSources.items = "\nABDS" .. drops .. "\n", "\nABDS" .. sources .. "\n"
+    end })
+    local title = support.find("Quest item", side()) or support.find("Where it comes from", side())
+    return title and table.concat(support.texts(title), " | ") or ""
+end
+equal(counted("qAABO12/19", "rqAABO"), "Quest item | It drops only while you are on its quest.\nQuest reward")
+equal(counted("AABO12/19", "vcqAABO"), "Where it comes from | Sold by a vendor · From another item · Quest item")
+assert(support.find("Dropped by 1 mob") and #mobs() == 1)
+equal(counted("AABO12/19", "qAABO"), "")
+equal(counted("AABO12/19", "AABOAACQ"), "")
+assert(support.find("2 mobs may drop it") and #mobs() == 2)
+
 -- What comes from older data says so under the mouse: in the box, on the mobs without a chance and on the ways. Nothing else does.
 local OLDER = "Some of this comes from older data and may be outdated."
 local function tips()

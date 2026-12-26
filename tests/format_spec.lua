@@ -53,7 +53,7 @@ mob.weak, mob.drops, mob.opened = true, 1, 1
 equal(en.chance(mob), "7.2% ?")
 equal(fr.tally(mob), "Peu de données : 1 obtenu sur 1 corps fouillé. La vraie chance peut être très différente.")
 mob.rough = true
-equal(en.tally(mob), "Rough count: 1 drop on 1 looted corpse, by players in a group or without its quest. The real chance can be very different.")
+equal(en.tally(mob), "Rough count: 1 drop on 1 looted corpse. Some of these players may not have been able to get it. The real chance can be very different.")
 mob.chance, mob.opened = nil, 1
 equal(en.tally(mob), "Chance unknown. No drop recorded on 1 looted corpse.")
 mob.opened = 0
