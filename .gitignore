@@ -43,3 +43,7 @@ luac.out
 /dist/
 /node_modules/
 __pycache__/
+
+# Made by tools/drops.py, new every day
+/Murloot_Data/Drops.lua
+/Murloot_Data/LICENSE-DATA

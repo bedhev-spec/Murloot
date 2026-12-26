@@ -1,0 +1,122 @@
+"""Write Murloot_Data/Drops.lua and its license from the public counts of Forever Drop Tables (CC BY-SA 4.0).
+Both files change every day and are never committed. Run: python tools/drops.py"""
+
+import argparse
+from datetime import datetime, timezone
+from pathlib import Path
+import re
+
+import datafile
+import droptables
+
+FOLDER = Path(__file__).resolve().parents[1] / 'Murloot_Data'
+# The same place under its game area id (from QuestieDB) and its map id (from Drop Tables), to count zones only once.
+MAP_OF_AREA = {1: 1426, 12: 1429, 16: 1447, 28: 1422, 33: 1434, 38: 1432, 40: 1436, 130: 1421, 139: 1423, 141: 1438,
+               267: 1424, 357: 1444, 400: 1441, 405: 1443, 718: 279, 1585: -1584, 2437: 213}
+
+
+def lowest(drops, opened):
+    """The lowest chance these counts support: lower bound of the 99% Wilson interval."""
+    chance, weight = drops / opened, 2.58 ** 2 / opened
+    spread = 2.58 * (chance * (1 - chance) / opened + weight / (4 * opened)) ** .5
+    return (chance + weight / 2 - spread) / (1 + weight)
+
+
+def lucky(drops, opened):
+    """One or two drops on few corpses say almost nothing."""
+    return opened < 30 and drops < 3
+
+
+def places(names):
+    """{mob id: (low, high, zone)} that QuestieDB gives, from Names.lua. A zone is a map id, or below 0 an area id."""
+    found = {}
+    for key, text in datafile.rows(names, 'mobs').items():
+        low, high, area = (int(field or 0) for field in (text.split('|') + [''] * 5)[2:5])
+        found[key] = low, high, MAP_OF_AREA.get(area, -area)
+    return found
+
+
+def world(sources, mobs, place):
+    """(lowest level, highest level, kills) when many mobs drop the item and none stands out, else None."""
+    zones = {place[key][2] for key, _ in sources} - {0}
+    levels = [place[key][:2] for key, _ in sources if place[key][1]]
+    drops = sum(count for _, count in sources)
+    if len(sources) < 3 or len(zones) < 3 or drops < 3 or not levels:
+        return None
+    low, high = min(level[0] for level in levels), max(level[1] for level in levels)
+    # Every kill of mobs of these levels counts, also of those that never gave the item.
+    kills = sum(mob['opened'] / mob['share'] for key, mob in mobs.items()
+                if place[key][1] and place[key][0] <= high and place[key][1] >= low)
+    best = max((mobs[key]['share'] * lowest(count, mobs[key]['opened']) for key, count in sources
+                if not lucky(count, mobs[key]['opened'])), default=0)
+    rate = drops / kills
+    return (low, high, round(kills)) if rate < .02 and best < max(3 * rate, .01) else None
+
+
+def build(mobs, names):
+    """The fields of Drops.lua. names is the text of Names.lua."""
+    known, place, items = places(names), {}, {}
+    for key, mob in mobs.items():
+        mob['share'] = max(round(mob['share'], 4), .0001)  # as written: the game must rank and show the same numbers
+        low, high, zone = known.get(key, (0, 0, 0))
+        if mob['high']:
+            low, high = mob['low'], mob['high']
+        place[key] = low, high, mob['map'] or zone
+        for item, count in mob['items'].items():
+            items.setdefault(item, []).append((key, min(count, mob['opened'])))
+
+    def rank(source):
+        key, count = source
+        opened, share = mobs[key]['opened'], mobs[key]['share']
+        return lucky(count, opened), -share * lowest(count, opened), -opened, key
+
+    lines = {}
+    for item, sources in items.items():
+        kind = world(sources, mobs, place)
+        lines[item] = ('%d-%d/%d;' % kind if kind else '') + ''.join(
+            f'{datafile.code(key)}{count}' for key, count in sorted(sources, key=rank))
+    mob_lines = {}
+    for key, mob in mobs.items():
+        share = '' if mob['share'] == 1 else round(mob['share'] * 10000)
+        level = (mob['low'], mob['high']) if mob['high'] else ('', '')
+        name = '' if key in known else re.sub(r'[|\]\x00-\x1f\x7f]', '', mob['name'])[:60].strip()
+        mob_lines[key] = f'{mob["opened"]}|{share}|{level[0]}|{level[1]}|{mob["map"] or ""}|{name}'.rstrip('|')
+    return {'items': datafile.block(lines), 'mobs': datafile.block(mob_lines)}
+
+
+def notice(source):
+    """The license, the credit and the notices of the sources, for LICENSE-DATA."""
+    parts = [f'''Drops.lua holds data from Forever Drop Tables.
+Credit: {droptables.CREDIT}
+License: Creative Commons Attribution-ShareAlike 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+Changes made for Murloot: the counts of all group sizes are added up, sorted by item, and written in a short form.
+Skinning, coins and quantities are left out. Drops.lua stays under the same license.
+
+Forever Drop Tables includes data from these sources:''']
+    for entry in source['imports']:
+        parts.append('\n'.join(str(entry[field]) for field in ('name', 'url', 'copyright', 'license', 'notice')))
+    text = '\n\n'.join(parts) + '\n'
+    return re.sub(r'[\x00-\x09\x0b-\x1f\x7f]', '', text)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, help='a saved copy of the counts, instead of the internet')
+    parser.add_argument('--folder', type=Path, default=FOLDER, help='where Names.lua is and the files go')
+    args = parser.parse_args()
+    source = droptables.read(args.source)
+    fields = build(droptables.mobs(source), (args.folder / 'Names.lua').read_text(encoding='utf-8'))
+    day = datetime.fromtimestamp(source['built'], timezone.utc).strftime('%Y-%m-%d')
+    license_text = notice(source)
+    datafile.write(args.folder / 'Drops.lua', (
+        'Generated by tools/drops.py. Do not edit.',
+        f'Data: {droptables.CREDIT}. License: CC BY-SA 4.0. Changes and notices: LICENSE-DATA.',
+        'Items: code, [world drop: lowest level-highest level/kills;] then per mob, best first: its code and its drops.',
+        'Mobs: code, looted corpses|kills with loot per 10,000|lowest level|highest level|map|name if Names.lua has none.',
+    ), 'MurlootDrops', {'day': f'"{day}"', **fields})
+    (args.folder / 'LICENSE-DATA').write_bytes(license_text.encode('utf-8'))
+    print(args.folder / 'Drops.lua', (args.folder / 'Drops.lua').stat().st_size, 'bytes')
+
+
+if __name__ == '__main__':
+    main()
