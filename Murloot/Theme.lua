@@ -51,11 +51,12 @@ function Theme.stretch(texture, atlas, left, top, right, bottom)
     if not (info and info.sliceData) then texture:SetTextureSliceMargins(left, top, right, bottom) end
 end
 
--- The window's stone.
+-- The window's stone, darker and browner than the game's grey one.
 function Theme.stone(texture)
     texture:SetTexture("Interface\\FrameGeneral\\UI-Background-Rock", "REPEAT", "REPEAT")
     texture:SetHorizTile(true)
     texture:SetVertTile(true)
+    texture:SetVertexColor(.72, .66, .6)
 end
 
 -- A place for an item: a picture in a thin edge of the rarity color. Painted by Items.
