@@ -5,7 +5,6 @@ local Search = {}
 ns.Search = Search
 local find, sub = string.find, string.sub
 local MOST = 200 -- results
-local WINDOW = 512 -- bytes; tools/names.py keeps every line shorter
 
 -- 0: the name between these places is the typed text, 1: it starts with it, 2: neither.
 local function distance(names, typed, first, last)
@@ -30,9 +29,12 @@ local function scan(typed, words)
     end
     -- The text is read once, for the longest word. The other words are looked up in the lines that hold it.
     local at = find(names, rare, 1, true)
+    local start, stop = 2, find(names, "\n", 2, true) -- a line, and the line break after it
     while at do
-        local before = sub(names, math.max(1, at - WINDOW), at):reverse()
-        local start = at - find(before, "\n", 1, true) + 2
+        while stop < at do
+            start = stop + 1
+            stop = find(names, "\n", start, true)
+        end
         local bar = find(names, "|", start, true)
         local bar2 = find(names, "|", bar + 1, true)
         if #words == 1 or holds(sub(names, start + 4, bar - 1), words) or holds(sub(names, bar + 1, bar2 - 1), words) then
@@ -41,24 +43,24 @@ local function scan(typed, words)
             group[#group + 1] = start
             total = total + 1
         end
-        at = find(names, rare, find(names, "\n", bar2, true), true)
+        at = find(names, rare, stop, true)
     end
     return groups, total
 end
 
--- One result: code, name, other (the name in the other language, when only that one matches), key (sorts by name).
-local function result(start, words)
+-- The folded name and the code of the line that starts here, as one text: sorting needs no table and no function.
+local function key(start)
     local names = Data.names.items
-    local line = sub(names, start, find(names, "\n", start, true) - 1)
-    local code, rest = sub(line, 1, 4), sub(line, 5)
-    local name, other = Names.item(rest)
-    local key = Fold.text(name)
-    return { code = code, name = name, other = not holds(key, words) and other or nil, key = key }
+    local bar = find(names, "|", start, true)
+    local bar2 = find(names, "|", bar + 1, true)
+    return Names.folded(sub(names, start + 4, bar - 1), sub(names, bar + 1, bar2 - 1)) .. "\1" .. sub(names, start, start + 3)
 end
 
-local function byName(a, b)
-    if a.key ~= b.key then return a.key < b.key end
-    return a.code < b.code
+-- One result: code, name, other (the name in the other language, when only that one matches).
+local function result(sorted, words)
+    local code = sub(sorted, -4)
+    local name, other = Names.item(Lines.get(Data.names.items, code))
+    return { code = code, name = name, other = not holds(sub(sorted, 1, -6), words) and other or nil }
 end
 
 -- A typed item link finds that item, also without a name in the data.
@@ -74,17 +76,20 @@ end
 function Search.find(typed)
     local link = linked(typed)
     if link then return link end
-    local words = {}
-    for word in Fold.text(typed):gsub("[%c|]", " "):gmatch("%S+") do words[#words + 1] = word end
-    typed = table.concat(words, " ")
+    local all, words = {}, {} -- words has each one once
+    for word in Fold.text(typed):gsub("[%c|]", " "):gmatch("%S+") do
+        all[#all + 1] = word
+        if not words[word] then words[#words + 1], words[word] = word, true end
+    end
+    typed = table.concat(all, " ")
     if #typed < 2 then return nil end
     local groups, total = scan(typed, words)
     local results = { total = total }
     for _, group in ipairs(groups) do
         if #results == MOST then break end
-        for place, start in ipairs(group) do group[place] = result(start, words) end
-        table.sort(group, byName)
-        for place = 1, math.min(#group, MOST - #results) do results[#results + 1] = group[place] end
+        for place, start in ipairs(group) do group[place] = key(start) end
+        table.sort(group)
+        for place = 1, math.min(#group, MOST - #results) do results[#results + 1] = result(group[place], words) end
     end
     return results
 end

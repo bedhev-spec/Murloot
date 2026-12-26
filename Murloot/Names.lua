@@ -22,6 +22,9 @@ function Names.item(line)
     return name, nameFr
 end
 
+-- The folded name in the client's language, from the two folded names of a line. Results are sorted by it.
+function Names.folded(name, nameFr) return french and nameFr ~= "" and nameFr or name end
+
 -- Name, lowest level, highest level and game area of a mob; each can be nil.
 function Names.mob(code)
     local line = Lines.get(Data.names.mobs, code)
