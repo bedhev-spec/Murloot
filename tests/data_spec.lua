@@ -51,6 +51,8 @@ for _, data in ipairs({ function() end, changed("MurlootNames"), changed("Murloo
         equal(loaded, false)
         equal(reason, nil)
         equal(s.ns.Data.names, nil)
+        equal(MurlootNames, nil) -- damaged data does not stay in memory
+        equal(MurlootDrops, nil)
     end
 end
 
