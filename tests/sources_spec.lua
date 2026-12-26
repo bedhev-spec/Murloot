@@ -17,7 +17,7 @@ local function item(id)
 end
 equal(item(19), "40 589 643 | questItem | - | -") -- the mobs say more than "quest item"
 equal(item(2406), " |  | - | 1 to 15")
-equal(item(3685), " | object inside questItem | object | -")
+equal(item(3685), " | object reward inside questItem | object | -")
 equal(item(7077), "9 | vendor | vendor | -") -- the vendor always has it
 equal(item(19019), " | reward | reward | -")
 equal(item(40000), " | questItem | questItem | -")

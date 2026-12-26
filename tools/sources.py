@@ -8,8 +8,9 @@ import datafile
 MANY = 50  # more mobs than this: none of them stands out, so only their levels are kept
 # Place in the main table of the fields used, the item's name being 0.
 PLACES = {'npcDrops': 1, 'objectDrops': 2, 'itemDrops': 3, 'questRewards': 5, 'class': 11, 'vendors': 13}
-# A letter for each way that is not a mob, the surest first. The same letters are in Murloot/Sources.lua.
-WAYS = {'vendors': 'v', 'questRewards': 'r', 'objectDrops': 'o', 'itemDrops': 'c'}
+# A letter for each way that is not a mob, the most useful first: a quest gives its reward only once. The same letters are in
+# Murloot/Sources.lua.
+WAYS = {'vendors': 'v', 'objectDrops': 'o', 'questRewards': 'r', 'itemDrops': 'c'}
 QUEST_CLASS, QUEST_ITEM = 12, 'q'
 # As written in Names.lua: boss, normal, elite, unknown, rare elite, rare. The mob that is easy to find comes before the rare one.
 RANKS = '3', '', '1', '?', '2', '4'

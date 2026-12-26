@@ -47,7 +47,7 @@ TEXTS = {
 [2589] = {'Linen Cloth',{589},{}},
 [2592] = {'Wool Cloth',{},{}},
 [2996] = {'Bolt of Linen Cloth',{},{}},
-[3685] = {'Raptor Egg',nil,{180},{5},nil,nil,0,0,1,0,nil,12,0,nil,nil},
+[3685] = {'Raptor Egg',nil,{180},{5},nil,{7788},0,0,1,0,nil,12,0,nil,nil},
 [4306] = {'Silk  Cloth',{},{}},
 [7077] = {'Heart of Fire',{9},nil,nil,nil,nil,0,0,1,0,nil,7,0,{54},nil},
 [19019] = {'Thunderfury, Blessed Blade of the Windseeker',nil,nil,nil,nil,{7787},0,0,1,0,nil,2,0,nil,nil},
@@ -183,7 +183,7 @@ def coded(ways, *ids):
 assert datafile.rows(made[1], 'items') == {
     19: coded('q', 40, 589, 643),
     2406: '1-15',  # too many mobs: their levels, and two of them have none
-    3685: 'ocq',
+    3685: 'orcq',
     7077: coded('v', 9),
     19019: 'r',
     40000: 'q',

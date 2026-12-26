@@ -123,7 +123,7 @@ assert(support.find("These mobs can drop it, but nobody has recorded it yet."))
 assert(not support.find("No recorded drop", side()) and not support.find("Where it comes from") and not support.find("Looted"))
 -- No mob: the other ways.
 open("raptor egg")
-assert(support.find("Where it comes from") and support.find("Chest, plant or vein · Inside another item · Quest item"))
+assert(support.find("Where it comes from") and support.find("Chest, plant or vein · Quest reward · Inside another item · Quest item"))
 assert(not support.find("Chance unknown") and not support.find("Looted"))
 
 -- The link is shown selected and cannot be changed; news from the game leaves it open, another item closes it.

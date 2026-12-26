@@ -9,7 +9,7 @@ local names = { v = "vendor", r = "reward", o = "object", c = "inside", q = "que
 local sure = { vendor = true, reward = true }
 
 -- Like Drops.item, but unknown = true and no drops; codes has the mob easiest to find first and can be empty.
--- ways: the other ways, surest first. way: the one to name before the mobs, or nil. world = { low, high } stands for many mobs.
+-- ways: the other ways, most useful first. way: the one to name before the mobs, or nil. world = { low, high } stands for many mobs.
 function Sources.item(code)
     local line = Lines.get(Data.sources.items, code)
     if not line then return nil end
