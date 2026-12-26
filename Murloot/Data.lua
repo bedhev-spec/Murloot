@@ -2,13 +2,10 @@
 local _, ns = ...
 local Data = {}
 ns.Data = Data
-local loaded, reason
 
--- True, or false and the game's reason. The answer is final until /reload: the game cannot enable an addon before that.
+-- True, or false and the game's reason. Loading again does nothing in the game, so no state is kept here:
+-- a player who enables the data addon during the session can simply try again.
 function Data.load()
-    if loaded == nil then
-        loaded, reason = C_AddOns.LoadAddOn("Murloot_Data")
-        loaded = loaded == true
-    end
-    return loaded, reason
+    local loaded, reason = C_AddOns.LoadAddOn("Murloot_Data")
+    return loaded == true, reason
 end

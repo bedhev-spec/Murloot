@@ -11,8 +11,8 @@ equal(s.loads, 1)
 equal(s.chat[1], "Murloot 1.2.3: item data loaded.")
 
 -- The game's own words for the reason when it has them, its code otherwise.
-for reason, shown in pairs({ DISABLED = "Disabled", MISSING = "MISSING" }) do
-    s = support.login({ refusal = reason, refused = false })
+for reason, shown in pairs({ DISABLED = "Disabled", MISSING = "MISSING", [false] = "nil" }) do
+    s = support.login({ answer = { false, reason or nil } })
     SlashCmdList.MURLOOT("")
     assert(s.chat[1]:find("(" .. shown .. ")", 1, true), s.chat[1])
 end
