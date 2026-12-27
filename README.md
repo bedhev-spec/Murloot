@@ -24,11 +24,11 @@ You can also choose a key: open the game's **Options**, then **Keybindings**, th
 
 ## What the chance means
 
-Players recorded what they looted on WoW Forever. The chance is the number of times the item dropped, divided by the number of corpses looted. Point at a chance to see both numbers.
+Players recorded what they looted on WoW Forever. The chance is the number of times the item dropped, divided by the number of corpses looted. It is lower for mobs that often leave nothing to loot. Point at a chance to see the drops and the corpses.
 
-A `?` after a chance means there is little data, or that some of these players may not have been able to get the item. A `?` alone means that nobody has recorded this drop. Murloot then shows where the item can come from: the mobs that may drop it, a vendor, a quest, a chest, plant or vein, or fishing. Some of this comes from older data, and the text under the mouse says so.
+A `?` after a chance means there is little data, or that some of these players may not have been able to get the item. A `?` alone means that no drop is recorded, so the chance is unknown. Murloot then shows where the item can come from: the mobs that may drop it, a vendor, a quest, a chest, plant or vein, fishing, or another item. Some of this comes from older data, and the text under the mouse says so.
 
-Some items show "No recorded drop". Many of them are crafted or skinned, which Murloot does not cover.
+Some items show "No recorded drop". Many of them are crafted, fished or skinned, and Murloot has no data for them.
 
 ## Data and thanks
 
@@ -38,7 +38,7 @@ Some items show "No recorded drop". Many of them are crafted or skinned, which M
 | [Efficient Games](https://efficient.games), [EG Link](https://github.com/JIVESCORP/eg-link-output-wowf) | Chances of quest items and others, sources, mob ranks | CC BY 4.0 |
 | [QuestieDB](https://github.com/Questie/QuestieDB) | Names, levels and zones, and the sources nobody has recorded yet | GPL-3.0 |
 
-Murloot changes this data: it joins the sources, adds up the counts and keeps a short form. The notices are in `Murloot_Data/LICENSE-DATA`. Thank you to everyone who records their loot.
+Murloot changes this data: it joins the sources, adds up the counts and keeps a short form. Forever Drop Tables itself holds data from [Everloot](https://everloot.app) and [Blackthornes Farmer](https://github.com/Blackthornes/Blackthornes_Farmer). All the notices are in `Murloot_Data/LICENSE-DATA`, inside the ZIP. Thank you to everyone who records their loot.
 
 The code of Murloot is under [GPL-3.0](LICENSE).
 
