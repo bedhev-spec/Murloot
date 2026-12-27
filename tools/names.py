@@ -169,7 +169,7 @@ def main():
         f'Which items are quest items: {droptables.CREDIT}. License: CC BY-SA 4.0.',
         'Items: code, a letter for each other way (v vendor, o chest, plant or vein, f fished, r quest reward, c inside an '
         'item, q quest item), x if a part comes from older data, then the codes of the mobs, or the levels of many mobs. Items '
-        'with a recorded drop have only the other ways seen on WoW Forever.',
+        'of Forever Drop Tables have only the other ways seen on WoW Forever.',
     ), 'MurlootSources', source_fields)
     for name in 'Names.lua', 'Sources.lua':
         print(name, (OUTPUT / name).stat().st_size, 'bytes')

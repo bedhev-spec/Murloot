@@ -1,6 +1,6 @@
 """Where an item comes from when nobody has recorded its drop yet: mobs without a chance, and other ways. EG Link comes
-first, as seen on WoW Forever. QuestieDB adds what is missing, much of it from the older game. An item with a recorded drop
-keeps only the other ways of EG Link. Used by tools/names.py."""
+first, as seen on WoW Forever. QuestieDB adds what is missing, much of it from the older game. An item of Forever Drop
+Tables keeps only the other ways of EG Link. Used by tools/names.py."""
 
 import re
 
@@ -78,8 +78,8 @@ def levels(mobs):
 
 def build(old, seen, listed, items, quest_items, mobs, least=0, dropped=()):
     """({item id: line}, the ids of the mobs named in them). old: from QuestieDB; seen: from EG Link; listed: the items whose
-    mobs the game server itself named; items: the ids to look up; mobs: {id: line of Names.lua}; dropped: the items with a
-    recorded drop. Fewer lines than least is an error. A line: the letters of the ways, then the codes of the mobs or the levels of many."""
+    mobs the game server itself named; items: the ids to look up; mobs: {id: line of Names.lua}; dropped: the items of
+    Forever Drop Tables. Fewer lines than least is an error. A line: the letters of the ways, then the codes of the mobs or the levels of many."""
     found, named = {}, set()
     fields = {key: (line.split('|') + [''] * 6)[:6] for key, line in mobs.items()}
     for key in items:

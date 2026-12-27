@@ -1,5 +1,5 @@
--- Where an item comes from when nobody has recorded its drop yet: mobs without a chance, and other ways. Of items with a
--- recorded drop, only the other ways.
+-- Where an item comes from when nobody has recorded its drop yet: mobs without a chance, and other ways. Of items in
+-- Forever Drop Tables, only the other ways.
 local _, ns = ...
 local Data, Lines = ns.Data, ns.Lines
 local Sources = {}

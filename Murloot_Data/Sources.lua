@@ -3,7 +3,7 @@
 -- Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0. https://github.com/JIVESCORP/eg-link-output-wowf, commit 7ae4f66e7c4d73f371a40a4108e64f7e21739cb1, https://creativecommons.org/licenses/by/4.0/
 -- Changed for Murloot: both are joined and sorted by id, and only what is named below is kept, in a short form.
 -- Which items are quest items: Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables. License: CC BY-SA 4.0.
--- Items: code, a letter for each other way (v vendor, o chest, plant or vein, f fished, r quest reward, c inside an item, q quest item), x if a part comes from older data, then the codes of the mobs, or the levels of many mobs. Items with a recorded drop have only the other ways seen on WoW Forever.
+-- Items: code, a letter for each other way (v vendor, o chest, plant or vein, f fished, r quest reward, c inside an item, q quest item), x if a part comes from older data, then the codes of the mobs, or the levels of many mobs. Items of Forever Drop Tables have only the other ways seen on WoW Forever.
 MurlootSources = {
     format = 2,
     items = [[
