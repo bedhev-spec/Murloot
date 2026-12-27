@@ -79,6 +79,7 @@ for _, child in ipairs(second.children) do
     if child.kind == "Frame" then
         child:enter()
         equal(GameTooltip.text, "94 drops on 312 looted corpses.")
+        equal(GameTooltip.side, "ANCHOR_RIGHT")
         child:leave()
     end
 end

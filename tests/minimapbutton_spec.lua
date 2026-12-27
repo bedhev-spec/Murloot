@@ -33,7 +33,7 @@ button:leave()
 equal(GameTooltip.text, nil)
 equal(MurlootWindow, nil)
 button:click()
-assert(MurlootWindow:IsVisible())
+assert(MurlootWindow:IsVisible() and support.find("Type at least 2 letters of an item name.\nEnglish and French both work."))
 button:click()
 assert(MurlootWindow:IsVisible())
 equal(#UISpecialFrames, 1)
@@ -73,10 +73,11 @@ Minimap:SetSize(300, 300)
 Minimap.scripts.OnSizeChanged(Minimap)
 near(degrees(button), 315)
 
--- A minimap with its own scale.
-button, s = login({ mapScale = 2 })
-drag(2400, 1300)
-near(degrees(button), 90)
+-- A minimap with its own scale, in an interface with another one. The cursor is told in pixels of the screen.
+button, s = login({ mapScale = 3 })
+UIParent:SetScale(.5)
+drag(1.5 * 1250, 1.5 * 650)
+near(degrees(button), 45)
 
 -- A damaged saved table cannot stop it.
 for _, saved in ipairs({ 5, { minimap = 7 }, { minimap = { angle = "x" } } }) do near(degrees(login({ saved = saved })), 175) end

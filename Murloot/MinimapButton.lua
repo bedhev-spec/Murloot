@@ -8,7 +8,6 @@ local button
 
 local function place()
     local angle, radius = math.rad(Saved.angle()), Minimap:GetWidth() / 2
-    button:ClearAllPoints()
     button:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
 end
 
