@@ -24,6 +24,9 @@ end
 local button, s = login()
 near(degrees(button), 175)
 equal(MurlootDB.minimap.angle, nil)
+assert(button:GetWidth() == 32 and button:GetHeight() == 32)
+equal(button.normal, "Interface\\AddOns\\Murloot\\Media\\Minimap")
+equal(button.light.file, button.normal)
 
 -- A click opens the window; the text under the mouse says what it does.
 button:enter()
@@ -67,8 +70,11 @@ near(degrees(button), 0)
 -- The place stays after a restart, and follows another size of the minimap.
 drag(1250, 550)
 button.scripts.OnDragStop(button)
-button = login({ saved = MurlootDB })
+MurlootDB.hidden = { elite = true }
+button, s = login({ saved = MurlootDB })
 near(degrees(button), 315)
+drag(1250, 550)
+equal(MurlootDB.hidden.elite, true)
 Minimap:SetSize(300, 300)
 Minimap.scripts.OnSizeChanged(Minimap)
 near(degrees(button), 315)

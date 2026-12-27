@@ -364,7 +364,7 @@ function scrollBox:scrollTo(first)
 end
 
 -- The client ---------------------------------------------------------------------------------------------------------
-frames.events = { PLAYER_LOGIN = true, ITEM_DATA_LOAD_RESULT = true, TOOLTIP_DATA_UPDATE = true, GLOBAL_MOUSE_DOWN = true }
+frames.events = { PLAYER_LOGIN = true, INPUT_DEVICE_INTERFACE_TRANSITION = true, ITEM_DATA_LOAD_RESULT = true, TOOLTIP_DATA_UPDATE = true, GLOBAL_MOUSE_DOWN = true }
 frames.scripts, frames.atlases = { OnClick = "Button" }, {} -- the only kind of frame that has the script, or "any"
 for name in ("OnShow OnHide OnEnter OnLeave OnEvent OnDragStart OnDragStop OnUpdate OnSizeChanged"):gmatch("%S+") do frames.scripts[name] = "any" end
 for name in ("OnTextChanged OnEnterPressed OnEscapePressed OnEditFocusGained OnEditFocusLost"):gmatch("%S+") do
@@ -439,7 +439,7 @@ function frames.install(new)
             assert(scroll.kind == "ScrollFrame" and bar.template == "MinimalScrollBar")
         end,
     })
-    -- The game's options. session.option: the page of the addon; session.asks: changes are not applied yet.
+    -- The game's options. session.option: the page of the addon.
     set("Settings", {
         RegisterCanvasLayoutCategory = function(page, name) return { page = page, name = name } end,
         RegisterAddOnCategory = function(category)
@@ -449,11 +449,6 @@ function frames.install(new)
     })
     set("SettingsPanel", CreateFrame("Frame", nil, UIParent))
     SettingsPanel:Hide()
-    function SettingsPanel:HasUnappliedSettings() return session.asks or false end
-    function SettingsPanel:Close(straight)
-        assert(straight and not session.fight and not session.asks)
-        self:Hide()
-    end
     function session.openOptions()
         local page = session.option.page
         page.parent, page.shown = SettingsPanel, true
@@ -462,8 +457,7 @@ function frames.install(new)
         SettingsPanel.children[1] = page
         SettingsPanel:Show()
     end
-    set("InCombatLockdown", function() return session.fight or false end)
-    set("Enum", { InputDeviceInterfaceType = { MouseKeyboard = 0, Gamepad = 1 } })
+    set("Enum", { InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 } })
     set("C_InputInterfaceStyle", { GetCurrentStyle = function() return session.gamepad and 1 or 0 end })
     local tip = { text = nil }
     function tip:SetOwner(owner, side) self.owner, self.side, self.text = owner, side, nil end

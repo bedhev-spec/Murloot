@@ -160,7 +160,7 @@ local fr = {
     button = "Murloot\nCliquez pour ouvrir. Glissez pour déplacer.",
     about = "Où trouver cet objet ?",
     version = "Version %s",
-    ways = "Tapez /murloot ou cliquez sur le murloc de la mini-carte.\nVous pouvez aussi choisir une touche dans les raccourcis clavier, puis l'utiliser sur un objet.",
+    ways = "Tapez /murloot ou cliquez sur le murloc de la mini-carte.\nVous pouvez aussi choisir une touche dans les raccourcis clavier, puis appuyer dessus en survolant un objet.",
     key = "Chercher l'objet sous la souris",
     open = "Ouvrir Murloot",
 }

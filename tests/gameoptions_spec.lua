@@ -32,27 +32,20 @@ SettingsPanel:Hide()
 s.openOptions()
 equal(#s.option.page.children, made)
 
--- The button opens the window and closes the options over it.
+-- The button opens the window in front of the options, which stay as they are.
 button():click()
-assert(MurlootWindow:IsVisible() and not SettingsPanel:IsShown())
+assert(MurlootWindow:IsVisible() and MurlootWindow.raise and SettingsPanel:IsShown())
 
--- In a fight, or with changes the game would ask about, the options stay open. The window waits behind them.
-for _, case in ipairs({ "fight", "asks" }) do
-    s = support.login()
-    s[case] = true
-    s.openOptions()
-    button():click()
-    assert(MurlootWindow:IsVisible() and SettingsPanel:IsShown())
-end
-
--- With a gamepad there is no button, and it comes back with the mouse.
+-- With a gamepad there is no button. It follows a change of device, also while the page is closed.
 s = support.login({ locale = "frFR" })
 s.gamepad = true
 s.openOptions()
 assert(not button():IsShown() and support.find(s.ns.Text.ways, SettingsPanel))
-SettingsPanel:Hide()
-s.gamepad = nil
-s.openOptions()
+s.event("INPUT_DEVICE_INTERFACE_TRANSITION", 0, 1)
 assert(button():IsShown())
+SettingsPanel:Hide()
+s.event("INPUT_DEVICE_INTERFACE_TRANSITION", 1, 0)
+s.openOptions()
+assert(not button():IsShown())
 
 out("ok")

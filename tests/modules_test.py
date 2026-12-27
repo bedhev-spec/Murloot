@@ -52,7 +52,8 @@ assert listed == [name.removesuffix('.lua') for name, _ in files], 'tests/suppor
 key, = ElementTree.parse(ADDON / 'Bindings.xml').getroot()
 code = dict(files)['HoverKey.lua']
 assert key.attrib == {'name': 'MURLOOT_ITEM', 'category': 'Murloot'} and f'\nBINDING_NAME_{key.get("name")} = ' in code
-assert f'\n{key.text.strip().removesuffix("()")} = ' in code
+call = key.text.strip()
+assert call.endswith('()') and f'\n{call[:-2]} = ' in code
 found = problems(files)
 assert not found, '\n'.join(found)
 print(f'Modules: {len(files)} files, one concern each')

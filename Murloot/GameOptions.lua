@@ -5,14 +5,6 @@ local GameOptions = {}
 ns.GameOptions = GameOptions
 local page
 
--- The game's options lie over the window. They stay when closing them is not allowed in a fight, or would ask about changes not applied.
-local function closeOptions()
-    if not InCombatLockdown() and SettingsPanel:IsShown() and not SettingsPanel:HasUnappliedSettings() then SettingsPanel:Close(true) end
-end
-
--- With a gamepad a click on an addon's page can freeze the game, so the button goes; the line with /murloot stays.
-local function gamepad() return C_InputInterfaceStyle.GetCurrentStyle() == Enum.InputDeviceInterfaceType.Gamepad end
-
 local function build()
     local icon = page:CreateTexture()
     icon:SetTexture("Interface\\AddOns\\Murloot\\Media\\Icon")
@@ -34,21 +26,21 @@ local function build()
     open:SetPoint("TOP", above, "BOTTOM", 0, -16)
     open:SetText(Text.open)
     open:SetSize(math.max(200, open:GetTextWidth() + 40), 32)
-    open:SetScript("OnClick", function()
-        Finder.open("")
-        closeOptions()
-    end)
-    return open
+    open:SetScript("OnClick", function() Finder.open("") end) -- it comes in front of the game's options
+    -- With a gamepad a click on an addon's page can freeze the game, so the button goes; the line with /murloot stays.
+    local function adapt(style) open:SetShown(style ~= Enum.InputDeviceInterfaceType.Gamepad) end
+    page:RegisterEvent("INPUT_DEVICE_INTERFACE_TRANSITION")
+    page:SetScript("OnEvent", function(_, _, style) adapt(style) end)
+    adapt(C_InputInterfaceStyle.GetCurrentStyle())
 end
 
 -- The game gives the page its place and shows it; it is filled the first time.
 function GameOptions.register()
     page = CreateFrame("Frame")
     page:Hide()
-    local open
     page:SetScript("OnShow", function()
-        open = open or build()
-        open:SetShown(not gamepad())
+        page:SetScript("OnShow", nil)
+        build()
     end)
     Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(page, "Murloot"))
 end
