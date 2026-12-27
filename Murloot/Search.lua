@@ -74,7 +74,7 @@ end
 
 -- The best 200 results and their total number, or nil when less than 2 letters are typed.
 function Search.find(typed)
-    local beside = typed:gsub("|c[^|]*", ""):gsub("|H.-|h.-|h", " "):gsub("|r", "")
+    local beside = typed:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:|]*:", ""):gsub("|H.-|h.-|h", " "):gsub("|r", "")
     if beside:find("%S") then typed = beside end -- a name typed beside a link counts, not the link
     local link = linked(typed)
     if link then return link end
