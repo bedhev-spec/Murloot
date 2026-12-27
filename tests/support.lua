@@ -3,7 +3,7 @@ local frames = dofile("tests/frames.lua")
 local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Sources", "Drops", "Search", "Places", "Saved",
     "MobFilter", "Soon", "Items", "Theme", "Tip", "ScrollList", "Window", "KeyFocus", "FieldArt", "SearchBox", "ResultList",
     "ItemSheet", "WowheadLink", "DropKind", "MobSwitches", "MobList", "Detail", "Finder", "Commands",
-    "MinimapButton", "Login" } } -- the order of Murloot.toc, checked by modules_test.py
+    "MinimapButton", "GameOptions", "Login" } } -- the order of Murloot.toc, checked by modules_test.py
 
 -- Every module but one, with its entries, in one flat table.
 local function contents(ns, except)
@@ -76,6 +76,7 @@ function support.login(options)
     set("GetLocale", function() return options.locale or "enUS" end)
     MurlootNames, MurlootSources, MurlootDrops, MurlootDB = nil, nil, nil, nil
     set("C_AddOns", {
+        GetAddOnMetadata = function(addon, field) return addon == "Murloot" and field == "Version" and "9.8.7-rc.6" or nil end,
         LoadAddOn = function(addon)
             assert(addon == "Murloot_Data")
             session.loads = session.loads + 1
@@ -98,7 +99,8 @@ function support.login(options)
     local before = #session.frames
     MurlootDB = options.saved -- the game loads it after the files
     session.event("PLAYER_LOGIN")
-    assert(before == 3 and #session.frames == 4, "only the minimap button is made at login") -- after the screen, the minimap and the frame that waits for the login
+    -- Before: the screen, the minimap, the game's options and the frame that waits for the login.
+    assert(before == 4 and #session.frames == 6, "only the minimap button and an empty page of the options are made at login")
     return session
 end
 

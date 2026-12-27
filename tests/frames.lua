@@ -167,9 +167,10 @@ function frame:CreateTexture(name, layer, template, level)
     made.layer, made.level = layer or "ARTWORK", level or 0
     return made
 end
-function frame:CreateFontString(name, layer)
-    assert(name == nil)
+function frame:CreateFontString(name, layer, font)
+    assert(name == nil and (font == nil or frames.fonts[font]), "unknown font")
     local made = make(fontString, self, "FontString")
+    made.fontSize = frames.fonts[font]
     made.layer, made.level = layer or "ARTWORK", 0
     return made
 end
@@ -247,6 +248,8 @@ for _, name in ipairs({ "SetNormalAtlas", "SetPushedAtlas", "SetHighlightAtlas" 
         self[name:lower()] = atlas
     end
 end
+function button:SetText(text) self.text = text end
+function button:GetTextWidth() return letters(self.text) * 6 end
 function button:SetNormalTexture(file) self.normal = file end
 function button:SetHighlightTexture(file, blend)
     assert(blend == "ADD")
@@ -367,6 +370,7 @@ for name in ("OnShow OnHide OnEnter OnLeave OnEvent OnDragStart OnDragStop OnUpd
 for name in ("OnTextChanged OnEnterPressed OnEscapePressed OnEditFocusGained OnEditFocusLost"):gmatch("%S+") do
     frames.scripts[name] = "EditBox"
 end
+frames.fonts = { GameFontNormalHuge = 20, GameFontHighlightMedium = 14, GameFontHighlight = 12, GameFontDisable = 12 }
 -- Seen in the client, or used by its own search fields.
 for name in ([[common-search-border-left common-search-border-middle common-search-border-right common-search-magnifyingglass
     common-search-clearbutton RedButton-Exit RedButton-exit-pressed RedButton-Highlight Legacy-Tree-Frame-divider-Vertical
@@ -374,7 +378,7 @@ for name in ([[common-search-border-left common-search-border-middle common-sear
     nameplates-icon-elite-gold nameplates-icon-elite-silver]]):gmatch("%S+") do frames.atlases[name] = true end
 
 local kinds = { Frame = frame, EventFrame = frame, Button = button, EditBox = editBox, ScrollFrame = scrollFrame }
-local templates = { WowScrollBoxList = "Frame", MinimalScrollBar = "EventFrame" }
+local templates = { WowScrollBoxList = "Frame", MinimalScrollBar = "EventFrame", UIPanelButtonTemplate = "Button" }
 
 -- Puts the functions of the client that make and join frames in _G. new: the session of support.lua.
 function frames.install(new)
@@ -435,6 +439,32 @@ function frames.install(new)
             assert(scroll.kind == "ScrollFrame" and bar.template == "MinimalScrollBar")
         end,
     })
+    -- The game's options. session.option: the page of the addon; session.asks: changes are not applied yet.
+    set("Settings", {
+        RegisterCanvasLayoutCategory = function(page, name) return { page = page, name = name } end,
+        RegisterAddOnCategory = function(category)
+            assert(not session.option, "two pages")
+            session.option = category
+        end,
+    })
+    set("SettingsPanel", CreateFrame("Frame", nil, UIParent))
+    SettingsPanel:Hide()
+    function SettingsPanel:HasUnappliedSettings() return session.asks or false end
+    function SettingsPanel:Close(straight)
+        assert(straight and not session.fight and not session.asks)
+        self:Hide()
+    end
+    function session.openOptions()
+        local page = session.option.page
+        page.parent, page.shown = SettingsPanel, true
+        page:SetSize(640, 560)
+        page:SetPoint("CENTER", UIParent, "CENTER")
+        SettingsPanel.children[1] = page
+        SettingsPanel:Show()
+    end
+    set("InCombatLockdown", function() return session.fight or false end)
+    set("Enum", { InputDeviceInterfaceType = { MouseKeyboard = 0, Gamepad = 1 } })
+    set("C_InputInterfaceStyle", { GetCurrentStyle = function() return session.gamepad and 1 or 0 end })
     local tip = { text = nil }
     function tip:SetOwner(owner, side) self.owner, self.side, self.text = owner, side, nil end
     function tip:SetText(text, r, g, b, a, wrap)

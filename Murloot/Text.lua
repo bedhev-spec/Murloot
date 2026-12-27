@@ -76,6 +76,10 @@ local en = {
     it = "it",
     them = "them",
     button = "Murloot\nClick to open. Drag to move.",
+    about = "Where does this item drop?",
+    version = "Version %s",
+    ways = "Type /murloot, or click the murloc on the minimap.",
+    open = "Open Murloot",
 }
 local fr = {
     hint = "Nom d'objet, en français ou en anglais",
@@ -153,5 +157,9 @@ local fr = {
     it = "le",
     them = "les",
     button = "Murloot\nCliquez pour ouvrir. Glissez pour déplacer.",
+    about = "Où trouver cet objet ?",
+    version = "Version %s",
+    ways = "Tapez /murloot ou cliquez sur le murloc de la mini-carte.",
+    open = "Ouvrir Murloot",
 }
 ns.Text = GetLocale() == "frFR" and fr or en

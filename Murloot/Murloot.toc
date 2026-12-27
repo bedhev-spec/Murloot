@@ -37,4 +37,5 @@ Detail.lua
 Finder.lua
 Commands.lua
 MinimapButton.lua
+GameOptions.lua
 Login.lua
