@@ -3,7 +3,7 @@ local _, ns = ...
 local Items, Theme = ns.Items, ns.Theme
 local ItemSheet = {}
 ns.ItemSheet = ItemSheet
-local WIDTH, EDGE = 323, 8 -- of the text; space above and below it
+local WIDTH, EDGE, GAP = 323, 8, 5 -- of the text; space above and below it, and after each line
 local sheet, icon, scroll, text, data
 local lines, used, height = {}, 0, 0
 
@@ -25,7 +25,7 @@ local function addLine(leftText, leftColor, rightText, rightColor)
     line.left:SetWidth(rightText and WIDTH - 12 - line.right:GetStringWidth() or WIDTH)
     line.left:SetText(leftText)
     line.left:SetTextColor((leftColor or NORMAL_FONT_COLOR):GetRGB())
-    height = height + line.left:GetStringHeight() + 5
+    height = height + line.left:GetStringHeight() + GAP
 end
 
 -- Reads the sheet from the game and draws it. The name comes from our data when the game has no sheet.
@@ -41,13 +41,13 @@ function ItemSheet.show(id, name)
         end
     end
     if used == 0 then addLine(name, HIGHLIGHT_FONT_COLOR) end
-    for place = used + 1, #lines do -- of a longer sheet before; the scroll bar counts what stands below, even without a text
+    for place = used + 1, #lines do -- of a longer sheet before; what stands below may count as something to scroll
         for _, label in pairs(lines[place]) do
             label:SetText("")
             label:ClearAllPoints()
         end
     end
-    text:SetHeight(height)
+    text:SetHeight(height - GAP) -- without the last gap: rounding or a tall coin must not leave something to scroll
     Items.paint(id, icon)
 end
 

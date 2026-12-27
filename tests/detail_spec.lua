@@ -57,12 +57,12 @@ assert(select(2, line:span(1)) <= select(2, sheet:span(1)) - 11 + .01)
 local _, left = support.find("Cloth")
 assert(select(2, left:span(1)) <= line:span(1), "the left text runs under the right one")
 local scroll = line.parent.parent
-equal(scroll.child.height, 17 + 4 * 14 - 14 + 4 * 5) -- four lines, and nothing for the empty ones
-assert(scroll:GetHeight() >= scroll.child.height)
+equal(scroll.child.height, 17 + 4 * 14 - 14 + 3 * 5) -- four lines, and nothing for the empty ones
+equal(scroll:GetHeight(), scroll.child.height + 5) -- room for rounding
 equal(scroll.enablemousewheel, true)
 s.event("TOOLTIP_DATA_UPDATE", 1)
 s.wait(0)
-equal(scroll.child.height, 17 + 4 * 14 - 14 + 4 * 5) -- also when it is read again
+equal(scroll.child.height, 17 + 4 * 14 - 14 + 3 * 5) -- also when it is read again
 
 -- The mobs, best first: dragon, name, what is known of it, chance and corpses.
 assert(support.find("Dropped by 3 mobs") and support.find("surest first"))
