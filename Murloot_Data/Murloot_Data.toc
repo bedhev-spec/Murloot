@@ -7,4 +7,5 @@
 ## Dependencies: Murloot
 ## LoadOnDemand: 1
 Names.lua
+Sources.lua
 Drops.lua

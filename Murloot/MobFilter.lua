@@ -17,8 +17,8 @@ local function read(item)
     if item.groups then return item.groups end
     local groups = {}
     for _, group in ipairs(MobFilter.groups) do groups[group] = { size = 0 } end
-    for place, code in ipairs(item.codes) do
-        local mob = Drops.mob(code, item.drops[place])
+    for place = 1, #item.codes do
+        local mob = Drops.at(item, place)
         for name, group in pairs(groups) do
             if holds[name](mob) then
                 group[place], group.size = true, group.size + 1

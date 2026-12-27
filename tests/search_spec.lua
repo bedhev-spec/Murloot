@@ -63,8 +63,9 @@ for id = 1, 700 do
     if id % 2 == 0 then drops[#drops + 1] = en.Lines.code(id) .. "AAAB1\n" end
 end
 local many = support.loaded({ data = function()
-    MurlootNames = { format = 1, items = table.concat(lines), mobs = "\n" }
-    MurlootDrops = { format = 1, items = table.concat(drops), mobs = "\nAAAB1\n" }
+    MurlootNames = { format = 2, items = table.concat(lines), mobs = "\n" }
+    MurlootSources = { format = 2, items = "\n" }
+    MurlootDrops = { format = 2, items = table.concat(drops), mobs = "\nAAAB1\n" }
 end })
 local results = many.Search.find("red")
 equal(results.total, 700)
@@ -77,9 +78,10 @@ equal(results[101].name, "Thing Red 10") -- contains it, dropped, by name
 
 -- Items with the same name keep the order of their ids.
 local twins = support.loaded({ data = function()
-    MurlootNames = { format = 1, items = "\nAAACtwin|||\nAAAFtwin|||\nAAAGtome (x)|||\nAAAHtome|||\nAAAXpelt of hare|||\nAAAYpelt of pelt|||\nAAAZtwin|||\n",
+    MurlootNames = { format = 2, items = "\nAAACtwin|||\nAAAFtwin|||\nAAAGtome (x)|||\nAAAHtome|||\nAAAXpelt of hare|||\nAAAYpelt of pelt|||\nAAAZtwin|||\n",
         mobs = "\n" }
-    MurlootDrops = { format = 1, items = "\n", mobs = "\n" }
+    MurlootSources = { format = 2, items = "\n" }
+    MurlootDrops = { format = 2, items = "\n", mobs = "\n" }
 end })
 equal(names(twins, "pelt of pelt"), "Pelt of Pelt; Pelt of Hare") -- a word typed twice still counts for "equal"
 equal(twins.Search.find("tom")[1].code, "AAAH") -- the shorter name first, whatever sign follows in the longer one

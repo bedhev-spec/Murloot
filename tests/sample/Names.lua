@@ -1,10 +1,11 @@
 -- Sample made by tests/names_test.py.
 MurlootNames = {
-    format = 1,
+    format = 2,
     items = [[
 
 AAASold test boot|||
 AAATold key|||
+ABDSlarge candle|grande bougie||
 ABHPstaff of jordan|baton de jordan||Bâton de Jordan
 ADOOpattern: fine leather boots|patron : bottes en cuir fin||Patron : Bottes en cuir fin
 ADVHheavy linen bandage|bandage epais en lin||Bandage épais en lin
@@ -26,6 +27,7 @@ AAAHHalf Level||||12
 AAAILate Level||20|21|16871
 AAAJShadowforge Guard||50|51|1584|3
 AABOKobold Miner|Mineur kobold|6|7|12
+AACCCorina Steele||10|10|12
 AACQStormwind, City {Guard}||55|55|1519|2
 AAEMDefias Bandit||7|10|12|4
 AAWRDefias Pillager|Pilleur défias|14|15|40|1

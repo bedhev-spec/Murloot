@@ -189,6 +189,7 @@ equal(runs, 2)
 
 -- A tooltip that another addon has taken over is not ours to hide.
 local owner = CreateFrame("Frame", nil, UIParent)
+owner:SetMouseMotionEnabled(true)
 s.ns.Tip.attach(owner, function() return "ours" end)
 owner:enter()
 GameTooltip:SetOwner(UIParent)

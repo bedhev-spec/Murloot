@@ -1,0 +1,56 @@
+{
+ "sources": {
+  "npc:40|quest": {
+   "windows": 12,
+   "items": {
+    "772": {
+     "drops": 8,
+     "quest": true
+    },
+    "2589": {
+     "drops": 3
+    }
+   },
+   "quests": {
+    "60": {
+     "windows": 9,
+     "items": {
+      "772": {
+       "drops": 8
+      }
+     }
+    },
+    "61": {
+     "windows": 12,
+     "items": {
+      "772": {
+       "drops": 8
+      }
+     }
+    }
+   }
+  },
+  "npc:6|quest|group": {
+   "windows": 3,
+   "items": {
+    "772": {
+     "drops": 2,
+     "quest": 60
+    }
+   }
+  }
+ },
+ "kills": {
+  "npc:40|quest": {
+   "deaths": 20,
+   "empty": 6,
+   "unknown": 2,
+   "quests": {
+    "60": {
+     "deaths": 12,
+     "empty": 2
+    }
+   }
+  }
+ }
+}

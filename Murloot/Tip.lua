@@ -19,6 +19,17 @@ function Tip.attach(frame, read, row)
     end)
 end
 
+-- The texts of the labels, one under the other, when one of them is cut, or nil.
+function Tip.whole(...)
+    local cut, lines = false, {}
+    for _, label in ipairs({ ... }) do
+        cut = cut or label:IsTruncated()
+        local text = label:GetText() or ""
+        if text ~= "" then lines[#lines + 1] = text end
+    end
+    return cut and table.concat(lines, "\n") or nil
+end
+
 -- A part of a row that has its own text and lets clicks through.
 function Tip.area(row, read)
     local area = CreateFrame("Frame", nil, row)

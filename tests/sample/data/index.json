@@ -1,0 +1,31 @@
+{
+ "license": "CC BY 4.0",
+ "attribution": "Data from Efficient Games (https://efficient.games), licensed under CC BY 4.0.",
+ "products": {
+  "wow_classic_beta": {
+   "1.60.1.1": {
+    "loot": {
+     "records": 1
+    }
+   }
+  },
+  "wowf": {
+   "1.60.1.9": {
+    "loot": {
+     "records": 1
+    },
+    "quests.enUS": {
+     "records": 2
+    }
+   },
+   "1.60.1.10": {
+    "loot": {
+     "records": 2
+    },
+    "quests.enUS": {
+     "records": 1
+    }
+   }
+  }
+ }
+}

@@ -59,14 +59,33 @@ function Format.mobLevels(low, high)
     return low == high and Text.worldLevel:format(low) or Text.worldLevels:format(low, high)
 end
 
--- The chance of a mob of Drops.mob, with a "?" when little data stands behind it.
-function Format.chance(mob) return Format.percent(mob.chance) .. (mob.weak and " ?" or "") end
+-- The chance of a mob of Drops.mob, with a "?" when little data stands behind it, and only that when there is none.
+function Format.chance(mob) return mob.chance and Format.percent(mob.chance) .. (mob.weak and " ?" or "") or "?" end
+
+-- "Sold by a vendor · Quest item", from item.ways. Not that it is a quest item when its box says so already.
+function Format.ways(item)
+    local parts = {}
+    for _, way in ipairs(item.ways or parts) do
+        if not (item.quest and way == "questItem") then parts[#parts + 1] = Text[way] end
+    end
+    return table.concat(parts, " · ")
+end
+
+-- A text under the mouse, with a warning when a part of what is known of the item comes from older data. text can be nil.
+function Format.warned(item, text)
+    if not (item and item.older) then return text end
+    return (text and text .. "\n" or "") .. Text.older
+end
 
 -- The counts behind a chance, for the text under the mouse.
 function Format.tally(mob)
-    return (mob.weak and Text.weak or Text.tally):format(Format.count(mob.drops, Text.dropOne, Text.drops),
+    if not mob.chance then
+        return mob.opened == 0 and Text.nobody or Text.never:format(Format.count(mob.opened, Text.corpseOne, Text.corpses))
+    end
+    return (mob.rough and Text.rough or mob.weak and Text.weak or Text.tally):format(Format.count(mob.drops, Text.dropOne, Text.drops),
         Format.count(mob.opened, Text.corpseOne, Text.corpses))
 end
 function Format.worldTally(world)
+    if not world.drops then return Text.mobsUnknown end
     return Text.worldTip:format(Format.count(world.drops, Text.dropOne, Text.drops), Format.number(world.kills))
 end

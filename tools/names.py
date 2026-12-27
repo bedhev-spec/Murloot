@@ -1,27 +1,33 @@
-"""Write Murloot_Data/Names.lua: item and mob names in English and French from QuestieDB (GPL-3.0).
-Run by hand after a game patch, with the new commit of QuestieDB below: python tools/names.py"""
+"""Write Murloot_Data/Names.lua, item and mob names in English and French, and Sources.lua, from QuestieDB (GPL-3.0) and
+EG Link (CC BY 4.0). Run by hand after a game patch, with the new commits of both below: python tools/names.py"""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import unicodedata
-from urllib.request import urlopen
 
 import datafile
 import droptables
+import eglink
+import sources
+import web
 
 COMMIT = 'f310acfb7b5ab4b07231596264d84e75794ecbc8'
 URL = f'https://raw.githubusercontent.com/Questie/QuestieDB/{COMMIT}/'
+EGLINK = '7ae4f66e7c4d73f371a40a4108e64f7e21739cb1'
 FOREVER = 'src/corrections/Forever/'
 FILES = {  # a later file wins
     'items': [FOREVER + 'traces/foreverItemTraces.lua', FOREVER + 'generated/foreverBaseItem.lua', 'data/Forever/foreverItemDB.lua'],
     'mobs': [FOREVER + 'traces/foreverNpcTraces.lua', FOREVER + 'generated/foreverBaseNpc.lua', 'data/Forever/foreverNpcDB.lua'],
     'itemsFr': ['l10n/Forever/traces/lookupItems/frFR.lua', 'l10n/Forever/lookupItems/frFR.lua'],
     'mobsFr': ['l10n/Forever/traces/lookupNpcs/frFR.lua', 'l10n/Forever/lookupNpcs/frFR.lua'],
+    # In the order of QuestieDB itself, less its table generated from the pages of a website.
+    'sources': ['data/Forever/foreverItemDB.lua', FOREVER + 'legacy/classicItemFixes.lua', FOREVER + 'traces/foreverItemTraces.lua',
+                FOREVER + 'foreverItemFixes.lua'],
     'zones': ['src/corrections/enum/zones.lua'],
 }
-OUTPUT = Path(__file__).resolve().parents[1] / 'Murloot_Data/Names.lua'
+OUTPUT = Path(__file__).resolve().parents[1] / 'Murloot_Data'
 
 STRING = r"(\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*')"
 NAME = re.compile(r'\[(\d+)\]\s*=\s*(?:\{\s*(?:--[^\n]*\s*)*(?:\[\w+\.name\]\s*=\s*)?)?' + STRING)
@@ -104,9 +110,11 @@ def additions(texts):
     return found
 
 
-def mob_line(key, name, name_fr, place, more):
-    """English|French|lowest level|highest level|area|rank. The main table wins; the others fill what it does not know."""
+def mob_line(key, name, name_fr, place, more, server=None):
+    """English|French|lowest level|highest level|area|rank. The rank of the game server wins, then the main table; the others
+    fill what it does not know."""
     low, high, area, rank, _ = place or (0, 0, 0, more.get('rank', '?'), False)
+    rank = server[1] if server else rank
     if not high:
         low, high = datafile.levels(more.get('minLevel', 0), more.get('maxLevel', 0))
     area = area or more.get('zoneID', 0) or SUMMONED_IN.get(key, 0)
@@ -114,41 +122,57 @@ def mob_line(key, name, name_fr, place, more):
     return '|'.join(map(str, (name, *fields))).rstrip('|')
 
 
-def build(texts, looted, dropped, least=0):
-    """The fields of Names.lua from the QuestieDB texts and the ids of looted mobs and dropped items. Fewer mobs than least
-    in one of the tables is an error."""
+def build(texts, looted, dropped, seen, listed, quest_items, server, least=0):
+    """The fields of Names.lua and those of Sources.lua. texts: from QuestieDB; looted, dropped: the ids of the mobs and items
+    of Forever Drop Tables; seen, listed: from eglink.sources; quest_items: ids; server: from eglink.mobs. Fewer mobs or
+    sources than least in one of the tables is an error."""
     item, item_fr, mob, mob_fr = (names(texts[kind]) for kind in ('items', 'itemsFr', 'mobs', 'mobsFr'))
     place, more = places(texts['mobs'][-1]), additions(texts)
     items = {key: item_line(name, item_fr.get(key, '')) for key, name in item.items()
              if key in dropped or not UNUSED.search(name)}
     if len(place) < least or len(more) < least:
         raise ValueError(f'Only {len(place)} and {len(more)} mobs read: QuestieDB has another form now')
-    # The mobs left out are friendly to a faction, or only the other tables have them, and nobody looted them. A looted mob
-    # without a name keeps its line when something else is known of it.
-    mobs = {key: mob_line(key, mob.get(key, ''), mob_fr.get(key, ''), place.get(key), more.get(key, {}))
-            for key in mob.keys() | (more.keys() & looted) if key in looted or key in place and place[key][-1]}
-    return {'items': datafile.block(items), 'mobs': datafile.block(mobs)}
-
-
-def download(path):
-    with urlopen(URL + path, timeout=60) as answer:
-        return answer.read().decode('utf-8')
+    mobs = {key: mob_line(key, mob.get(key) or server.get(key, ('',))[0], mob_fr.get(key, ''), place.get(key), more.get(key, {}),
+                          server.get(key)) for key in mob.keys() | more.keys() | server.keys()}
+    ways, named = sources.build(sources.older(texts['sources']), seen, listed, items.keys() - dropped, quest_items, mobs, least)
+    # The mobs left out are friendly to a faction, or only the other tables have them, and nobody looted them or says that
+    # they drop something. A mob without a name keeps its line when something else is known of it.
+    mobs = {key: line for key, line in mobs.items()
+            if key in looted or key in named or mob.get(key) and key in place and place[key][-1]}
+    return {'items': datafile.block(items), 'mobs': datafile.block(mobs)}, {'items': datafile.block(ways)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--drops', type=Path, help='a saved copy of the Forever Drop Tables counts')
+    parser.add_argument('--saved', type=Path, help='a folder with saved copies of the counts, instead of the internet')
     args = parser.parse_args()
     with ThreadPoolExecutor(5) as pool:
-        texts = {kind: list(pool.map(download, paths)) for kind, paths in FILES.items()}
-    looted = droptables.mobs(droptables.read(args.drops))
-    datafile.write(OUTPUT, (
+        texts = {kind: list(pool.map(lambda path: web.text(URL + path), paths)) for kind, paths in FILES.items()}
+    looted = droptables.mobs(droptables.read(args.saved))
+    seen = eglink.read(('loot', 'vendors', 'quests.enUS', 'creature_details.enUS', 'object_details.enUS'), args.saved, EGLINK)
+    names_fields, source_fields = build(texts, looted, {item for mob in looted.values() for item in mob['items']},
+                                        *eglink.sources(seen), droptables.quest_items(args.saved),
+                                        eglink.mobs(seen['creature_details.enUS']), 3000)
+    credit = (f'From QuestieDB, https://github.com/Questie/QuestieDB, commit {COMMIT}. License: GPL-3.0.',
+              f'{eglink.CREDIT} https://github.com/JIVESCORP/eg-link-output-wowf, commit {EGLINK}, '
+              'https://creativecommons.org/licenses/by/4.0/',
+              'Changed for Murloot: both are joined and sorted by id, and only what is named below is kept, in a short form.')
+    datafile.write(OUTPUT / 'Names.lua', (
         'Generated by tools/names.py. Do not edit.',
-        f'Names from QuestieDB, https://github.com/Questie/QuestieDB, commit {COMMIT}. License: GPL-3.0.',
+        *credit,
         'Items: code, folded English|folded French|English|French. Mobs: code, English|French|lowest level|highest level|area|'
         'rank if not normal (1 elite, 2 rare elite, 3 boss, 4 rare, ? unknown).',
-    ), 'MurlootNames', build(texts, looted, {item for mob in looted.values() for item in mob['items']}, 3000))
-    print(OUTPUT, OUTPUT.stat().st_size, 'bytes')
+    ), 'MurlootNames', names_fields)
+    datafile.write(OUTPUT / 'Sources.lua', (
+        'Generated by tools/names.py. Do not edit.',
+        *credit,
+        f'Which items are quest items: {droptables.CREDIT}. License: CC BY-SA 4.0.',
+        'Items without a recorded drop: code, a letter for each other way (v vendor, o chest, plant or vein, f fished, '
+        'r quest reward, c inside an item, q quest item), x if a part comes from older data, then the codes of the mobs, or '
+        'the levels of many mobs.',
+    ), 'MurlootSources', source_fields)
+    for name in 'Names.lua', 'Sources.lua':
+        print(name, (OUTPUT / name).stat().st_size, 'bytes')
 
 
 if __name__ == '__main__':

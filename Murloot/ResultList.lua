@@ -27,7 +27,7 @@ local function double(row, left, width, size, color)
         top:SetPoint("LEFT", row, left, small and 7 or 0)
         top:SetText(text)
         below:SetText(small or "")
-    end, top
+    end, top, below
 end
 
 local function build(row)
@@ -38,14 +38,17 @@ local function build(row)
     glow:SetAlpha(.35)
     row.icon = Theme.icon(row, 32)
     row.icon.edge:SetPoint("LEFT", 12, 0)
-    row.setName, row.name = double(row, NAME, 192, 16, "text")
-    row.setBest, row.best = double(row, BEST, 206, 14, "body")
+    row.setName, row.name, row.other = double(row, NAME, 192, 16, "text")
+    row.setBest, row.best, row.place = double(row, BEST, 206, 14, "body")
+    Tip.attach(row, function()
+        return Format.warned(row.unknown, Tip.whole(row.name, row.other, row.best, row.place))
+    end)
     row.chance = Theme.label(row, 14, "text", "RIGHT")
     row.chance:SetPoint("RIGHT", row, "LEFT", CHANCE + 66, 0)
     row.others = Theme.label(row, 14, "caption", "RIGHT")
     row.others:SetPoint("RIGHT", row, "LEFT", OTHERS + 54, 0)
     local area = Tip.area(row, function()
-        return row.world and Format.worldTally(row.world) or row.mob and Format.tally(row.mob) or nil
+        return Format.warned(row.unknown, row.world and Format.worldTally(row.world) or row.mob and Format.tally(row.mob) or nil)
     end)
     area:SetPoint("LEFT", CHANCE, 0)
     area:SetSize(66, 46)
@@ -61,22 +64,22 @@ local function paint(row, index)
     Items.paint(Lines.id(result.code), row.icon, row.name)
 
     local item = Drops.of(result)
-    local world = item and item.world
-    local mob = item and not world and Drops.mob(item.codes[1], item.drops[1])
-    row.world, row.mob = world, mob -- for the text under the mouse
+    local way = item and item.way
+    local world = item and not way and item.world
+    local mob = item and not way and not world and Drops.at(item, 1)
+    row.world, row.mob, row.unknown = world, mob, item and item.unknown and item -- for the text under the mouse
     local chance, others = "", ""
-    row.best:SetTextColor(Theme.rgb(world and "title" or item and "body" or "faint"))
-    row.chance:SetTextColor(Theme.rgb("text"))
+    row.best:SetTextColor(Theme.rgb(world and world.chance and "title" or item and "body" or "faint"))
+    row.chance:SetTextColor(Theme.rgb((mob and mob.weak or world and not world.chance) and "muted" or "text"))
     if world then
-        row.setBest(Text.world, Format.mobLevels(world.low, world.high))
-        chance = Format.small(world.chance)
+        row.setBest(world.chance and Text.world or Text.manyMobs, Format.mobLevels(world.low, world.high))
+        chance = world.chance and Format.small(world.chance) or "?"
     elseif mob then
         row.setBest(mob.name or Text.unnamed, Places.name(mob))
         chance = Format.chance(mob)
-        if mob.weak then row.chance:SetTextColor(Theme.rgb("muted")) end
         if #item.codes > 1 then others = "+" .. Format.number(#item.codes - 1) end
     else
-        row.setBest(Text.noDrop)
+        row.setBest(way and Text[way] or Text.noDrop)
     end
     row.chance:SetText(chance)
     row.others:SetText(others)

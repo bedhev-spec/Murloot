@@ -28,6 +28,13 @@ local function mobs()
     table.sort(found, function(a, b) return a:span(2) > b:span(2) end)
     return found
 end
+local function bars()
+    local count = 0
+    for _, frame in ipairs(s.frames) do
+        if frame.kind == "EventFrame" and frame:IsVisible() then count = count + 1 end
+    end
+    return count
+end
 local function mob(row)
     local metal = row.gold.shown and "gold" or row.silver.shown and "silver" or "-"
     return table.concat({ metal, row.name.text, row.detail.text, row.chance.text, row.looted.text }, " | ")
@@ -105,6 +112,84 @@ assert(support.find("Butin mondial", side()) and support.find("· Monstres de ni
 assert(support.find("Environ 1 fois sur 420 monstres tués. Beaucoup de monstres différents le donnent. Aucun n'est nettement meilleur que les autres."))
 equal(mob(mobs()[1]), "gold | Pilleur défias | Niveau 14-15 · Westfall | 0,3" .. SPACE .. "% ? | 312")
 equal(mob(mobs()[3]), "silver | Defias Bandit | Rare · Niveau 8-9 | 0,2" .. SPACE .. "% ? | 500")
+
+-- Without a recorded drop: the mobs that may drop it, with their looted corpses and no chance.
+open("old key")
+assert(support.find("Chance unknown", side()) and support.find("3 mobs may drop it") and not support.find("surest first"))
+equal(table.concat(support.texts(support.find("Chance unknown", side())), " | "),
+    "Chance unknown | No drop recorded yet, so the chance is unknown.\nQuest item")
+equal(mob(mobs()[1]), "- | Kobold Miner | Level 6-7 · Elwynn Forest | ? | ") -- its corpses say nothing about a quest item
+equal(mob(mobs()[2]), "gold | Defias Pillager | Level 14-15 · Westfall | ? | ")
+equal(mob(mobs()[3]), "gold | Sneed | Level 20 · The Deadmines | ? | ")
+open("heart", { locale = "frFR" })
+assert(support.find("1 monstre peut le donner") and support.find("Aucun butin relevé pour l'instant : la chance est inconnue.\nVendu par un marchand"))
+equal(mob(mobs()[1]), "gold | Shadowforge Guard | Boss · Niveau 50-51 | ? | 0")
+-- Too many of them: their levels only, and no list.
+open("fine leather")
+assert(support.find("Chance unknown", side()) and support.find("· Mobs of level 1 to 15"))
+assert(support.find("No drop recorded yet, so the chance is unknown."))
+assert(not support.find("No recorded drop", side()) and not support.find("Where it comes from") and not support.find("Looted"))
+-- No mob: the other ways.
+open("raptor egg")
+assert(support.find("Where it comes from") and support.find("Chest, plant or vein · Quest reward · From another item · Quest item"))
+assert(not support.find("Chance unknown") and not support.find("Looted"))
+local without = bars()
+open("linen")
+equal(bars(), without + 1) -- an empty list has no bar
+
+-- A quest item with counts: those of its own corpses, then the mobs nobody has counted yet.
+open("candle")
+assert(support.find("3 mobs may drop it") and not support.find("Chance unknown", side()))
+equal(table.concat(support.texts(support.find("Quest item", side())), " | "), "Quest item | It drops only while you are on its quest.")
+equal(mob(mobs()[1]), "- | Kobold Miner | Level 6-7 · Elwynn Forest | 63.2% ? | 19")
+equal(mob(mobs()[2]), "- | Kobold Vermin | Level 1-2 · Elwynn Forest | 66.7% ? | 3")
+equal(mob(mobs()[3]), "gold | Defias Pillager | Level 14-15 · Westfall | ? | ")
+
+-- With counts too, the box tells the other ways. That alone it is a quest item needs none.
+local function counted(drops, sources)
+    open("candle", { data = function()
+        support.sample()
+        MurlootDrops.items, MurlootSources.items = "\nABDS" .. drops .. "\n", "\nABDS" .. sources .. "\n"
+    end })
+    local title = support.find("Quest item", side()) or support.find("Where it comes from", side())
+    return title and table.concat(support.texts(title), " | ") or ""
+end
+equal(counted("qAABO12/19", "rqAABO"), "Quest item | It drops only while you are on its quest.\nQuest reward")
+equal(counted("AABO12/19", "vcqAABO"), "Where it comes from | Sold by a vendor · From another item · Quest item")
+assert(support.find("Dropped by 1 mob") and #mobs() == 1)
+equal(counted("AABO12/19", "qAABO"), "")
+equal(counted("AABO12/19", "AABOAACQ"), "")
+assert(support.find("2 mobs may drop it") and #mobs() == 2)
+
+-- What comes from older data says so under the mouse: in the box, on the mobs without a chance and on the ways. Nothing else does.
+local OLDER = "Some of this comes from older data and may be outdated."
+local function tips()
+    local found = 0
+    for _, frame in ipairs(s.frames) do
+        if frame:IsVisible() and frame.setmousemotionenabled and not frame.result and not frame.group and not (frame.parent and frame.parent.result) then
+            GameTooltip.text = nil
+            frame:enter()
+            if GameTooltip.text and GameTooltip.text:find(OLDER, 1, true) then found = found + 1 end
+            frame:leave()
+        end
+    end
+    return found
+end
+for typed, count in pairs({ linen = 0, ["old key"] = 0, candle = 0, heart = 3, ["fine leather"] = 1, raptor = 1, ["orb of"] = 0 }) do
+    open(typed)
+    equal(typed .. " " .. tips(), typed .. " " .. count)
+end
+
+local function mixed()
+    support.sample()
+    MurlootSources.items = "\nABDSqxAABOAAAGAAWR\nADOOoqx1-15\n"
+end
+open("candle", { data = mixed })
+equal(tips(), 3) -- the box and the mob without a chance, not the two that were counted
+open("fine leather", { data = mixed })
+local ways = 0
+for _, shown in ipairs(support.texts(side())) do ways = ways + select(2, shown:gsub("Chest, plant or vein", "")) end
+equal(ways, 1) -- the box tells them, and nothing below it
 
 -- The link is shown selected and cannot be changed; news from the game leaves it open, another item closes it.
 open("linen", nil, "Linen Cloth")
@@ -188,6 +273,51 @@ for _, frame in ipairs(s.frames) do
 end
 choose("Cloth Staff")
 equal(state(), "world columns 3 -")
+
+-- Every kind of item after every other one looks and answers the mouse as when it is opened first.
+local function all()
+    support.sample()
+    local kinds = { linen = "ADVPAAWR94AABO40", staff = "ABHP6-15/3/1247;AAWR1AABO1", candle = "ABDSqAABO12/19AAAG2/3" }
+    MurlootDrops.items = "\n" .. kinds.candle .. "\n" .. kinds.staff .. "\n" .. kinds.linen .. "\n"
+    MurlootSources.items = "\nAAATqxAABOAAWR\nABDSqxAABOAAWR\nADOOoqx1-15\nAFLTorc\nAKMFvAAAJ\nCHEMx20-30\nCHENvx\n"
+end
+local KINDS = { "Linen Cloth", "Staff of Jordan", "Large Candle", "Old Key", "Pattern: Fine Leather Boots", "Raptor Egg", "Heart of Fire",
+    "Orb of Noh'Orahil", "The 'Good' Book", "Silk Cloth" }
+local function look()
+    local seen = support.texts(side())
+    for _, frame in ipairs(s.frames) do
+        if frame:IsVisible() and frame.setmousemotionenabled and not frame.result and not frame.group and not (frame.parent and frame.parent.result) then
+            GameTooltip.text = nil
+            frame:enter()
+            if GameTooltip.text then seen[#seen + 1] = "tip: " .. GameTooltip.text end
+            frame:leave()
+        end
+    end
+    table.sort(seen)
+    return table.concat(seen, "\n") .. "\nscroll bars: " .. bars()
+end
+local fresh = {}
+for _, name in ipairs(KINDS) do
+    open(name, { data = all }, name)
+    fresh[name] = look()
+end
+for _, name in ipairs(KINDS) do
+    for _, other in ipairs(KINDS) do assert(name == other or fresh[name] ~= fresh[other], name) end
+end
+open(KINDS[1], { data = all }, KINDS[1])
+local function turn(name)
+    SlashCmdList.MURLOOT(name)
+    s.wait(.2)
+    choose(name)
+    s.wait(0)
+    equal(look(), fresh[name])
+end
+for _, before in ipairs(KINDS) do
+    for _, name in ipairs(KINDS) do
+        turn(before)
+        turn(name)
+    end
+end
 
 -- However long the sheet, nothing overlaps, the sheet scrolls and three mobs stay in view.
 for _, typed in ipairs({ "linen cloth", "baton" }) do

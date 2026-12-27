@@ -40,6 +40,7 @@ end
 -- The real file: the game folds every name like tools/names.py did, and gives back every exception.
 local real = support.loaded({ data = function()
     dofile("Murloot_Data/Names.lua")
+    dofile("tests/sample/Sources.lua")
     dofile("tests/sample/Drops.lua")
 end })
 local count = 0

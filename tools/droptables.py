@@ -1,12 +1,11 @@
 """Read the public counts of Forever Drop Tables. The file is outside data: only expected fields and numbers pass."""
 
-import json
-from pathlib import Path
-from urllib.request import urlopen
+import re
 
 import datafile
+import web
 
-URL = 'https://raw.githubusercontent.com/valcheffnet/DropTables/HEAD/data/shared.json'
+URL = 'https://raw.githubusercontent.com/valcheffnet/DropTables/HEAD/'
 LICENSE = 'CC-BY-SA-4.0'
 CONTINENTS = {947, 1414, 1415}  # the map of a place without its own map, such as a new dungeon: says nothing
 CREDIT = 'Forever Drop Tables contributors, https://github.com/valcheffnet/DropTables'
@@ -22,17 +21,23 @@ def identity(text):
     return whole(int(text), 1, 26 ** 4 - 1)
 
 
-def read(path=None):
-    """The whole source, from a file or from the internet, with its license checked."""
-    if path:
-        source = json.loads(Path(path).read_bytes())
-    else:
-        with urlopen(URL, timeout=60) as answer:
-            source = json.loads(answer.read(100 * 1024 * 1024))
+def plain(name):
+    """A name without the signs that mean something in the data files."""
+    return re.sub(r'[|\[\]\x00-\x1f\x7f]', '', str(name or ''))[:60].strip()
+
+
+def read(saved=None):
+    """The whole source, from a folder of saved copies or from the internet, with its license checked."""
+    source = web.data(URL, 'data/shared.json', saved)
     if source.get('license') != LICENSE or source.get('attribution') != CREDIT or not source.get('imports'):
         raise ValueError('The license, the credit or the notices of Forever Drop Tables changed: read them first')
     whole(source['built'], 1, 10 ** 10)
     return source
+
+
+def quest_items(saved=None):
+    """The ids of the items that Forever Drop Tables leaves out on purpose, the quest items of the game."""
+    return {whole(item, 1) for item in web.data(URL, 'data/quest-items.json', saved)['items']}
 
 
 def mobs(source):

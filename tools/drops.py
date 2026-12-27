@@ -1,4 +1,5 @@
-"""Write Murloot_Data/Drops.lua and its license from the public counts of Forever Drop Tables (CC BY-SA 4.0).
+"""Write Murloot_Data/Drops.lua and its license from the public counts of Forever Drop Tables (CC BY-SA 4.0) and, for the
+items that it leaves out, such as quest items, of EG Link (CC BY 4.0).
 Both files change every day and are never committed. Run: python tools/drops.py"""
 
 import argparse
@@ -8,6 +9,7 @@ import re
 
 import datafile
 import droptables
+import eglink
 
 FOLDER = Path(__file__).resolve().parents[1] / 'Murloot_Data'
 # The same place under its game area id (from QuestieDB) and its map id (from Drop Tables), to count zones only once.
@@ -57,8 +59,8 @@ def world(sources, mobs, place):
     return (low, high, drops, round(kills)) if rate < .02 and best < max(3 * rate, .01) else None
 
 
-def build(mobs, names):
-    """The fields of Drops.lua. names is the text of Names.lua."""
+def build(mobs, names, others=None):
+    """The fields of Drops.lua. names is the text of Names.lua; others comes from eglink.drops, for items that mobs has not."""
     known, place, items = places(names), {}, {}
     named = {key for key, text in datafile.rows(names, 'mobs').items() if text.split('|')[0]}
     for key, mob in mobs.items():
@@ -80,11 +82,15 @@ def build(mobs, names):
         kind = world(sources, mobs, place)
         lines[item] = ('%d-%d/%d/%d;' % kind if kind else '') + ''.join(
             f'{datafile.code(key)}{count}' for key, count in sorted(sources, key=rank))
+    for item, (only, sources) in (others or {}).items():  # these counts have their own corpses
+        best = sorted(sources, key=lambda key: (lucky(*sources[key][:2]), -lowest(*sources[key][:2]), key))
+        lines[item] = ('q' if only else '') + ''.join(
+            f'{datafile.code(key)}{count}/{opened}{"r" * rough}' for key in best for count, opened, rough in [sources[key]])
     mob_lines = {}
     for key, mob in mobs.items():
         share = '' if mob['share'] == 1 else round(mob['share'] * 10000)
         level = (mob['low'], mob['high']) if mob['high'] else ('', '')
-        name = '' if key in named else re.sub(r'[|\[\]\x00-\x1f\x7f]', '', mob['name'])[:60].strip()
+        name = '' if key in named else droptables.plain(mob['name'])
         mob_lines[key] = f'{mob["opened"]}|{share}|{level[0]}|{level[1]}|{mob["map"] or ""}|{name}'.rstrip('|')
     return {'items': datafile.block(lines), 'mobs': datafile.block(mob_lines)}
 
@@ -97,6 +103,11 @@ License: Creative Commons Attribution-ShareAlike 4.0, https://creativecommons.or
 Changes made for Murloot: the counts of all group sizes are added up, sorted by item, and written in a short form.
 Skinning, coins and quantities are left out. Drops.lua stays under the same license.
 
+The items with corpses of their own in Drops.lua, such as quest items: {eglink.CREDIT}
+Source: https://github.com/JIVESCORP/eg-link-output-wowf, license: https://creativecommons.org/licenses/by/4.0/
+Changes made for Murloot: the counts of all game builds are added up, those of the quest that needs the item where known,
+those of players who were alone where there are some, and the corpses without loot are counted too.
+
 Forever Drop Tables includes data from these sources:''']
     for entry in source['imports']:
         parts.append('\n'.join(str(entry[field]) for field in ('name', 'url', 'copyright', 'license', 'notice')))
@@ -106,21 +117,27 @@ Forever Drop Tables includes data from these sources:''']
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, help='a saved copy of the counts, instead of the internet')
+    parser.add_argument('--saved', type=Path, help='a folder with saved copies of the counts, instead of the internet')
     parser.add_argument('--folder', type=Path, default=FOLDER, help='where Names.lua is and the files go')
     parser.add_argument('--least', type=int, default=3000, help='fewer looted mobs than this stop the build')
     args = parser.parse_args()
-    source = droptables.read(args.source)
+    source = droptables.read(args.saved)
     mobs = droptables.mobs(source)
     if len(mobs) < args.least:
         parser.exit(1, f'Only {len(mobs)} looted mobs in the source, expected at least {args.least}\n')
-    fields = build(mobs, (args.folder / 'Names.lua').read_text(encoding='utf-8'))
+    seen = eglink.read(('loot', 'quests.enUS'), args.saved)
+    others = eglink.drops(seen['loot'], eglink.quests(seen['quests.enUS'])[0],
+                          {item for mob in mobs.values() for item in mob['items']}, args.least // 6)
+    fields = build(mobs, (args.folder / 'Names.lua').read_text(encoding='utf-8'), others)
     day = datetime.fromtimestamp(source['built'], timezone.utc).strftime('%Y-%m-%d')
     datafile.save(args.folder / 'LICENSE-DATA', notice(source))  # first: no new data with an old notice
     datafile.write(args.folder / 'Drops.lua', (
         'Generated by tools/drops.py. Do not edit.',
         f'Data: {droptables.CREDIT}. License: CC BY-SA 4.0. Changes and notices: LICENSE-DATA.',
+        f'Items with corpses of their own: {eglink.CREDIT}',
         'Items: code, [world drop: lowest level-highest level/drops/kills;] then per mob, best first: its code and its drops.',
+        'With their own corpses: code, [q if it drops only on its quest] then per mob, best first: its code, its drops/the '
+        'corpses, [r if counted on players in a group or without its quest].',
         'Mobs: code, looted corpses|kills with loot per 10,000|lowest level|highest level|map|name if Names.lua has none.',
     ), 'MurlootDrops', {'day': f'"{day}"', **fields})
     print(args.folder / 'Drops.lua', (args.folder / 'Drops.lua').stat().st_size, 'bytes')
