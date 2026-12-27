@@ -2,7 +2,8 @@
 local frames = dofile("tests/frames.lua")
 local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Sources", "Drops", "Search", "Places", "Saved",
     "MobFilter", "Soon", "Items", "Theme", "Tip", "ScrollList", "Window", "KeyFocus", "FieldArt", "SearchBox", "ResultList",
-    "ItemSheet", "WowheadLink", "DropKind", "MobSwitches", "MobList", "Detail", "Finder", "Commands" } } -- the order of Murloot.toc, checked by modules_test.py
+    "ItemSheet", "WowheadLink", "DropKind", "MobSwitches", "MobList", "Detail", "Finder", "Commands",
+    "MinimapButton", "Login" } } -- the order of Murloot.toc, checked by modules_test.py
 
 -- Every module but one, with its entries, in one flat table.
 local function contents(ns, except)
@@ -24,6 +25,8 @@ local function loadModule(file, ns)
     for key, value in pairs(before) do assert(after[key] == value, file .. " changes ns." .. key) end
     for key in pairs(after) do assert(before[key] ~= nil, file .. " adds ns." .. key) end
 end
+
+math.atan2 = math.atan -- the client's Lua is older than the one of the specs
 
 -- The addon may create these globals only.
 setmetatable(_G, { __newindex = function(_, name, value)
@@ -55,7 +58,7 @@ end
 
 -- Starts a fresh session and loads the addon like the game at login.
 -- options: locale, answer = { loaded, reason }, data = function that does what the files of Murloot_Data do, saved = MurlootDB,
--- screen = { width, height }, lateText = the client tells a changed text on the next frame.
+-- screen = { width, height }, mapScale = the scale of the minimap, lateText = the client tells a changed text on the next frame.
 function support.login(options)
     options = options or {}
     local session = { options = options, loads = 0, ns = {} }
@@ -92,8 +95,10 @@ function support.login(options)
     frames.install(session)
     itemFunctions(session)
     for _, file in ipairs(support.files) do loadModule(file, session.ns) end
-    assert(#session.frames == 1, "frames are made at the first opening, not at login")
+    local before = #session.frames
     MurlootDB = options.saved -- the game loads it after the files
+    session.event("PLAYER_LOGIN")
+    assert(before == 3 and #session.frames == 4, "only the minimap button is made at login") -- after the screen, the minimap and the frame that waits for the login
     return session
 end
 

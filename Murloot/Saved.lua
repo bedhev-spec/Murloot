@@ -21,3 +21,10 @@ function Saved.position()
     return x, y
 end
 function Saved.setPosition(x, y) part("position").x, part("position").y = x, y end
+
+-- Where the button stands around the minimap, in degrees from the right. The start leaves room for WhoWho (225) and Murgold (200).
+function Saved.angle()
+    local angle = part("minimap").angle
+    return type(angle) == "number" and angle or 175
+end
+function Saved.setAngle(angle) part("minimap").angle = angle end

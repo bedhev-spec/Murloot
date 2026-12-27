@@ -75,6 +75,7 @@ local en = {
     boxes = "the boxes",
     it = "it",
     them = "them",
+    button = "Murloot\nClick to open. Drag to move.",
 }
 local fr = {
     hint = "Nom d'objet, en français ou en anglais",
@@ -151,5 +152,6 @@ local fr = {
     boxes = "les cases",
     it = "le",
     them = "les",
+    button = "Murloot\nCliquez pour ouvrir. Glissez pour déplacer.",
 }
 ns.Text = GetLocale() == "frFR" and fr or en

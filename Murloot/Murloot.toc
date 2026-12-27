@@ -36,3 +36,5 @@ MobList.lua
 Detail.lua
 Finder.lua
 Commands.lua
+MinimapButton.lua
+Login.lua

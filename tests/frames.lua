@@ -183,10 +183,16 @@ function frame:RegisterEvent(name)
     self.events[name] = true
 end
 function frame:UnregisterEvent(name) self.events[name] = nil end
+-- Runs after the client's own script, which has nothing to do here.
+function frame:HookScript(name, run)
+    assert(not self.scripts[name], "hooked twice")
+    self:SetScript(name, run)
+end
 function frame:SetFrameLevel(level) self.frameLevel = level end
 function frame:GetFrameLevel() return self.frameLevel or 1 end
 function frame:SetScale(scale) self.scale = scale end
 function frame:GetScale() return self.scale or 1 end
+function frame:GetEffectiveScale() return self:GetScale() * (self.parent and self.parent:GetEffectiveScale() or 1) end
 function frame:GetCenter()
     if self.center then return self.center[1], self.center[2] end
     local left, right = self:span(1)
@@ -241,6 +247,13 @@ for _, name in ipairs({ "SetNormalAtlas", "SetPushedAtlas", "SetHighlightAtlas" 
         self[name:lower()] = atlas
     end
 end
+function button:SetNormalTexture(file) self.normal = file end
+function button:SetHighlightTexture(file, blend)
+    assert(blend == "ADD")
+    self.light = self.light or make(texture, self, "Texture")
+    self.light:SetTexture(file)
+end
+function button:GetHighlightTexture() return self.light end
 function button:LockHighlight() self.locked = true end
 function button:UnlockHighlight() self.locked = nil end
 
@@ -348,9 +361,9 @@ function scrollBox:scrollTo(first)
 end
 
 -- The client ---------------------------------------------------------------------------------------------------------
-frames.events = { ITEM_DATA_LOAD_RESULT = true, TOOLTIP_DATA_UPDATE = true, GLOBAL_MOUSE_DOWN = true }
+frames.events = { PLAYER_LOGIN = true, ITEM_DATA_LOAD_RESULT = true, TOOLTIP_DATA_UPDATE = true, GLOBAL_MOUSE_DOWN = true }
 frames.scripts, frames.atlases = { OnClick = "Button" }, {} -- the only kind of frame that has the script, or "any"
-for name in ("OnShow OnHide OnEnter OnLeave OnEvent OnDragStart OnDragStop"):gmatch("%S+") do frames.scripts[name] = "any" end
+for name in ("OnShow OnHide OnEnter OnLeave OnEvent OnDragStart OnDragStop OnUpdate OnSizeChanged"):gmatch("%S+") do frames.scripts[name] = "any" end
 for name in ("OnTextChanged OnEnterPressed OnEscapePressed OnEditFocusGained OnEditFocusLost"):gmatch("%S+") do
     frames.scripts[name] = "EditBox"
 end
@@ -385,6 +398,11 @@ function frames.install(new)
     set("UIParent", CreateFrame("Frame"))
     UIParent:SetSize(table.unpack(session.options.screen or { 1365, 768 }))
     function UIParent:span(axis) return 0, self:size(axis) end
+    set("Minimap", CreateFrame("Frame", nil, UIParent))
+    Minimap:SetSize(200, 200)
+    Minimap:SetPoint("CENTER", UIParent, "BOTTOMLEFT", 1200, 600)
+    Minimap:SetScale(session.options.mapScale or 1)
+    set("GetCursorPosition", function() return session.cursor[1], session.cursor[2] end)
     set("UISpecialFrames", {})
     set("GameFontNormal", { GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end })
     set("NineSliceUtil", { ApplyLayoutByName = function(made, layout)
@@ -418,7 +436,7 @@ function frames.install(new)
         end,
     })
     local tip = { text = nil }
-    function tip:SetOwner(owner) self.owner, self.text = owner, nil end
+    function tip:SetOwner(owner, side) self.owner, self.side, self.text = owner, side, nil end
     function tip:SetText(text, r, g, b, a, wrap)
         assert(r and g and b and a and wrap ~= nil)
         self.text = text
@@ -446,6 +464,12 @@ function frames.install(new)
         session.now = math.max(session.now, stop)
         for _, made in ipairs(session.frames) do
             if made.template == "WowScrollBoxList" then arrange(made) end
+        end
+    end
+    -- One picture on the screen: every visible frame that wants to know is told.
+    function session.draw()
+        for _, made in ipairs(session.frames) do
+            if made.scripts.OnUpdate and made:IsVisible() then made.scripts.OnUpdate(made, .02) end
         end
     end
     session.press = press -- the mouse on a frame, or on the game world
