@@ -24,7 +24,7 @@ Vous pouvez aussi choisir une touche : ouvrez les **Options** du jeu, puis **Rac
 
 ## Ce que veut dire la chance
 
-Des joueurs ont relevé leur butin sur WoW Forever. La chance est le nombre de fois où l'objet est tombé, divisé par le nombre de corps fouillés. Elle est plus basse pour les monstres qui ne laissent souvent rien à fouiller. Passez la souris sur une chance pour voir les objets obtenus et les corps fouillés.
+Des joueurs ont relevé leur butin sur WoW Forever. La chance est le nombre de fois où l'objet est tombé, divisé par le nombre de corps fouillés. Elle est plus basse pour les monstres qui ne laissent souvent rien à fouiller. Passez la souris sur une chance pour voir les deux nombres. Un butin mondial, que beaucoup de monstres donnent, est compté par monstre tué.
 
 Un `?` après une chance veut dire qu'il y a peu de données, ou que certains de ces joueurs ne pouvaient peut-être pas obtenir l'objet. Un `?` seul veut dire qu'aucun butin n'est relevé : la chance est inconnue. Murloot montre alors d'où l'objet peut venir : les monstres qui peuvent le donner, un marchand, une quête, un coffre, une plante ou un filon, la pêche ou un autre objet. Une partie de ces informations est plus ancienne, et le texte sous la souris le dit.
 
@@ -38,7 +38,7 @@ Certains objets affichent « Aucun butin connu ». Beaucoup viennent de l'artisa
 | [Efficient Games](https://efficient.games), [EG Link](https://github.com/JIVESCORP/eg-link-output-wowf) | Les chances des objets de quête et d'autres, des sources, le rang des monstres | CC BY 4.0 |
 | [QuestieDB](https://github.com/Questie/QuestieDB) | Les noms, les niveaux, les zones, et les sources que personne n'a encore relevées | GPL-3.0 |
 
-Murloot modifie ces données : il réunit les sources, additionne les relevés et garde une forme courte. Forever Drop Tables contient lui-même des données d'[Everloot](https://everloot.app) et de [Blackthornes Farmer](https://github.com/Blackthornes/Blackthornes_Farmer). Toutes les mentions sont dans `Murloot_Data/LICENSE-DATA`, dans le ZIP. Merci à toutes les personnes qui relèvent leur butin.
+Murloot modifie ces données : il réunit les sources, additionne les relevés et garde une forme courte. Forever Drop Tables contient lui-même des données d'[Everloot](https://everloot.app) et de [Blackthornes Farmer](https://github.com/Blackthornes/Blackthornes_Farmer). Les mentions sont dans `Murloot_Data/LICENSE-DATA` et en tête des fichiers de données, dans le ZIP. Merci à toutes les personnes qui relèvent leur butin.
 
 Le code de Murloot est sous licence [GPL-3.0](LICENSE).
 
