@@ -3,7 +3,7 @@ local frames = dofile("tests/frames.lua")
 local support = { files = { "Text", "Format", "Fold", "Lines", "Data", "Names", "Sources", "Drops", "Search", "Places", "Saved",
     "MobFilter", "Soon", "Items", "Theme", "Tip", "ScrollList", "Window", "KeyFocus", "FieldArt", "SearchBox", "ResultList",
     "ItemSheet", "WowheadLink", "DropKind", "MobSwitches", "MobList", "Detail", "Finder", "Commands",
-    "MinimapButton", "GameOptions", "Login" } } -- the order of Murloot.toc, checked by modules_test.py
+    "MinimapButton", "GameOptions", "HoverKey", "Login" } } -- the order of Murloot.toc, checked by modules_test.py
 
 -- Every module but one, with its entries, in one flat table.
 local function contents(ns, except)
@@ -33,7 +33,7 @@ setmetatable(_G, { __newindex = function(_, name, value)
     assert(support.globals[name], "new global " .. tostring(name))
     rawset(_G, name, value)
 end })
-support.globals = { SLASH_MURLOOT1 = true, MurlootDB = true, MurlootNames = true, MurlootSources = true, MurlootDrops = true }
+support.globals = { SLASH_MURLOOT1 = true, BINDING_NAME_MURLOOT_ITEM = true, MurlootItemKey = true, MurlootDB = true, MurlootNames = true, MurlootSources = true, MurlootDrops = true }
 
 local function color(r, g, b) return { GetRGB = function() return r, g, b end } end
 support.white, support.green = color(1, 1, 1), color(0, 1, 0)
@@ -99,8 +99,8 @@ function support.login(options)
     local before = #session.frames
     MurlootDB = options.saved -- the game loads it after the files
     session.event("PLAYER_LOGIN")
-    -- Before: the screen, the minimap, the game's options and the frame that waits for the login.
-    assert(before == 4 and #session.frames == 6, "only the minimap button and an empty page of the options are made at login")
+    -- Before: the screen, the minimap, the game's options, the tooltip of a chat link and the frame that waits for the login.
+    assert(before == 5 and #session.frames == 7, "only the minimap button and an empty page of the options are made at login")
     return session
 end
 

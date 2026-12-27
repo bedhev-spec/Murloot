@@ -474,7 +474,16 @@ function frames.install(new)
     function tip:Show() end
     function tip:Hide() self.owner, self.text = nil, nil end
     function tip:IsOwned(owner) return self.owner == owner end
+    function tip:IsVisible() return self.owner ~= nil end
     set("GameTooltip", tip)
+    set("ItemRefTooltip", CreateFrame("Frame", nil, UIParent)) -- stays open after a click on a chat link
+    ItemRefTooltip:Hide()
+    -- item = { name, id } or "refused" on a tooltip: what the game shows there.
+    set("TooltipUtil", { GetDisplayedItem = function(shown)
+        assert(rawget(shown, "item") ~= "refused", "attempt to compare a secret value")
+        local item = rawget(shown, "item")
+        if item then return item[1], "link", item[2] end
+    end })
 
     -- Lets time pass: each due timer runs at its own time, then the lists follow their new sizes.
     function session.wait(seconds)

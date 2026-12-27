@@ -18,6 +18,8 @@ Capitals and accents do not matter, and both languages work whatever the languag
 
 Click an item to see its sheet and its mobs, the surest first, with their level and zone. The boxes **Elite**, **Rare** and **Dungeon** hide the mobs you do not want to fight. Murloot remembers your choice for all your characters.
 
+You can also choose a key: open the game's **Options**, then **Keybindings**, then **Murloot**. Press it while you point at an item, and Murloot opens on that item.
+
 **Wowhead link** gives you the address of the item to copy with Ctrl+C.
 
 ## What the chance means

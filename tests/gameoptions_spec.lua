@@ -14,7 +14,8 @@ equal(#s.option.page.children, 0)
 assert(not s.option.page:IsShown())
 s.openOptions()
 equal(table.concat(support.texts(SettingsPanel), "|"),
-    "Murloot|Where does this item drop?|Version 9.8.7-rc.6|Type /murloot, or click the murloc on the minimap.")
+    "Murloot|Where does this item drop?|Version 9.8.7-rc.6|Type /murloot, or click the murloc on the minimap.\n" ..
+    "You can also choose a key under Keybindings, then press it over an item.")
 equal(button().text, "Open Murloot")
 -- Everything inside the page, one under the other.
 local top = select(2, SettingsPanel.children[1]:span(2))
@@ -48,7 +49,7 @@ end
 s = support.login({ locale = "frFR" })
 s.gamepad = true
 s.openOptions()
-assert(not button():IsShown() and support.find("Tapez /murloot ou cliquez sur le murloc de la mini-carte.", SettingsPanel))
+assert(not button():IsShown() and support.find(s.ns.Text.ways, SettingsPanel))
 SettingsPanel:Hide()
 s.gamepad = nil
 s.openOptions()

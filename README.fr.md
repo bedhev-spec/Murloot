@@ -18,6 +18,8 @@ Les majuscules et les accents ne comptent pas, et les deux langues marchent quel
 
 Cliquez sur un objet pour voir sa fiche et ses monstres, le plus sûr d'abord, avec leur niveau et leur zone. Les cases **Élite**, **Rare** et **Donjon** cachent les monstres que vous ne voulez pas affronter. Murloot retient votre choix pour tous vos personnages.
 
+Vous pouvez aussi choisir une touche : ouvrez les **Options** du jeu, puis **Raccourcis clavier**, puis **Murloot**. Appuyez dessus quand la souris est sur un objet, et Murloot s'ouvre sur cet objet.
+
 **Lien Wowhead** vous donne l'adresse de l'objet, à copier avec Ctrl+C.
 
 ## Ce que veut dire la chance

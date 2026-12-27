@@ -3,6 +3,7 @@ That a file leaves the other modules alone is checked when it loads, in support.
 
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ElementTree
 
 
 ADDON = Path(__file__).resolve().parents[1] / 'Murloot'
@@ -47,6 +48,11 @@ files = [(line, (ADDON / line).read_text(encoding='utf-8')) for line in toc if l
 support = (ADDON.parent / 'tests/support.lua').read_text(encoding='utf-8')
 listed = re.findall(r'"(\w+)"', re.search(r'files = \{(.*?)\}', support, re.S)[1])
 assert listed == [name.removesuffix('.lua') for name, _ in files], 'tests/support.lua and Murloot.toc differ'
+# The game calls the key by the names in Bindings.xml, and only the code can give them.
+key, = ElementTree.parse(ADDON / 'Bindings.xml').getroot()
+code = dict(files)['HoverKey.lua']
+assert key.attrib == {'name': 'MURLOOT_ITEM', 'category': 'Murloot'} and f'\nBINDING_NAME_{key.get("name")} = ' in code
+assert f'\n{key.text.strip().removesuffix("()")} = ' in code
 found = problems(files)
 assert not found, '\n'.join(found)
 print(f'Modules: {len(files)} files, one concern each')

@@ -29,7 +29,7 @@ local function build()
     line("GameFontNormalHuge", 8, "Murloot")
     line("GameFontHighlightMedium", 6, Text.about)
     line("GameFontDisable", 6, Text.version:format(C_AddOns.GetAddOnMetadata("Murloot", "Version")))
-    line("GameFontHighlight", 24, Text.ways)
+    line("GameFontHighlight", 24, Text.ways):SetWidth(560) -- the page is a little wider
     local open = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     open:SetPoint("TOP", above, "BOTTOM", 0, -16)
     open:SetText(Text.open)
