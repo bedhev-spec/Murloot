@@ -26,7 +26,7 @@ Vous pouvez aussi choisir une touche : ouvrez les **Options** du jeu, puis **Rac
 
 Des joueurs ont relevé leur butin sur WoW Forever. La chance est le nombre de fois où l'objet est tombé, divisé par le nombre de corps fouillés. Elle est plus basse pour les monstres qui ne laissent souvent rien à fouiller. Passez la souris sur une chance pour voir les deux nombres. Un butin mondial, que beaucoup de monstres donnent, est compté par monstre tué.
 
-Un `?` après une chance veut dire qu'il y a peu de données, ou que certains de ces joueurs ne pouvaient peut-être pas obtenir l'objet. Un `?` seul veut dire qu'aucun butin n'est relevé : la chance est inconnue. Murloot montre alors d'où l'objet peut venir : les monstres qui peuvent le donner, un marchand, une quête, un coffre, une plante ou un filon, la pêche ou un autre objet. Une partie de ces informations est plus ancienne, et le texte sous la souris le dit.
+Un `?` après une chance veut dire qu'il y a peu de données, ou que certains de ces joueurs ne pouvaient peut-être pas obtenir l'objet. Un `?` seul veut dire qu'aucun butin n'est relevé : la chance est inconnue. Murloot montre alors d'où l'objet peut venir : les monstres qui peuvent le donner, un marchand, une quête, un coffre, une plante ou un filon, la pêche ou un autre objet. Une partie de ces informations est plus ancienne, et le texte sous la souris le dit. Un objet qui a une chance peut aussi venir d'ailleurs, par exemple une plante que certains monstres portent : un encadré sur sa page le dit.
 
 Certains objets affichent « Aucun butin connu ». Beaucoup viennent de l'artisanat, de la pêche ou du dépeçage, et Murloot n'a pas de données pour eux.
 

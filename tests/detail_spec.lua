@@ -104,6 +104,7 @@ equal(#support.texts(support.find("Wool Cloth", side()).parent.parent), 1)
 -- One mob; none; a world drop.
 open("old test")
 assert(support.find("Dropped by 1 mob") and not support.find("surest first"))
+equal(table.concat(support.texts(support.find("Where it comes from", side())), " | "), "Where it comes from | Sold by a vendor")
 open("bolt")
 assert(support.find("No recorded drop", side()) and support.find(s.ns.Text.noDropHelp) and not support.find("Looted"))
 equal(#mobs(), 0)
@@ -278,12 +279,13 @@ equal(state(), "world columns 3 -")
 -- Every kind of item after every other one looks and answers the mouse as when it is opened first.
 local function all()
     support.sample()
-    local kinds = { linen = "ADVPAAWR94AABO40", staff = "ABHP6-15/3/1247;AAWR1AABO1", candle = "ABDSqAABO12/19AAAG2/3" }
-    MurlootDrops.items = "\n" .. kinds.candle .. "\n" .. kinds.staff .. "\n" .. kinds.linen .. "\n"
-    MurlootSources.items = "\nAAATqxAABOAAWR\nABDSqxAABOAAWR\nADOOoqx1-15\nAFLTorc\nAKMFvAAAJ\nCHEMx20-30\nCHENvx\n"
+    local kinds = { linen = "ADVPAAWR94AABO40", staff = "ABHP6-15/3/1247;AAWR1AABO1", candle = "ABDSqAABO12/19AAAG2/3",
+        boot = "AAAS6-15/3/1247;AAWR1AABO1", wool = "ADVSAABO3AACQ1" }
+    MurlootDrops.items = ("\n%s\n%s\n%s\n%s\n%s\n"):format(kinds.boot, kinds.candle, kinds.staff, kinds.linen, kinds.wool)
+    MurlootSources.items = "\nAAASoc\nAAATqxAABOAAWR\nABDSqxAABOAAWR\nADOOoqx1-15\nADVSoc\nAFLTorc\nAKMFvAAAJ\nCHEMx20-30\nCHENvx\n"
 end
 local KINDS = { "Linen Cloth", "Staff of Jordan", "Large Candle", "Old Key", "Pattern: Fine Leather Boots", "Raptor Egg", "Heart of Fire",
-    "Orb of Noh'Orahil", "The 'Good' Book", "Silk Cloth" }
+    "Orb of Noh'Orahil", "The 'Good' Book", "Silk Cloth", "Old Test Boot", "Wool Cloth" }
 local function look()
     local seen = support.texts(side())
     for _, frame in ipairs(s.frames) do
@@ -302,6 +304,7 @@ for _, name in ipairs(KINDS) do
     open(name, { data = all }, name)
     fresh[name] = look()
 end
+assert(fresh["Old Test Boot"]:find("Many different mobs drop it. None is clearly better than the others.\nChest, plant or vein · From another item", 1, true))
 for _, name in ipairs(KINDS) do
     for _, other in ipairs(KINDS) do assert(name == other or fresh[name] ~= fresh[other], name) end
 end

@@ -26,7 +26,7 @@ You can also choose a key: open the game's **Options**, then **Keybindings**, th
 
 Players recorded what they looted on WoW Forever. The chance is the number of times the item dropped, divided by the number of corpses looted. It is lower for mobs that often leave nothing to loot. Point at a chance to see both numbers. A world drop, which many mobs give, is counted per kill.
 
-A `?` after a chance means there is little data, or that some of these players may not have been able to get the item. A `?` alone means that no drop is recorded, so the chance is unknown. Murloot then shows where the item can come from: the mobs that may drop it, a vendor, a quest, a chest, plant or vein, fishing, or another item. Some of this comes from older data, and the text under the mouse says so.
+A `?` after a chance means there is little data, or that some of these players may not have been able to get the item. A `?` alone means that no drop is recorded, so the chance is unknown. Murloot then shows where the item can come from: the mobs that may drop it, a vendor, a quest, a chest, plant or vein, fishing, or another item. Some of this comes from older data, and the text under the mouse says so. An item with a chance can also have such other ways, for example a plant that some mobs carry: a box on its page names them.
 
 Some items show "No recorded drop". Many of them are crafted, fished or skinned, and Murloot has no data for them.
 
