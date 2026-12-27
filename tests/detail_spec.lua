@@ -333,6 +333,7 @@ for _, typed in ipairs({ "linen cloth", "baton" }) do
         sheet = scroll.parent
         local sheetBottom, sheetTop = sheet:span(2)
         equal(sheetTop - sheetBottom < scroll.child.height, count == 60)
+        equal(scroll:GetVerticalScrollRange() > .01, count == 60)
         local linkBottom, linkTop = support.find("Wowhead link").parent:span(2)
         assert(linkTop <= sheetBottom)
         local above = linkBottom
@@ -348,6 +349,26 @@ for _, typed in ipairs({ "linen cloth", "baton" }) do
         equal(scroll.offset, 0)
     end
 end
+-- A short sheet after a long one has nothing to scroll, and a long one after it is whole again.
+local count = 60
+open("linen cloth", { sheet = function()
+    local lines = {}
+    for place = 1, count do lines[place] = { leftText = "left " .. place, rightText = "right " .. place } end
+    return { dataInstanceID = 1, lines = lines }
+end })
+local _, first = support.find("left 1")
+for _, wanted in ipairs({ 3, 60, 1, 8 }) do
+    count = wanted
+    s.event("TOOLTIP_DATA_UPDATE", 1)
+    s.wait(0)
+    equal(first.parent.parent:GetVerticalScrollRange() > .01, count == 60)
+    equal(#support.texts(first.parent.parent.parent), 2 * count)
+    for _, side in ipairs({ "left ", "right " }) do
+        local _, last = support.find(side .. count)
+        equal(#last.parent.children >= 120 and (last:span(2)) >= last.parent:span(2), true)
+    end
+end
+
 -- The sheet keeps its place when the game has news.
 for _, frame in ipairs(s.frames) do scroll = frame.kind == "ScrollFrame" and frame or scroll end
 scroll.offset = 100

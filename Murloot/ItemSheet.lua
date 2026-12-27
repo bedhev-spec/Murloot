@@ -41,9 +41,11 @@ function ItemSheet.show(id, name)
         end
     end
     if used == 0 then addLine(name, HIGHLIGHT_FONT_COLOR) end
-    for place = used + 1, #lines do
-        lines[place].left:SetText("")
-        lines[place].right:SetText("")
+    for place = used + 1, #lines do -- of a longer sheet before; the scroll bar counts what stands below, even without a text
+        for _, label in pairs(lines[place]) do
+            label:SetText("")
+            label:ClearAllPoints()
+        end
     end
     text:SetHeight(height)
     Items.paint(id, icon)

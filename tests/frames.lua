@@ -298,6 +298,13 @@ function scrollFrame:SetScrollChild(child)
     child:SetPoint("TOPLEFT", self, "TOPLEFT")
 end
 function scrollFrame:SetVerticalScroll(offset) self.offset = offset end
+function scrollFrame:GetVerticalScrollRange() -- everything that has a place in the child counts, even an empty text
+    local low, top = self.child:span(2)
+    for _, part in ipairs(self.child.children) do
+        if part.shown and next(part.points) then low = math.min(low, (part:span(2))) end
+    end
+    return math.max(0, top - low - self:GetHeight())
+end
 function frame:SetHideIfUnscrollable(hide)
     assert(self.template == "MinimalScrollBar")
     self.hides = hide
