@@ -54,6 +54,12 @@ local function link(id, name) return ("|cffffffff|Hitem:%d::::::::20:::::|h[%s]|
 equal(names(fr, link(2589, "Linen Cloth")), "Étoffe de lin")
 equal(names(en, " " .. link(250100, "Brand New [Thing]") .. " "), "Brand New [Thing]")
 equal(en.Search.find(link(250100, "x"))[1].code, en.Lines.code(250100))
+assert(en.Search.find(link(2589, "Linen Cloth")).link and not en.Search.find("wool").link)
+-- A name beside a link counts, not the link. A link that is no item finds nothing.
+for _, typed in ipairs({ "wool" .. link(2589, "Linen Cloth"), link(2589, "Linen Cloth") .. "wool", "|Hitem:2589|h[x]|h wool" }) do
+    equal(names(en, typed), "Wool Cloth")
+end
+equal(en.Search.find("|Hspell:133|h[Fireball]|h").total, 0)
 
 -- More than 200 results: the total is right and the best 200 are kept.
 local lines, drops = { "\n" }, { "\n" }

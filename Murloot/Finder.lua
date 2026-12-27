@@ -27,7 +27,7 @@ local function search(typed)
     local results = not failure and Search.find(typed) or nil
     local stays = false
     for _, result in ipairs(results or {}) do stays = stays or chosen ~= nil and result.code == chosen.code end
-    if chosen and not stays then choose(nil) end
+    if results and results.link then choose(results[1]) elseif chosen and not stays then choose(nil) end
     local reason, count = answer(results)
     ResultList.show(results, reason)
     SearchBox.showCount(count)

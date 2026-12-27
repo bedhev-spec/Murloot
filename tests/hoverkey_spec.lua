@@ -28,9 +28,17 @@ MurlootWindow:Hide()
 -- An item under the mouse. The keys stay with the game.
 point(s, { "Wool Cloth", 2592 })
 assert(shows("Wool Cloth") and shows("1 item") and not field(s).focused)
+-- Its sheet and mobs are there without a click.
+equal(s.ns.Detail.id(), 2592)
+assert(not shows(s.ns.Text.pick))
 -- Another one while the window is open, and one that Murloot has no name for, also when the game has not told its name yet.
 point(s, { "Linen Cloth", 2589 })
 assert(shows("Linen Cloth") and not shows("Wool Cloth"))
+equal(s.ns.Detail.id(), 2589)
+-- The player then types beside the link: that name counts, and the item leaves the right side.
+field(s):SetText(field(s):GetText() .. "wool")
+s.wait(.2)
+assert(shows("Wool Cloth") and not shows("Linen Cloth") and shows(s.ns.Text.pick))
 point(s, { "Strange Thing", 99999 })
 assert(shows("Strange Thing") and shows("1 item"))
 point(s, { nil, 99998 })
