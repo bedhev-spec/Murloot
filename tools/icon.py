@@ -1,5 +1,5 @@
 """Murloot pictures in the sizes the addon uses: logo/icon.png (the murloc with binoculars, drawn by logo/icon.js)
-and logo/minimap.png (the murloc in a chest, drawn by logo/minimap.js).
+and logo/minimap.png (the same murloc closer, with blue glass, drawn by logo/minimap.js).
 Run: python tools/icon.py (needs Pillow)"""
 from pathlib import Path
 from PIL import Image
