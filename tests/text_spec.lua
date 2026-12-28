@@ -9,7 +9,7 @@ local function values(text)
 end
 
 -- The same word in both languages.
-local same = { chance = true, boss = true, rare = true }
+local same = { chance = true, boss = true, rare = true, version = true }
 
 local en, fr = support.login({ locale = "enUS" }).ns.Text, support.login({ locale = "frFR" }).ns.Text
 for key, text in pairs(en) do

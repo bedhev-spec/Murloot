@@ -63,17 +63,19 @@ local function result(sorted, words)
     return { code = code, name = name, other = not holds(sub(sorted, 1, -6), words) and other or nil }
 end
 
--- A typed item link finds that item, also without a name in the data.
+-- A typed item link finds that item, also without a name in the data. link = true: it is this item and no other.
 local function linked(typed)
     local id, shown = typed:match("|Hitem:(%d+).-|h%[?(.-)%]?|h")
     local code = id and Lines.code(tonumber(id))
     if not code then return nil end
     local line = Lines.get(Data.names.items, code)
-    return { total = 1, { code = code, name = line and Names.item(line) or shown } }
+    return { total = 1, link = true, { code = code, name = line and Names.item(line) or shown } }
 end
 
 -- The best 200 results and their total number, or nil when less than 2 letters are typed.
 function Search.find(typed)
+    local beside = typed:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:|]*:", ""):gsub("|H.-|h.-|h", " "):gsub("|r", "")
+    if beside:find("%S") then typed = beside end -- a name typed beside a link counts, not the link
     local link = linked(typed)
     if link then return link end
     local all, words = {}, {} -- words has each one once

@@ -1,4 +1,4 @@
--- Where items without a recorded drop come from, on the sample and on the whole Murloot_Data/Sources.lua.
+-- Where items come from, on the sample and on the whole Murloot_Data/Sources.lua.
 local out = print
 local support = dofile("tests/support.lua")
 local equal = support.equal
@@ -22,7 +22,8 @@ equal(item(7077), "9 | vendor | vendor | -") -- the vendor always has it
 equal(item(19019), " | reward | reward | -")
 equal(item(40000), " | questItem | questItem | -")
 equal(item(40002), "9 54 250003 116 250000 | object | - | -")
-equal(item(2589), nil) -- has recorded drops
+equal(item(18), " | vendor | vendor | -") -- has a recorded drop too
+equal(item(2589), nil) -- has recorded drops, and only mobs besides
 equal(item(4306), nil) -- nothing is known
 
 ns.Data.sources.items = "\nAAABq20-30\nAAACo5-9\nAAADr5-9\nAAAErAAWR\n"

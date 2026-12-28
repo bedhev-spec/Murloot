@@ -31,9 +31,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify source and build ZIP
+      - name: Verify source, get the newest drops and build ZIP
         run: |
           git merge-base --is-ancestor HEAD refs/remotes/origin/dev
+          python3 tools/drops.py
           python3 tools/package.py "$RELEASE_TAG"
 
       - name: Publish GitHub release

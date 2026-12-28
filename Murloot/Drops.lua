@@ -27,14 +27,17 @@ function Drops.item(code)
     return item
 end
 
--- Adds the other ways of such an item, and its mobs that nobody has counted yet, without a chance.
+-- Adds the other ways of an item, and to one with corpses of its own the mobs that nobody has counted yet, without a chance.
 local function complete(item, source)
-    local counted, other = {}, source.ways[1] and source.ways[1] ~= "questItem"
-    for _, code in ipairs(item.codes) do counted[code] = true end
-    for _, code in ipairs(source.codes) do
-        if not counted[code] then
-            item.codes[#item.codes + 1] = code
-            item.open = true
+    local other = source.ways[1] and source.ways[1] ~= "questItem"
+    if item.corpses then
+        local counted = {}
+        for _, code in ipairs(item.codes) do counted[code] = true end
+        for _, code in ipairs(source.codes) do
+            if not counted[code] then
+                item.codes[#item.codes + 1] = code
+                item.open = true
+            end
         end
     end
     item.ways = source.ways
@@ -46,7 +49,7 @@ end
 function Drops.of(result)
     if result.item == nil then
         local item = Drops.item(result.code)
-        local source = (not item or item.corpses) and Sources.item(result.code)
+        local source = Sources.item(result.code)
         if item and source then complete(item, source) end
         result.item = item or source or false
     end

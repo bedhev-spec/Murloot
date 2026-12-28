@@ -167,9 +167,10 @@ function frame:CreateTexture(name, layer, template, level)
     made.layer, made.level = layer or "ARTWORK", level or 0
     return made
 end
-function frame:CreateFontString(name, layer)
-    assert(name == nil)
+function frame:CreateFontString(name, layer, font)
+    assert(name == nil and (font == nil or frames.fonts[font]), "unknown font")
     local made = make(fontString, self, "FontString")
+    made.fontSize = frames.fonts[font]
     made.layer, made.level = layer or "ARTWORK", 0
     return made
 end
@@ -183,10 +184,16 @@ function frame:RegisterEvent(name)
     self.events[name] = true
 end
 function frame:UnregisterEvent(name) self.events[name] = nil end
+-- Runs after the client's own script, which has nothing to do here.
+function frame:HookScript(name, run)
+    assert(not self.scripts[name], "hooked twice")
+    self:SetScript(name, run)
+end
 function frame:SetFrameLevel(level) self.frameLevel = level end
 function frame:GetFrameLevel() return self.frameLevel or 1 end
 function frame:SetScale(scale) self.scale = scale end
 function frame:GetScale() return self.scale or 1 end
+function frame:GetEffectiveScale() return self:GetScale() * (self.parent and self.parent:GetEffectiveScale() or 1) end
 function frame:GetCenter()
     if self.center then return self.center[1], self.center[2] end
     local left, right = self:span(1)
@@ -241,6 +248,15 @@ for _, name in ipairs({ "SetNormalAtlas", "SetPushedAtlas", "SetHighlightAtlas" 
         self[name:lower()] = atlas
     end
 end
+function button:SetText(text) self.text = text end
+function button:GetTextWidth() return letters(self.text) * 6 end
+function button:SetNormalTexture(file) self.normal = file end
+function button:SetHighlightTexture(file, blend)
+    assert(blend == "ADD")
+    self.light = self.light or make(texture, self, "Texture")
+    self.light:SetTexture(file)
+end
+function button:GetHighlightTexture() return self.light end
 function button:LockHighlight() self.locked = true end
 function button:UnlockHighlight() self.locked = nil end
 
@@ -282,6 +298,13 @@ function scrollFrame:SetScrollChild(child)
     child:SetPoint("TOPLEFT", self, "TOPLEFT")
 end
 function scrollFrame:SetVerticalScroll(offset) self.offset = offset end
+function scrollFrame:GetVerticalScrollRange() -- everything that has a place in the child counts, even an empty text
+    local low, top = self.child:span(2)
+    for _, part in ipairs(self.child.children) do
+        if part.shown and next(part.points) then low = math.min(low, (part:span(2))) end
+    end
+    return math.max(0, top - low - self:GetHeight())
+end
 function frame:SetHideIfUnscrollable(hide)
     assert(self.template == "MinimalScrollBar")
     self.hides = hide
@@ -348,12 +371,13 @@ function scrollBox:scrollTo(first)
 end
 
 -- The client ---------------------------------------------------------------------------------------------------------
-frames.events = { ITEM_DATA_LOAD_RESULT = true, TOOLTIP_DATA_UPDATE = true, GLOBAL_MOUSE_DOWN = true }
+frames.events = { PLAYER_LOGIN = true, INPUT_DEVICE_INTERFACE_TRANSITION = true, ITEM_DATA_LOAD_RESULT = true, TOOLTIP_DATA_UPDATE = true, GLOBAL_MOUSE_DOWN = true }
 frames.scripts, frames.atlases = { OnClick = "Button" }, {} -- the only kind of frame that has the script, or "any"
-for name in ("OnShow OnHide OnEnter OnLeave OnEvent OnDragStart OnDragStop"):gmatch("%S+") do frames.scripts[name] = "any" end
+for name in ("OnShow OnHide OnEnter OnLeave OnEvent OnDragStart OnDragStop OnUpdate OnSizeChanged"):gmatch("%S+") do frames.scripts[name] = "any" end
 for name in ("OnTextChanged OnEnterPressed OnEscapePressed OnEditFocusGained OnEditFocusLost"):gmatch("%S+") do
     frames.scripts[name] = "EditBox"
 end
+frames.fonts = { GameFontNormalHuge = 20, GameFontHighlightMedium = 14, GameFontHighlight = 12, GameFontDisable = 12 }
 -- Seen in the client, or used by its own search fields.
 for name in ([[common-search-border-left common-search-border-middle common-search-border-right common-search-magnifyingglass
     common-search-clearbutton RedButton-Exit RedButton-exit-pressed RedButton-Highlight Legacy-Tree-Frame-divider-Vertical
@@ -361,7 +385,7 @@ for name in ([[common-search-border-left common-search-border-middle common-sear
     nameplates-icon-elite-gold nameplates-icon-elite-silver]]):gmatch("%S+") do frames.atlases[name] = true end
 
 local kinds = { Frame = frame, EventFrame = frame, Button = button, EditBox = editBox, ScrollFrame = scrollFrame }
-local templates = { WowScrollBoxList = "Frame", MinimalScrollBar = "EventFrame" }
+local templates = { WowScrollBoxList = "Frame", MinimalScrollBar = "EventFrame", UIPanelButtonTemplate = "Button" }
 
 -- Puts the functions of the client that make and join frames in _G. new: the session of support.lua.
 function frames.install(new)
@@ -385,6 +409,11 @@ function frames.install(new)
     set("UIParent", CreateFrame("Frame"))
     UIParent:SetSize(table.unpack(session.options.screen or { 1365, 768 }))
     function UIParent:span(axis) return 0, self:size(axis) end
+    set("Minimap", CreateFrame("Frame", nil, UIParent))
+    Minimap:SetSize(200, 200)
+    Minimap:SetPoint("CENTER", UIParent, "BOTTOMLEFT", 1200, 600)
+    Minimap:SetScale(session.options.mapScale or 1)
+    set("GetCursorPosition", function() return session.cursor[1], session.cursor[2] end)
     set("UISpecialFrames", {})
     set("GameFontNormal", { GetFont = function() return "Fonts\\FRIZQT__.TTF", 12, "" end })
     set("NineSliceUtil", { ApplyLayoutByName = function(made, layout)
@@ -417,8 +446,28 @@ function frames.install(new)
             assert(scroll.kind == "ScrollFrame" and bar.template == "MinimalScrollBar")
         end,
     })
+    -- The game's options. session.option: the page of the addon.
+    set("Settings", {
+        RegisterCanvasLayoutCategory = function(page, name) return { page = page, name = name } end,
+        RegisterAddOnCategory = function(category)
+            assert(not session.option, "two pages")
+            session.option = category
+        end,
+    })
+    set("SettingsPanel", CreateFrame("Frame", nil, UIParent))
+    SettingsPanel:Hide()
+    function session.openOptions()
+        local page = session.option.page
+        page.parent, page.shown = SettingsPanel, true
+        page:SetSize(640, 560)
+        page:SetPoint("CENTER", UIParent, "CENTER")
+        SettingsPanel.children[1] = page
+        SettingsPanel:Show()
+    end
+    set("Enum", { InputDeviceInterfaceType = { Mkb = 0, Gamepad = 1 } })
+    set("C_InputInterfaceStyle", { GetCurrentStyle = function() return session.gamepad and 1 or 0 end })
     local tip = { text = nil }
-    function tip:SetOwner(owner) self.owner, self.text = owner, nil end
+    function tip:SetOwner(owner, side) self.owner, self.side, self.text = owner, side, nil end
     function tip:SetText(text, r, g, b, a, wrap)
         assert(r and g and b and a and wrap ~= nil)
         self.text = text
@@ -426,7 +475,16 @@ function frames.install(new)
     function tip:Show() end
     function tip:Hide() self.owner, self.text = nil, nil end
     function tip:IsOwned(owner) return self.owner == owner end
+    function tip:IsVisible() return self.owner ~= nil end
     set("GameTooltip", tip)
+    set("ItemRefTooltip", CreateFrame("Frame", nil, UIParent)) -- stays open after a click on a chat link
+    ItemRefTooltip:Hide()
+    -- item = { name, id } or "refused" on a tooltip: what the game shows there.
+    set("TooltipUtil", { GetDisplayedItem = function(shown)
+        assert(rawget(shown, "item") ~= "refused", "attempt to compare a secret value")
+        local item = rawget(shown, "item")
+        if item then return item[1], "link", item[2] end
+    end })
 
     -- Lets time pass: each due timer runs at its own time, then the lists follow their new sizes.
     function session.wait(seconds)
@@ -446,6 +504,12 @@ function frames.install(new)
         session.now = math.max(session.now, stop)
         for _, made in ipairs(session.frames) do
             if made.template == "WowScrollBoxList" then arrange(made) end
+        end
+    end
+    -- One picture on the screen: every visible frame that wants to know is told.
+    function session.draw()
+        for _, made in ipairs(session.frames) do
+            if made.scripts.OnUpdate and made:IsVisible() then made.scripts.OnUpdate(made, .02) end
         end
     end
     session.press = press -- the mouse on a frame, or on the game world

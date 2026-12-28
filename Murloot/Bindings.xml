@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="MURLOOT_ITEM" category="Murloot">
+		MurlootItemKey()
+	</Binding>
+</Bindings>

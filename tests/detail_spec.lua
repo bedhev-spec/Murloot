@@ -57,12 +57,12 @@ assert(select(2, line:span(1)) <= select(2, sheet:span(1)) - 11 + .01)
 local _, left = support.find("Cloth")
 assert(select(2, left:span(1)) <= line:span(1), "the left text runs under the right one")
 local scroll = line.parent.parent
-equal(scroll.child.height, 17 + 4 * 14 - 14 + 4 * 5) -- four lines, and nothing for the empty ones
-assert(scroll:GetHeight() >= scroll.child.height)
+equal(scroll.child.height, 17 + 4 * 14 - 14 + 3 * 5) -- four lines, and nothing for the empty ones
+equal(scroll:GetHeight(), scroll.child.height + 5) -- room for rounding
 equal(scroll.enablemousewheel, true)
 s.event("TOOLTIP_DATA_UPDATE", 1)
 s.wait(0)
-equal(scroll.child.height, 17 + 4 * 14 - 14 + 4 * 5) -- also when it is read again
+equal(scroll.child.height, 17 + 4 * 14 - 14 + 3 * 5) -- also when it is read again
 
 -- The mobs, best first: dragon, name, what is known of it, chance and corpses.
 assert(support.find("Dropped by 3 mobs") and support.find("surest first"))
@@ -79,6 +79,7 @@ for _, child in ipairs(second.children) do
     if child.kind == "Frame" then
         child:enter()
         equal(GameTooltip.text, "94 drops on 312 looted corpses.")
+        equal(GameTooltip.side, "ANCHOR_RIGHT")
         child:leave()
     end
 end
@@ -103,6 +104,7 @@ equal(#support.texts(support.find("Wool Cloth", side()).parent.parent), 1)
 -- One mob; none; a world drop.
 open("old test")
 assert(support.find("Dropped by 1 mob") and not support.find("surest first"))
+equal(table.concat(support.texts(support.find("Where it comes from", side())), " | "), "Where it comes from | Sold by a vendor")
 open("bolt")
 assert(support.find("No recorded drop", side()) and support.find(s.ns.Text.noDropHelp) and not support.find("Looted"))
 equal(#mobs(), 0)
@@ -277,12 +279,13 @@ equal(state(), "world columns 3 -")
 -- Every kind of item after every other one looks and answers the mouse as when it is opened first.
 local function all()
     support.sample()
-    local kinds = { linen = "ADVPAAWR94AABO40", staff = "ABHP6-15/3/1247;AAWR1AABO1", candle = "ABDSqAABO12/19AAAG2/3" }
-    MurlootDrops.items = "\n" .. kinds.candle .. "\n" .. kinds.staff .. "\n" .. kinds.linen .. "\n"
-    MurlootSources.items = "\nAAATqxAABOAAWR\nABDSqxAABOAAWR\nADOOoqx1-15\nAFLTorc\nAKMFvAAAJ\nCHEMx20-30\nCHENvx\n"
+    local kinds = { linen = "ADVPAAWR94AABO40", staff = "ABHP6-15/3/1247;AAWR1AABO1", candle = "ABDSqAABO12/19AAAG2/3",
+        boot = "AAAS6-15/3/1247;AAWR1AABO1", wool = "ADVSAABO3AACQ1" }
+    MurlootDrops.items = ("\n%s\n%s\n%s\n%s\n%s\n"):format(kinds.boot, kinds.candle, kinds.staff, kinds.linen, kinds.wool)
+    MurlootSources.items = "\nAAASoc\nAAATqxAABOAAWR\nABDSqxAABOAAWR\nADOOoqx1-15\nADVSoc\nAFLTorc\nAKMFvAAAJ\nCHEMx20-30\nCHENvx\n"
 end
 local KINDS = { "Linen Cloth", "Staff of Jordan", "Large Candle", "Old Key", "Pattern: Fine Leather Boots", "Raptor Egg", "Heart of Fire",
-    "Orb of Noh'Orahil", "The 'Good' Book", "Silk Cloth" }
+    "Orb of Noh'Orahil", "The 'Good' Book", "Silk Cloth", "Old Test Boot", "Wool Cloth" }
 local function look()
     local seen = support.texts(side())
     for _, frame in ipairs(s.frames) do
@@ -301,6 +304,7 @@ for _, name in ipairs(KINDS) do
     open(name, { data = all }, name)
     fresh[name] = look()
 end
+assert(fresh["Old Test Boot"]:find("Many different mobs drop it. None is clearly better than the others.\nChest, plant or vein · From another item", 1, true))
 for _, name in ipairs(KINDS) do
     for _, other in ipairs(KINDS) do assert(name == other or fresh[name] ~= fresh[other], name) end
 end
@@ -332,6 +336,7 @@ for _, typed in ipairs({ "linen cloth", "baton" }) do
         sheet = scroll.parent
         local sheetBottom, sheetTop = sheet:span(2)
         equal(sheetTop - sheetBottom < scroll.child.height, count == 60)
+        equal(scroll:GetVerticalScrollRange() > .01, count == 60)
         local linkBottom, linkTop = support.find("Wowhead link").parent:span(2)
         assert(linkTop <= sheetBottom)
         local above = linkBottom
@@ -347,6 +352,26 @@ for _, typed in ipairs({ "linen cloth", "baton" }) do
         equal(scroll.offset, 0)
     end
 end
+-- A short sheet after a long one has nothing to scroll, and a long one after it is whole again.
+local count = 60
+open("linen cloth", { sheet = function()
+    local lines = {}
+    for place = 1, count do lines[place] = { leftText = "left " .. place, rightText = "right " .. place } end
+    return { dataInstanceID = 1, lines = lines }
+end })
+local _, first = support.find("left 1")
+for _, wanted in ipairs({ 3, 60, 1, 8 }) do
+    count = wanted
+    s.event("TOOLTIP_DATA_UPDATE", 1)
+    s.wait(0)
+    equal(first.parent.parent:GetVerticalScrollRange() > .01, count == 60)
+    equal(#support.texts(first.parent.parent.parent), 2 * count)
+    for _, side in ipairs({ "left ", "right " }) do
+        local _, last = support.find(side .. count)
+        equal(#last.parent.children >= 120 and (last:span(2)) >= last.parent:span(2), true)
+    end
+end
+
 -- The sheet keeps its place when the game has news.
 for _, frame in ipairs(s.frames) do scroll = frame.kind == "ScrollFrame" and frame or scroll end
 scroll.offset = 100
