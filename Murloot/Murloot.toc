@@ -36,3 +36,7 @@ MobList.lua
 Detail.lua
 Finder.lua
 Commands.lua
+MinimapButton.lua
+GameOptions.lua
+HoverKey.lua
+Login.lua

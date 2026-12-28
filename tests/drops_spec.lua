@@ -88,6 +88,11 @@ ns.Data.sources.items = "\nABDSqxAABOAAAG\nADVPxAACQ\n"
 equal(#Drops.of({ code = code(2589) }).codes, 3)
 candle = Drops.of({ code = code(772) })
 equal(#candle.codes, 2); equal(candle.open, nil); equal(candle.older, nil) -- all is counted, nothing is old
+ns.Data.sources.items = "\nADVPocAACQ\nADVSvx\n"
+local cloth = Drops.of({ code = code(2589) })
+equal(table.concat(cloth.ways, " "), "object inside"); equal(#cloth.codes, 3); equal(cloth.open, nil); equal(cloth.older, nil)
+near(Drops.at(cloth, 2).chance, .93 * 94 / 312)
+equal(Drops.of({ code = code(2592) }).older, true)
 ns.Data.sources.items = "\nABDSrqxAABOAAAG\n"
 candle = Drops.of({ code = code(772) })
 equal(candle.open, nil); equal(candle.older, true); equal(table.concat(candle.ways, " "), "reward questItem")

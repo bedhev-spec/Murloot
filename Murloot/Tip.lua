@@ -4,12 +4,13 @@ local Tip = {}
 ns.Tip = Tip
 
 -- read(frame) gives the text when the mouse comes, or nil for none. row: the button this frame lies on, which stays lit.
-function Tip.attach(frame, read, row)
+-- side: where the text stands, right of the frame when nil.
+function Tip.attach(frame, read, row, side)
     frame:SetScript("OnEnter", function()
         if row then row:LockHighlight() end
         local text = read(frame)
         if not text then return end
-        GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
+        GameTooltip:SetOwner(frame, side or "ANCHOR_RIGHT")
         GameTooltip:SetText(text, .94, .9, .84, 1, true)
         GameTooltip:Show()
     end)

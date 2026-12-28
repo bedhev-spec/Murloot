@@ -51,6 +51,7 @@ TEXTS = {
 '''],
     'sources': [KEYS + '''
 [19] = {'Old Key',{6},{},{},nil,nil,0,0,1,0,nil,12,0,nil,nil},
+[873] = {'Staff of Jordan',{1,2},{180}},
 [2406] = {'Pattern: Fine Leather Boots',{6,40,116,589,250000,250005},{},{},nil,nil,0,0,1,0,nil,9,0,nil,nil},
 [3685] = {'Raptor Egg',nil,{180},{5},nil,{7788},0,0,1,0,nil,12,0,nil,nil},
 [7077] = {'Heart of Fire',{9},nil,nil,nil,nil,0,0,1,0,nil,7,0,{54},nil},
@@ -163,7 +164,7 @@ TEXTS = {
 }
 sources.MANY = 5
 SEEN = {772: {'npcDrops': {6, 40, 589}}, 19: {'npcDrops': {40, 589, 643, 88888}}, 7077: {'vendors': {54}}, 19019: {'questRewards': {0}},
-        2589: {'vendors': {54}}, 99998: {'vendors': {54}}}
+        18: {'npcDrops': {6}, 'vendors': {54}}, 2589: {'npcDrops': {6}}, 99998: {'vendors': {54}}}
 fields = names.build(TEXTS, {589, 40, 116, 68, 250000, 250003, 250004, 250005}, {2589, 873, 18}, SEEN, {19, 772}, {19, 772, 3685, 40000}, {})
 
 with TemporaryDirectory(prefix='murloot-names-') as folder:
@@ -225,7 +226,8 @@ def coded(ways, *ids):
     return ways + ''.join(map(datafile.code, ids))
 
 
-assert datafile.rows(made[1], 'items') == {
+assert datafile.rows(made[1], 'items') == {  # 18, 873 and 2589 have a recorded drop
+    18: 'v',
     19: coded('q', 40, 589, 643),
     772: coded('q', 6, 40, 589),
     2406: 'x1-15',  # too many mobs: their levels, and two of them have none
@@ -238,10 +240,10 @@ assert datafile.rows(made[1], 'items') == {
 }, made[1]
 
 
-def line(old, seen, listed=(), quest_items=()):
+def line(old, seen, listed=(), quest_items=(), dropped=()):
     """The line of item 1, for the mobs 1 (normal), 2 (boss) and 3 (elite)."""
     mobs = {1: 'A', 2: 'B|||||3', 3: 'C|||||1'}
-    return sources.build({1: old}, {1: seen}, listed, {1}, quest_items, mobs)[0].get(1)
+    return sources.build({1: old}, {1: seen}, listed, {1}, quest_items, mobs, dropped=dropped)[0].get(1)
 
 
 assert line({'npcDrops': {2, 3}}, {'npcDrops': {1}}) == coded('x', 1, 2, 3)  # first what players saw
@@ -254,6 +256,9 @@ ranked = {mob: f'{mob}|||||{rank}' for mob, rank in enumerate(('4', '2', '?', '1
 for order in (6, 5), (5, 4, 3, 2, 1):  # boss, normal, elite, unknown, rare elite, rare
     assert sources.build({}, {1: {'npcDrops': {*order}}}, (), {1}, (), ranked)[0] == {1: coded('', *order)}
 assert line({}, {}, quest_items={1}) == 'q' and line({}, {}) is None
+# With a recorded drop: no mobs, and nothing of the older data.
+assert line({'questRewards': {4}, 'npcDrops': {2}}, {'npcDrops': {1}, 'vendors': {5}, 'itemDrops': {6}}, dropped={1}) == 'vc'
+assert line({'objectDrops': {4}}, {'npcDrops': {1}}, listed={1}, dropped={1}) is None
 
 # The corrections of QuestieDB: a field alone replaces, the others change it, and both can stand in one entry.
 found = {1: {'npcDrops': {1, 2}, 'vendors': {7}}}
@@ -300,7 +305,7 @@ assert sources.levels([('', '', str(level), str(level + 1)) for level in (1, *ra
 
 for names_only in (lambda: sources.levels([('', '', '', '')]), lambda: sources.build({}, {1: {'vendors': {5}}}, (), {1}, (), {}, 2),
                    # Enough mobs in both tables, but only five items with a source.
-                   lambda: names.build(TEXTS, set(), {19}, {}, set(), set(), {}, 6)):
+                   lambda: names.build(TEXTS, set(), {19, 873}, {}, set(), set(), {}, 6)):
     try:
         names_only()
     except ValueError as error:
